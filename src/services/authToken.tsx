@@ -59,13 +59,26 @@ export const getTokenExpiry = (
   return payload.exp * 1000;
 };
 
+export const isTokenExpiringSoon = (
+  token: string,
+  thresholdSeconds = 60
+): boolean => {
+  const expiry = getTokenExpiry(token);
+
+  if (!expiry) {
+    return true;
+  }
+
+  return expiry - Date.now() <= thresholdSeconds * 1000;
+};
+
+
+
 
 export const authToken = {
-
   decode: decodeAccessToken,
-
   isExpired: isTokenExpired,
-
+  isExpiringSoon: isTokenExpiringSoon,
   getExpiry: getTokenExpiry,
 };
 

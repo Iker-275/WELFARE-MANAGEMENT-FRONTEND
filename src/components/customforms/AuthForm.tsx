@@ -1,16 +1,15 @@
-import { useState } from "react";
+
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import {
-  EyeCloseIcon,
-  EyeIcon,
-} from "../../icons";
+
+
+import { Eye, EyeOff } from "lucide-react";
 
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
-
 
 import { useAuth } from "../../hooks/useAuth";
 
@@ -25,9 +24,7 @@ interface Props {
   mode: "signin" | "signup";
 }
 
-export default function AuthForm({
-  mode,
-}: Props) {
+export default function AuthForm({ mode }: Props) {
   const nav = useNavigate();
 
   const {
@@ -40,57 +37,80 @@ export default function AuthForm({
 
   const isSignup = mode === "signup";
 
-  /*
-   * ======================================================
-   * FORM STATE
-   * ======================================================
-   */
+  // ======================================================
+  // FORM STATE
+  // ======================================================
 
-  const [email, setEmail] =
-    useState("");
+  const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
-  const [phoneNumber, setPhoneNumber] =
-    useState("");
+  const [gender, setGender] = useState<Gender | "">("");
 
-  const [firstName, setFirstName] =
-    useState("");
-
-  const [lastName, setLastName] =
-    useState("");
-
-  const [gender, setGender] =
-    useState<Gender | "">("");
-
-  const [password, setPassword] =
-    useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [otpChannel, setOtpChannel] =
     useState<OtpChannel>("EMAIL");
 
-  const [showPassword, setShowPassword] =
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
 
-  const [isChecked, setIsChecked] =
-    useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [isChecked, setIsChecked] = useState(false);
 
-  /*
-   * ======================================================
-   * SUBMIT
-   * ======================================================
-   */
+  // ======================================================
+  // PASSWORD HANDLERS
+  // ======================================================
+
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    setPasswordError("");
+  };
+
+  const handleConfirmPasswordChange = (value: string) => {
+    setConfirmPassword(value);
+    setPasswordError("");
+  };
+
+  const passwordsDoNotMatch =
+    isSignup &&
+    confirmPassword.length > 0 &&
+    password !== confirmPassword;
+
+  const passwordsMatch =
+    isSignup &&
+    password.length > 0 &&
+    confirmPassword.length > 0 &&
+    password === confirmPassword;
+
+  // ======================================================
+  // SUBMIT
+  // ======================================================
 
   const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
+    e: FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
 
     setMessage("");
+    setPasswordError("");
 
-    /*
-     * ------------------------------------------------------
-     * SIGN UP
-     * ------------------------------------------------------
-     */
+    if (!email.trim()) {
+      setMessage("Email is required.");
+      return;
+    }
+
+    if (!password) {
+      setPasswordError("Password is required.");
+      return;
+    }
+
+    // ==================================================
+    // SIGN UP
+    // ==================================================
 
     if (isSignup) {
       if (!firstName.trim()) {
@@ -110,6 +130,16 @@ export default function AuthForm({
 
       if (!gender) {
         setMessage("Please select your gender.");
+        return;
+      }
+
+      if (!confirmPassword) {
+        setPasswordError("Please confirm your password.");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setPasswordError("Passwords do not match.");
         return;
       }
 
@@ -143,21 +173,9 @@ export default function AuthForm({
       return;
     }
 
-    /*
-     * ------------------------------------------------------
-     * SIGN IN
-     * ------------------------------------------------------
-     */
-
-    if (!email.trim()) {
-      setMessage("Email is required.");
-      return;
-    }
-
-    if (!password) {
-      setMessage("Password is required.");
-      return;
-    }
+    // ==================================================
+    // SIGN IN
+    // ==================================================
 
     const success = await login({
       identifier: email.trim(),
@@ -176,18 +194,19 @@ export default function AuthForm({
     }
   };
 
-  /*
-   * ======================================================
-   * UI
-   * ======================================================
-   */
+  // ======================================================
+  // UI
+  // ======================================================
 
   return (
     <div className="flex flex-col flex-1 w-full overflow-y-auto lg:w-1/2">
 
       {/* GLOBAL MESSAGE */}
       {message && (
-        <div className="mb-4 rounded bg-brand-50 p-2 text-center text-sm text-brand-600">
+        <div
+          role="alert"
+          className="mb-4 rounded bg-brand-50 p-2 text-center text-sm text-brand-600"
+        >
           {message}
         </div>
       )}
@@ -204,12 +223,10 @@ export default function AuthForm({
         {/* HEADER */}
         <div className="mb-6">
           <h1 className="mb-2 font-semibold text-title-md">
-            {isSignup
-              ? "Sign Up"
-              : "Sign In"}
+            {isSignup ? "Sign Up" : "Sign In"}
           </h1>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {isSignup
               ? "Create your account"
               : "Enter your credentials to continue"}
@@ -219,209 +236,229 @@ export default function AuthForm({
         <form onSubmit={handleSubmit}>
           <div className="space-y-5">
 
-            {/* ==================================================
+            {/* ==========================================
                 SIGN UP FIELDS
-            ================================================== */}
+            ========================================== */}
 
             {isSignup && (
               <>
                 {/* FIRST NAME */}
                 <div>
-                  <Label>
-                    First Name
-                  </Label>
+                  <Label>First Name</Label>
 
                   <Input
                     type="text"
                     placeholder="Enter first name"
                     value={firstName}
                     onChange={(e) =>
-                      setFirstName(
-                        e.target.value
-                      )
+                      setFirstName(e.target.value)
                     }
+                    disabled={loading}
                   />
                 </div>
 
                 {/* LAST NAME */}
                 <div>
-                  <Label>
-                    Last Name
-                  </Label>
+                  <Label>Last Name</Label>
 
                   <Input
                     type="text"
                     placeholder="Enter last name"
                     value={lastName}
                     onChange={(e) =>
-                      setLastName(
-                        e.target.value
-                      )
+                      setLastName(e.target.value)
                     }
+                    disabled={loading}
                   />
                 </div>
 
-                {/* PHONE */}
+                {/* PHONE NUMBER */}
                 <div>
-                  <Label>
-                    Phone Number
-                  </Label>
+                  <Label>Phone Number</Label>
 
                   <Input
                     type="tel"
                     placeholder="Enter phone number"
                     value={phoneNumber}
                     onChange={(e) =>
-                      setPhoneNumber(
-                        e.target.value
-                      )
+                      setPhoneNumber(e.target.value)
                     }
+                    disabled={loading}
                   />
                 </div>
 
                 {/* GENDER */}
                 <div>
-                  <Label>
-                    Gender
-                  </Label>
+                  <Label>Gender</Label>
 
                   <select
                     value={gender}
                     onChange={(e) =>
-                      setGender(
-                        e.target.value as Gender
-                      )
+                      setGender(e.target.value as Gender)
                     }
+                    disabled={loading}
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-300
-                      bg-white
-                      px-4
-                      py-2.5
-                      text-sm
-                      text-gray-800
-                      outline-none
+                      w-full rounded-lg border border-gray-300
+                      bg-white px-4 py-2.5 text-sm text-gray-800
+                      outline-none transition
                       focus:border-brand-500
-                      focus:ring-2
-                      focus:ring-brand-500/20
-                      dark:border-gray-700
-                      dark:bg-gray-dark
+                      focus:ring-2 focus:ring-brand-500/20
+                      disabled:cursor-not-allowed disabled:opacity-60
+                      dark:border-gray-700 dark:bg-gray-dark
                       dark:text-white
                     "
                   >
-                    <option value="">
-                      Select gender
-                    </option>
-
-                    <option value="MALE">
-                      Male
-                    </option>
-
-                    <option value="FEMALE">
-                      Female
-                    </option>
-
-                    <option value="OTHER">
-                      Other
-                    </option>
+                    <option value="">Select gender</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
                   </select>
                 </div>
               </>
             )}
 
-            {/* ==================================================
-                EMAIL / IDENTIFIER
-            ================================================== */}
+            {/* ==========================================
+                EMAIL
+            ========================================== */}
 
             <div>
-              <Label>
-                Email
-              </Label>
+              <Label>Email</Label>
 
               <Input
                 type="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) =>
-                  setEmail(
-                    e.target.value
-                  )
+                  setEmail(e.target.value)
                 }
+                disabled={loading}
               />
             </div>
 
-            {/* ==================================================
+            {/* ==========================================
                 PASSWORD
-            ================================================== */}
+            ========================================== */}
 
             <div>
-              <Label>
-                Password
-              </Label>
+              <Label>Password</Label>
 
               <div className="relative">
                 <Input
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
+                  type={showPassword ? "text" : "password"}
                   placeholder="Enter password"
                   value={password}
                   onChange={(e) =>
-                    setPassword(
-                      e.target.value
-                    )
+                    handlePasswordChange(e.target.value)
                   }
+                  disabled={loading}
                 />
+
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword(
-                      (previous) =>
-                        !previous
-                    )
-                  }
-                  className="
-                    absolute
-                    right-4
-                    top-1/2
-                    -translate-y-1/2
-                  "
-                  aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
-                  }
+                  onClick={() => setShowPassword((previous) => !previous)}
+                  disabled={loading}
+                  className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-gray-900 transition-colors hover:text-brand-600 dark:text-white dark:hover:text-brand-400"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? (
-                    <EyeIcon className="size-5" />
+                    <Eye size={22} strokeWidth={2.5} />
                   ) : (
-                    <EyeCloseIcon className="size-5" />
+                    <EyeOff size={22} strokeWidth={2.5} />
                   )}
                 </button>
+
               </div>
             </div>
 
-            {/* ==================================================
-                OTP / NOTIFICATION CHANNEL
-            ================================================== */}
 
-            {/* <NotificationChannelDropdown
-              value={otpChannel}
-              onChange={(value) =>
-                setOtpChannel(
-                  value as OtpChannel
-                )
-              }
-              label="Send verification code via"
-              placeholder="Select notification channel"
-              required
-              disabled={loading}
-            /> */}
+
+            {/* ==========================================
+    CONFIRM PASSWORD - SIGN UP ONLY
+========================================== */}
+
+            {isSignup && (
+              <div>
+                <Label>Confirm Password</Label>
+
+                <div className="relative">
+                  <Input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                    value={confirmPassword}
+                    onChange={(e) =>
+                      handleConfirmPasswordChange(e.target.value)
+                    }
+                    disabled={loading}
+                  />
+
+                  {/* INDEPENDENT CONFIRM PASSWORD TOGGLE */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowConfirmPassword((previous) => !previous)
+                    }
+                    disabled={loading}
+                    className="
+          absolute right-4 top-1/2 z-10 -translate-y-1/2
+          flex items-center justify-center
+          text-gray-900 transition-colors
+          hover:text-brand-600
+          dark:text-white dark:hover:text-brand-400
+          disabled:cursor-not-allowed disabled:opacity-60
+        "
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirm password"
+                        : "Show confirm password"
+                    }
+                    aria-pressed={showConfirmPassword}
+                  >
+                    {showConfirmPassword ? (
+                      <Eye size={22} strokeWidth={2.5} />
+                    ) : (
+                      <EyeOff size={22} strokeWidth={2.5} />
+                    )}
+                  </button>
+                </div>
+
+                {/* LIVE PASSWORD VALIDATION */}
+                {passwordsDoNotMatch && (
+                  <p
+                    className="mt-2 text-xs text-error-500"
+                    role="status"
+                  >
+                    Passwords do not match.
+                  </p>
+                )}
+
+                {passwordsMatch && (
+                  <p
+                    className="mt-2 text-xs text-success-600 dark:text-success-400"
+                    role="status"
+                  >
+                    Passwords match.
+                  </p>
+                )}
+              </div>
+            )}
+
+
+            {/* PASSWORD ERROR */}
+            {passwordError && (
+              <p
+                className="text-sm text-error-500"
+                role="alert"
+              >
+                {passwordError}
+              </p>
+            )}
+
+            {/* ==========================================
+                OTP CHANNEL
+            ========================================== */}
+
             <OtpChannelDropdown
               value={otpChannel}
               onChange={setOtpChannel}
@@ -431,9 +468,9 @@ export default function AuthForm({
               disabled={loading}
             />
 
-            {/* ==================================================
+            {/* ==========================================
                 REMEMBER / TERMS
-            ================================================== */}
+            ========================================== */}
 
             {!isSignup ? (
               <div className="flex items-center justify-between">
@@ -441,16 +478,17 @@ export default function AuthForm({
                   <Checkbox
                     checked={isChecked}
                     onChange={setIsChecked}
+                    disabled={loading}
                   />
 
-                  <span className="text-sm text-gray-600">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
                     Keep me logged in
                   </span>
                 </div>
 
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-brand-500"
+                  className="text-sm text-brand-500 hover:text-brand-600"
                 >
                   Forgot password?
                 </Link>
@@ -460,24 +498,29 @@ export default function AuthForm({
                 <Checkbox
                   checked={isChecked}
                   onChange={setIsChecked}
+                  disabled={loading}
                 />
 
-                <p className="text-sm text-gray-500">
-                  Agree to Terms & Privacy Policy
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Agree to Terms &amp; Privacy Policy
                 </p>
               </div>
             )}
 
-            {/* ==================================================
+            {/* ==========================================
                 SUBMIT
-            ================================================== */}
+            ========================================== */}
 
             <Button
-              // type="submit"
               variant="outline"
               className="w-full"
               size="sm"
-              disabled={loading}
+              disabled={
+                loading ||
+                (isSignup &&
+                  (!confirmPassword ||
+                    password !== confirmPassword))
+              }
             >
               {loading
                 ? isSignup
@@ -490,9 +533,9 @@ export default function AuthForm({
           </div>
         </form>
 
-        {/* ====================================================
+        {/* ==========================================
             SWITCH AUTH MODE
-        ==================================================== */}
+        ========================================== */}
 
         <div className="mt-6 text-center text-sm">
           {isSignup ? (
@@ -500,7 +543,7 @@ export default function AuthForm({
               Already have an account?{" "}
               <Link
                 to="/signin"
-                className="text-brand-500"
+                className="text-brand-500 hover:text-brand-600"
               >
                 Sign In
               </Link>
@@ -510,7 +553,7 @@ export default function AuthForm({
               Don't have an account?{" "}
               <Link
                 to="/signup"
-                className="text-brand-500"
+                className="text-brand-500 hover:text-brand-600"
               >
                 Sign Up
               </Link>
