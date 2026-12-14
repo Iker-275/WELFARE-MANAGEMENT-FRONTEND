@@ -1,11 +1,11 @@
 import PageMeta from "../../components/common/PageMeta";
 
-import { useDashboard } from "../../hooks/useDashboard";
+// import { useDashboard } from "../../hooks/useDashboard";
 
 export default function Home() {
-  const { loading } = useDashboard();
+  // const { loading } = useDashboard();
 
-  if (loading) return <div>Loading dashboard...</div>;
+  // if (loading) return <div>Loading dashboard...</div>;
 
   return (
     <>

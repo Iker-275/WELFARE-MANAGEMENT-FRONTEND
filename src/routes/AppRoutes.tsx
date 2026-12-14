@@ -21,9 +21,6 @@ import UpdateRole from "../pages/RolesPages/UpdateRoles";
 import VerifyOtp from "../pages/AuthPages/OTP";
 import ResetPassword from "../pages/AuthPages/ResetPassword";
 import ForgotPassword from "../pages/AuthPages/Forgot";
-
-import AnnouncementsPage from "../pages/AnnouncementPages/AnnouncementPage";
-import CreateAnnouncement from "../pages/AnnouncementPages/CreateAnnouncement";
 import CreatePermission from "../pages/PermissionPages/CreatePermission";
 import PermissionsPage from "../pages/PermissionPages/PermissionsPage";
 import RolePermissionsPage from "../pages/RolesPages/RolePermissionsPage";
@@ -92,10 +89,87 @@ import ReceiptsPage from "../pages/ReceiptPages/ReceiptsPage";
 import ReceiptDetailPage from "../pages/ReceiptPages/ReceiptDetailPage";
 import AdminMemberStatementPage from "../pages/MemberStatementPages/AdminMemberStatementPage";
 import MyMemberStatementPage from "../pages/MemberStatementPages/MyMemberStatementPage";
+import OrganizationPositionsPage
+  from "../pages/OrganizationPositionPages/OrganizationPositionsPage";
 
+import CreateOrganizationPosition
+  from "../pages/OrganizationPositionPages/CreateOrganizationPosition";
 
+import UpdateOrganizationPosition
+  from "../pages/OrganizationPositionPages/UpdateOrganizationPosition";
 
+import OrganizationPositionDetails
+  from "../pages/OrganizationPositionPages/OrganizationPositionDetails";
 
+import OrganizationAssignmentsPage
+  from "../pages/OrganizationAssignmentPages/OrganizationAssignmentsPage";
+
+import CreateOrganizationAssignment
+  from "../pages/OrganizationAssignmentPages/CreateOrganizationAssignment";
+
+import UpdateOrganizationAssignment
+  from "../pages/OrganizationAssignmentPages/UpdateOrganizationAssignment";
+
+import OrganizationAssignmentDetails
+  from "../pages/OrganizationAssignmentPages/OrganizationAssignmentDetails";
+
+import OrganizationApproverResolutionPage
+  from "../pages/OrganizationAssignmentPages/OrganizationApproverResolutionPage";
+import WelfareWorkflowsPage from "../pages/WelfareWorkflowPages/WelfareWorkflowsPage";
+
+import CreateWelfareWorkflow from "../pages/WelfareWorkflowPages/CreateWelfareWorkflow";
+
+import UpdateWelfareWorkflow from "../pages/WelfareWorkflowPages/UpdateWelfareWorkflow";
+
+import WelfareWorkflowDetails from "../pages/WelfareWorkflowPages/WelfareWorkflowDetails";
+
+import WelfareWorkflowBuilderPage from "../pages/WelfareWorkflowPages/WelfareWorkflowBuilderPage";
+// ======================================================
+// WELFARE CLAIMS
+// ======================================================
+
+import MyClaimsPage from
+  "../pages/WelfareClaimPages/MyClaimsPage";
+
+import CreateWelfareClaim from
+  "../pages/WelfareClaimPages/CreateWelfareClaim";
+
+import UpdateWelfareClaim from
+  "../pages/WelfareClaimPages/UpdateWelfareClaim";
+
+import MyClaimDetailsPage from
+  "../pages/WelfareClaimPages/MyClaimDetailsPage";
+
+import AdminClaimsPage from
+  "../pages/WelfareClaimPages/AdminClaimsPage";
+
+import AdminClaimDetailsPage from
+  "../pages/WelfareClaimPages/AdminClaimDetailsPage";
+
+// ======================================================
+// WELFARE CLAIM APPROVALS
+// ======================================================
+
+import MyPendingClaimApprovalsPage from
+  "../pages/WelfareClaimApprovalPages/MyPendingClaimApprovalsPage";
+
+import ReviewClaimApprovalPage from
+  "../pages/WelfareClaimApprovalPages/ReviewClaimApprovalPage";
+
+import ClaimApprovalHistoryPage from
+  "../pages/WelfareClaimApprovalPages/ClaimApprovalHistoryPage";
+// ======================================================
+// WELFARE CLAIM DISBURSEMENTS
+// ======================================================
+
+import PendingWelfareDisbursementsPage from
+  "../pages/WelfareClaimDisbursementPages/PendingWelfareDisbursementsPage";
+
+import WelfareDisbursementDetailsPage from
+  "../pages/WelfareClaimDisbursementPages/WelfareDisbursementDetailsPage";
+
+import MyClaimDisbursementsPage from
+  "../pages/WelfareClaimDisbursementPages/MyClaimDisbursementsPage";
 
 
 const AppRoutes = () => {
@@ -342,11 +416,174 @@ const AppRoutes = () => {
               element={<MyMemberStatementPage />}
             />
 
+            {/* ======================================================
+    ORGANIZATION POSITIONS
+====================================================== */}
+
+            <Route
+              path="/organization-positions"
+              element={<OrganizationPositionsPage />}
+            />
+
+            <Route
+              path="/organization-positions/create"
+              element={<CreateOrganizationPosition />}
+            />
+
+            <Route
+              path="/organization-positions/edit/:id"
+              element={<UpdateOrganizationPosition />}
+            />
+
+            <Route
+              path="/organization-positions/:id"
+              element={<OrganizationPositionDetails />}
+            />
+
+            {/* ======================================================
+    ORGANIZATION ASSIGNMENTS
+====================================================== */}
+
+            <Route
+              path="/organization-assignments"
+              element={<OrganizationAssignmentsPage />}
+            />
+
+            <Route
+              path="/organization-assignments/create"
+              element={<CreateOrganizationAssignment />}
+            />
+
+            <Route
+              path="/organization-assignments/edit/:id"
+              element={<UpdateOrganizationAssignment />}
+            />
+
+            <Route
+              path="/organization-assignments/resolve"
+              element={<OrganizationApproverResolutionPage />}
+            />
+
+            <Route
+              path="/organization-assignments/:id"
+              element={<OrganizationAssignmentDetails />}
+            />
+
+            {/* ======================================================
+    WELFARE WORKFLOW MANAGEMENT
+====================================================== */}
+
+            <Route
+              path="/welfare-workflows"
+              element={<WelfareWorkflowsPage />}
+            />
+
+            <Route
+              path="/welfare-workflows/create"
+              element={<CreateWelfareWorkflow />}
+            />
+
+            <Route
+              path="/welfare-workflows/edit/:workflowId"
+              element={<UpdateWelfareWorkflow />}
+            />
+
+            <Route
+              path="/welfare-workflows/:workflowId"
+              element={<WelfareWorkflowDetails />}
+            />
+
+            <Route
+              path="/welfare-workflow-versions/:versionId"
+              element={<WelfareWorkflowBuilderPage />}
+            />
+            {/* ======================================================
+    MEMBER WELFARE CLAIMS
+====================================================== */}
+
+            <Route
+              path="/my-claims"
+              element={<MyClaimsPage />}
+            />
+
+            <Route
+              path="/my-claims/create"
+              element={<CreateWelfareClaim />}
+            />
+
+            <Route
+              path="/my-claims/edit/:claimId"
+              element={<UpdateWelfareClaim />}
+            />
+
+            <Route
+              path="/my-claims/:claimId"
+              element={<MyClaimDetailsPage />}
+            />
+
+            {/* ======================================================
+    ADMINISTRATIVE WELFARE CLAIMS
+    Apply existing permission guards before production.
+====================================================== */}
+
+            <Route
+              path="/admin-claims"
+              element={<AdminClaimsPage />}
+            />
+
+            <Route
+              path="/admin-claims/:claimId"
+              element={<AdminClaimDetailsPage />}
+            />
+
+            <Route
+              path="/admin-claims/:claimId/approval-history"
+              element={<ClaimApprovalHistoryPage />}
+            />
+
+            {/* ======================================================
+    ASSIGNED WELFARE CLAIM APPROVALS
+====================================================== */}
+
+            <Route
+              path="/my-claim-approvals"
+              element={<MyPendingClaimApprovalsPage />}
+            />
+
+            <Route
+              path="/my-claim-approvals/:claimId"
+              element={<ReviewClaimApprovalPage />}
+            />
+
+            {/* ======================================================
+    ADMINISTRATIVE WELFARE DISBURSEMENTS
+    Require disbursement VIEW permission.
+====================================================== */}
+
+            <Route
+              path="/welfare-disbursements"
+              element={<PendingWelfareDisbursementsPage />}
+            />
+
+            <Route
+              path="/welfare-disbursements/:claimId"
+              element={<WelfareDisbursementDetailsPage />}
+            />
+
+            {/* ======================================================
+    MEMBER WELFARE DISBURSEMENTS
+====================================================== */}
+
+            <Route
+              path="/my-claims/:claimId/disbursements"
+              element={<MyClaimDisbursementsPage />}
+            />
+
             {/* <Route path="/notifications/create" element={<CreateNotification />} />
             <Route path="/notifications" element={<NotificationsPage />} /> */}
-
+            {/* 
             <Route path="/announcements/create" element={<CreateAnnouncement />} />
-            <Route path="/announcements" element={<AnnouncementsPage />} />
+            <Route path="/announcements" element={<AnnouncementsPage />} /> */}
 
 
             <Route path="*" element={<NotFound />} />

@@ -7,7 +7,6 @@ import App from "./App.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { AppWrapper } from './components/common/PageMeta.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
-import { AnnouncementProvider } from "./context/AnnouncementContext.tsx";
 import { RoleProvider } from "./context/RoleContext.tsx";
 import { PermissionProvider } from "./context/PermissionContext.tsx";
 import { RegionProvider } from "./context/RegionContext.tsx";
@@ -19,7 +18,6 @@ import NextOfKinProvider from "./context/NextOfKinContext.tsx";
 import DependantProvider from "./context/DependantContext.tsx";
 import { EmploymentProvider } from "./context/EmploymentContext.tsx";
 import { NotificationProvider } from "./context/NotificationContext.tsx";
-import { DashboardProvider } from "./context/DashboardContext.tsx";
 import { MembershipMetadataProvider } from "./context/MembershipMetadataContext.tsx";
 import { MemberProvider } from "./context/MemberContext.tsx";
 import { ContributionPlanProvider } from "./context/ContributionPlanContext.tsx";
@@ -33,7 +31,29 @@ import { PenaltyProvider } from "./context/PenaltyContext.tsx";
 import { PenaltyAdjustmentProvider } from "./context/PenaltyAdjustmentContext.tsx";
 import { ReceiptProvider } from "./context/ReceiptContext.tsx";
 import { MemberStatementProvider } from "./context/MemberStatementContext.tsx";
+import {
+  OrganizationPositionProvider,
+} from "./context/OrganizationPositionContext";
 
+import {
+  OrganizationAssignmentProvider,
+} from "./context/OrganizationAssignmentContext";
+import {
+  WelfareWorkflowProvider,
+} from "./context/WelfareWorkflowContext";
+
+import {
+  WelfareWorkflowBuilderProvider,
+} from "./context/WelfareWorkflowBuilderContext";
+import {
+  WelfareClaimProvider,
+} from "./context/WelfareClaimContext";
+import {
+  WelfareClaimDisbursementProvider,
+} from "./context/WelfareClaimDisbursementContext";
+import {
+  WelfareClaimApprovalProvider,
+} from "./context/WelfareClaimApprovalContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -64,16 +84,21 @@ createRoot(document.getElementById("root")!).render(
                                                     <PenaltyAdjustmentProvider>
                                                       <ReceiptProvider>
                                                         <MemberStatementProvider>
-                                                          <AnnouncementProvider>
-                                                            <DashboardProvider>
-
-
-
-                                                              <App />
-
-
-                                                            </DashboardProvider>
-                                                          </AnnouncementProvider>
+                                                          <OrganizationPositionProvider>
+                                                            <OrganizationAssignmentProvider>
+                                                              <WelfareWorkflowProvider>
+                                                                <WelfareWorkflowBuilderProvider>
+                                                                  <WelfareClaimProvider>
+                                                                    <WelfareClaimApprovalProvider>
+                                                                      <WelfareClaimDisbursementProvider>
+                                                                        <App />
+                                                                      </WelfareClaimDisbursementProvider>
+                                                                    </WelfareClaimApprovalProvider>
+                                                                  </WelfareClaimProvider>
+                                                                </WelfareWorkflowBuilderProvider>
+                                                              </WelfareWorkflowProvider>
+                                                            </OrganizationAssignmentProvider>
+                                                          </OrganizationPositionProvider>
                                                         </MemberStatementProvider>
                                                       </ReceiptProvider>
                                                     </PenaltyAdjustmentProvider>

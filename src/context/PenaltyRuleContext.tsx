@@ -35,7 +35,7 @@ interface PenaltyRuleContextType {
 
     fetchPenaltyRules: (
         filters?: PenaltyRuleFilters,
-    ) => Promise<Boolean>;
+    ) => Promise<boolean>;
 
     fetchApplicablePenaltyRules: () => Promise<PenaltyRule[] | null>;
 

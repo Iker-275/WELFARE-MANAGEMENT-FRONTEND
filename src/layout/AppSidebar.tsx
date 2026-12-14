@@ -27,78 +27,78 @@ const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Dashboard",
-     path: "/",
+    path: "/",
 
     // subItems: [{ name: "Ecommerce", path: "/", pro: false }],
   },
   {
     icon: <UserCircleIcon />,
     name: "My Profile",
-     path: "/profile",
-   
+    path: "/profile",
+
   },
-   {
+  {
     icon: <GridIcon />,
     name: "Users",
-     path: "/users",
+    path: "/users",
 
     // subItems: [{ name: "Ecommerce", path: "/", pro: false }],
   },
-   {
+  {
     icon: <GridIcon />,
     name: "Imports",
-     path: "/imports",
+    path: "/imports",
 
     // subItems: [{ name: "Ecommerce", path: "/", pro: false }],
   },
-  
+
   {
     icon: <UserCircleIcon />,
     name: "Members",
-     path: "/members",
-   
+    path: "/members",
+
   },
-  
- 
-   {
+
+
+  {
     icon: <BoxCubeIcon />,
     name: "Roles",
-     path: "/roles",
-   
+    path: "/roles",
+
   },
-  
-   {
+
+  {
     icon: <BoxCubeIcon />,
     name: "Permissions",
-     path: "/permissions",
-   
+    path: "/permissions",
+
   },
   {
     icon: <BoxCubeIcon />,
     name: "Regions",
-     path: "/regions",
-   
+    path: "/regions",
+
   },
   {
     icon: <GridIcon />,
     name: "Contributions",
-     path: "/",
+    path: "/",
 
-     subItems: [
+    subItems: [
       { name: "Contribution Plans", path: "/contribution-plans", pro: false },
       { name: "Contribution Rules", path: "/contribution-rules", pro: false },
-       { name: "Contribution Periods", path: "/contribution-periods", pro: false },
-       { name: "Member Contributions", path: "/member-contributions", pro: false },
+      { name: "Contribution Periods", path: "/contribution-periods", pro: false },
+      { name: "Member Contributions", path: "/member-contributions", pro: false },
 
     ],
   },
-  
+
   {
     icon: <GridIcon />,
     name: "Payments",
-     path: "/",
+    path: "/",
 
-     subItems: [
+    subItems: [
       { name: "Payment Providers", path: "/payment-providers", pro: false },
       { name: "Payments", path: "/payments", pro: false },
     ],
@@ -106,9 +106,9 @@ const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Penalty",
-     path: "/",
+    path: "/",
 
-     subItems: [
+    subItems: [
       { name: "Penalty Rules", path: "/penalty-rules", pro: false },
       { name: "Penalties", path: "/penalties", pro: false },
       { name: "Penalty Adjustments", path: "/penalty-adjustments", pro: false },
@@ -117,58 +117,113 @@ const navItems: NavItem[] = [
   {
     icon: <BoxCubeIcon />,
     name: "My Contributions",
-     path: "/my-contributions",
-   
+    path: "/my-contributions",
+
   },
-   {
+  {
     icon: <BoxCubeIcon />,
     name: "My Payments",
-     path: "/member-payments",
-   
+    path: "/member-payments",
+
   },
- 
-   {
+
+  {
     icon: <BoxCubeIcon />,
     name: "My Penalties",
-     path: "/my-penalties",
-   
+    path: "/my-penalties",
+
   },
-  
+
   {
     icon: <BoxCubeIcon />,
     name: "Receipts",
-     path: "/receipts",
-   
+    path: "/receipts",
+
   },
 
   {
     icon: <BoxCubeIcon />,
     name: "Member Statements",
-     path: "/member-statements",
-   
+    path: "/member-statements",
+
   },
-   {
+  {
     icon: <BoxCubeIcon />,
     name: "My Statement",
-     path: "/my-statement",
-   
+    path: "/my-statement",
+
+  },
+
+  {
+    icon: <GridIcon />,
+    name: "Organization Management",
+
+    subItems: [
+      {
+        name: "Organization Positions",
+        path: "/organization-positions",
+        pro: false,
+      },
+      {
+        name: "Organization Assignments",
+        path: "/organization-assignments",
+        pro: false,
+      },
+      {
+        name: "Resolve Approvers",
+        path: "/organization-assignments/resolve",
+        pro: false,
+      },
+    ],
   },
 
 
- 
+
   {
-    icon: <MailIcon />,
-    name: "Create Notification",
-     path: "/notifications/create",
-   
+    icon: <GridIcon />,
+    name: "Welfare Management",
+    subItems: [
+      {
+        name: "Approval Workflows",
+        path: "/welfare-workflows",
+        pro: false,
+      },
+      {
+        name: "My Claims",
+        path: "/my-claims",
+        pro: false,
+      },
+      {
+        name: "My Pending Approvals",
+        path: "/my-claim-approvals",
+        pro: false,
+      },
+      {
+        name: "Manage Claims",
+        path: "/admin-claims",
+        pro: false,
+      },
+         {
+            name: "Claim Disbursements",
+            path: "/welfare-disbursements",
+            pro: false,
+        },
+    ],
   },
-  {
-    icon: <MailIcon />,
-    name: "Create Announcement",
-     path: "/announcements/create",
-   
-  },
-  
+
+  // {
+  //   icon: <MailIcon />,
+  //   name: "Create Notification",
+  //    path: "/notifications/create",
+
+  // },
+  // {
+  //   icon: <MailIcon />,
+  //   name: "Create Announcement",
+  //    path: "/announcements/create",
+
+  // },
+
 ];
 
 const othersItems: NavItem[] = [
@@ -283,8 +338,8 @@ const AppSidebar: React.FC = () => {
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
               className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? "menu-item-active"
-                  : "menu-item-inactive"
+                ? "menu-item-active"
+                : "menu-item-inactive"
                 } cursor-pointer ${!isExpanded && !isHovered
                   ? "lg:justify-center"
                   : "lg:justify-start"
@@ -292,8 +347,8 @@ const AppSidebar: React.FC = () => {
             >
               <span
                 className={`menu-item-icon-size  ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? "menu-item-icon-active"
-                    : "menu-item-icon-inactive"
+                  ? "menu-item-icon-active"
+                  : "menu-item-icon-inactive"
                   }`}
               >
                 {nav.icon}
@@ -304,9 +359,9 @@ const AppSidebar: React.FC = () => {
               {(isExpanded || isHovered || isMobileOpen) && (
                 <ChevronDownIcon
                   className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType &&
-                      openSubmenu?.index === index
-                      ? "rotate-180 text-brand-500"
-                      : ""
+                    openSubmenu?.index === index
+                    ? "rotate-180 text-brand-500"
+                    : ""
                     }`}
                 />
               )}
@@ -320,8 +375,8 @@ const AppSidebar: React.FC = () => {
               >
                 <span
                   className={`menu-item-icon-size ${isActive(nav.path)
-                      ? "menu-item-icon-active"
-                      : "menu-item-icon-inactive"
+                    ? "menu-item-icon-active"
+                    : "menu-item-icon-inactive"
                     }`}
                 >
                   {nav.icon}
@@ -351,8 +406,8 @@ const AppSidebar: React.FC = () => {
                     <Link
                       to={subItem.path}
                       className={`menu-dropdown-item ${isActive(subItem.path)
-                          ? "menu-dropdown-item-active"
-                          : "menu-dropdown-item-inactive"
+                        ? "menu-dropdown-item-active"
+                        : "menu-dropdown-item-inactive"
                         }`}
                     >
                       {subItem.name}
@@ -360,8 +415,8 @@ const AppSidebar: React.FC = () => {
                         {subItem.new && (
                           <span
                             className={`ml-auto ${isActive(subItem.path)
-                                ? "menu-dropdown-badge-active"
-                                : "menu-dropdown-badge-inactive"
+                              ? "menu-dropdown-badge-active"
+                              : "menu-dropdown-badge-inactive"
                               } menu-dropdown-badge`}
                           >
                             new
@@ -370,8 +425,8 @@ const AppSidebar: React.FC = () => {
                         {subItem.pro && (
                           <span
                             className={`ml-auto ${isActive(subItem.path)
-                                ? "menu-dropdown-badge-active"
-                                : "menu-dropdown-badge-inactive"
+                              ? "menu-dropdown-badge-active"
+                              : "menu-dropdown-badge-inactive"
                               } menu-dropdown-badge`}
                           >
                             pro
@@ -441,8 +496,8 @@ const AppSidebar: React.FC = () => {
             <div>
               <h2
                 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
-                    ? "lg:justify-center"
-                    : "justify-start"
+                  ? "lg:justify-center"
+                  : "justify-start"
                   }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? (
@@ -456,8 +511,8 @@ const AppSidebar: React.FC = () => {
             <div className="">
               <h2
                 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
-                    ? "lg:justify-center"
-                    : "justify-start"
+                  ? "lg:justify-center"
+                  : "justify-start"
                   }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? (
