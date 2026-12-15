@@ -1,327 +1,675 @@
+
 import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useState,
+    createContext,
+    useCallback,
+    useRef,
+    useState,
 } from "react";
 
-import notificationApi from "../api/NotificationApi";
+import type { ReactNode } from "react";
 
-import {
-  NotificationMetadata,
+import notificationService from "../api/NotificationApi";
+
+import type {
+    Notification,
+    NotificationFilters,
+    NotificationPagination,
+    NotificationRecipient,
+    NotificationRecipientFilters,
+    NotificationDelivery,
+    NotificationDeliveryFilters,
+    NotificationAudiencePreview,
+    NotificationAudiencePreviewDto,
+    NotificationStatistics,
+    NotificationResponse,
+    CreateNotificationDto,
 } from "../types/NotificationType";
 
 import {
-  getApiError,
-} from "../utils/apiError";
+    createNotificationPagination,
+    unwrapNotificationResponse,
+} from "../utils/notificationUtils";
 
-interface NotificationContextType {
+import { getApiError } from "../utils/apiError";
 
-  channels: NotificationMetadata[];
-
-  types: NotificationMetadata[];
-
-  priorities: NotificationMetadata[];
-
-  loading: boolean;
-
-  message: string;
-
-  loadChannels(): Promise<boolean>;
-
-  loadTypes(): Promise<boolean>;
-
-  loadPriorities(): Promise<boolean>;
-
-  loadAll(): Promise<boolean>;
-
-  clearMessage(): void;
+interface NotificationListState<T> {
+    data: T[];
+    pagination: NotificationPagination;
+    loading: boolean;
+    error: string | null;
 }
 
-interface NotificationProviderProps {
-  children: ReactNode;
+interface NotificationContextValue {
+    notifications: NotificationListState<Notification>;
+    recipients: NotificationListState<NotificationRecipient>;
+    deliveries: NotificationListState<NotificationDelivery>;
+
+    selectedNotification: Notification | null;
+    audiencePreview: NotificationAudiencePreview | null;
+    statistics: NotificationStatistics | null;
+
+    detailLoading: boolean;
+    previewLoading: boolean;
+    statisticsLoading: boolean;
+    submitting: boolean;
+
+    message: string | null;
+    error: string | null;
+    previewError: string | null;
+    statisticsError: string | null;
+
+    fetchNotifications: (
+        filters?: NotificationFilters,
+    ) => Promise<void>;
+
+    fetchNotification: (
+        notificationId: string,
+    ) => Promise<Notification | null>;
+
+    fetchRecipients: (
+        notificationId: string,
+        filters?: NotificationRecipientFilters,
+    ) => Promise<void>;
+
+    fetchDeliveries: (
+        notificationId: string,
+        filters?: NotificationDeliveryFilters,
+    ) => Promise<void>;
+
+    fetchStatistics: () => Promise<void>;
+
+    previewAudience: (
+        payload: NotificationAudiencePreviewDto,
+    ) => Promise<NotificationAudiencePreview | null>;
+
+    createNotification: (
+        payload: CreateNotificationDto,
+    ) => Promise<boolean>;
+
+    createDraft: (
+        payload: CreateNotificationDto,
+    ) => Promise<boolean>;
+
+    queueNotification: (
+        notificationId: string,
+    ) => Promise<boolean>;
+
+    cancelNotification: (
+        notificationId: string,
+        reason: string,
+    ) => Promise<boolean>;
+
+    clearAudiencePreview: () => void;
+    clearMessage: () => void;
+    resetNotifications: () => void;
+}
+
+function initialList<T>(): NotificationListState<T> {
+    return {
+        data: [],
+        pagination: createNotificationPagination(),
+        loading: false,
+        error: null,
+    };
 }
 
 export const NotificationContext =
-  createContext<
-    NotificationContextType | null
-  >(null);
+    createContext<NotificationContextValue | undefined>(
+        undefined,
+    );
 
-export const NotificationProvider = ({
-  children,
-}: NotificationProviderProps) => {
+export function NotificationProvider({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    const [notifications, setNotifications] = useState(
+        initialList<Notification>(),
+    );
 
-  const [
-    channels,
-    setChannels,
-  ] = useState<NotificationMetadata[]>([]);
+    const [recipients, setRecipients] = useState(
+        initialList<NotificationRecipient>(),
+    );
 
-  const [
-    types,
-    setTypes,
-  ] = useState<NotificationMetadata[]>([]);
+    const [deliveries, setDeliveries] = useState(
+        initialList<NotificationDelivery>(),
+    );
 
-  const [
-    priorities,
-    setPriorities,
-  ] = useState<NotificationMetadata[]>([]);
+    const [selectedNotification, setSelectedNotification] =
+        useState<Notification | null>(null);
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(false);
+    const [audiencePreview, setAudiencePreview] =
+        useState<NotificationAudiencePreview | null>(null);
 
-  const [
-    message,
-    setMessage,
-  ] = useState("");
+    const [statistics, setStatistics] =
+        useState<NotificationStatistics | null>(null);
 
-  const loadChannels = useCallback(
-    async (): Promise<boolean> => {
+    const [detailLoading, setDetailLoading] =
+        useState(false);
 
-      try {
+    const [previewLoading, setPreviewLoading] =
+        useState(false);
 
-        setLoading(true);
-        setMessage("");
+    const [statisticsLoading, setStatisticsLoading] =
+        useState(false);
 
-        const response =
-          await notificationApi
-            .getChannels();
+    const [submitting, setSubmitting] = useState(false);
 
-        setMessage(
-          response.message
-        );
+    const [message, setMessage] =
+        useState<string | null>(null);
 
-        if (response.success) {
-          setChannels(
-            response.data
-          );
+    const [error, setError] =
+        useState<string | null>(null);
+
+    const [previewError, setPreviewError] =
+        useState<string | null>(null);
+
+    const [statisticsError, setStatisticsError] =
+        useState<string | null>(null);
+
+    const listRequest = useRef(0);
+    const detailRequest = useRef(0);
+    const recipientRequest = useRef(0);
+    const deliveryRequest = useRef(0);
+    const previewRequest = useRef(0);
+    const statisticsRequest = useRef(0);
+
+    const mutationLock = useRef(false);
+    const sessionVersion = useRef(0);
+
+    const listLoaded = useRef(false);
+    const statisticsLoaded = useRef(false);
+
+    const filtersRef = useRef<NotificationFilters>({
+        page: 1,
+        limit: 20,
+    });
+
+    const selectedId = useRef<string | null>(null);
+
+    // ==================================================
+    // ADMINISTRATIVE LIST
+    // ==================================================
+
+    const fetchNotifications = useCallback(
+        async (
+            filters: NotificationFilters =
+                filtersRef.current,
+        ) => {
+            const requestId = ++listRequest.current;
+
+            filtersRef.current = {
+                page: 1,
+                limit: 20,
+                ...filters,
+            };
+
+            listLoaded.current = true;
+
+            setNotifications((current) => ({
+                ...current,
+                loading: true,
+                error: null,
+            }));
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getAll(
+                        filtersRef.current,
+                    ),
+                );
+
+                if (requestId !== listRequest.current) {
+                    return;
+                }
+
+                setNotifications({
+                    data: data.notifications,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === listRequest.current) {
+                    setNotifications((current) => ({
+                        ...current,
+                        data: [],
+                        loading: false,
+                        error: getApiError(err).message,
+                    }));
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // NOTIFICATION DETAILS
+    // ==================================================
+
+    const fetchNotification = useCallback(
+        async (notificationId: string) => {
+            const requestId = ++detailRequest.current;
+
+            selectedId.current = notificationId;
+
+            setDetailLoading(true);
+            setSelectedNotification(null);
+            setError(null);
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getById(
+                        notificationId,
+                    ),
+                );
+
+                if (requestId !== detailRequest.current) {
+                    return null;
+                }
+
+                setSelectedNotification(data);
+
+                return data;
+            } catch (err) {
+                if (requestId === detailRequest.current) {
+                    setError(getApiError(err).message);
+                }
+
+                return null;
+            } finally {
+                if (requestId === detailRequest.current) {
+                    setDetailLoading(false);
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // RECIPIENTS
+    // ==================================================
+
+    const fetchRecipients = useCallback(
+        async (
+            notificationId: string,
+            filters: NotificationRecipientFilters = {},
+        ) => {
+            const requestId = ++recipientRequest.current;
+
+            setRecipients({
+                ...initialList<NotificationRecipient>(),
+                loading: true,
+            });
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getRecipients(
+                        notificationId,
+                        filters,
+                    ),
+                );
+
+                if (requestId !== recipientRequest.current) {
+                    return;
+                }
+
+                setRecipients({
+                    data: data.recipients,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === recipientRequest.current) {
+                    setRecipients({
+                        ...initialList<NotificationRecipient>(),
+                        error: getApiError(err).message,
+                    });
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // DELIVERIES
+    // ==================================================
+
+    const fetchDeliveries = useCallback(
+        async (
+            notificationId: string,
+            filters: NotificationDeliveryFilters = {},
+        ) => {
+            const requestId = ++deliveryRequest.current;
+
+            setDeliveries({
+                ...initialList<NotificationDelivery>(),
+                loading: true,
+            });
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getDeliveries(
+                        notificationId,
+                        filters,
+                    ),
+                );
+
+                if (requestId !== deliveryRequest.current) {
+                    return;
+                }
+
+                setDeliveries({
+                    data: data.deliveries,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === deliveryRequest.current) {
+                    setDeliveries({
+                        ...initialList<NotificationDelivery>(),
+                        error: getApiError(err).message,
+                    });
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // STATISTICS
+    // ==================================================
+
+    const fetchStatistics = useCallback(async () => {
+        const requestId = ++statisticsRequest.current;
+
+        statisticsLoaded.current = true;
+
+        setStatisticsLoading(true);
+        setStatisticsError(null);
+
+        try {
+            const data = unwrapNotificationResponse(
+                await notificationService.getStatistics(),
+            );
+
+            if (requestId === statisticsRequest.current) {
+                setStatistics(data);
+            }
+        } catch (err) {
+            if (requestId === statisticsRequest.current) {
+                setStatisticsError(getApiError(err).message);
+            }
+        } finally {
+            if (requestId === statisticsRequest.current) {
+                setStatisticsLoading(false);
+            }
         }
+    }, []);
 
-        return response.success;
+    // ==================================================
+    // AUDIENCE PREVIEW
+    // ==================================================
 
-      } catch (error) {
+    const previewAudience = useCallback(
+        async (payload: NotificationAudiencePreviewDto) => {
+            const requestId = ++previewRequest.current;
 
-        const apiError =
-          getApiError(error);
+            setPreviewLoading(true);
+            setPreviewError(null);
+            setAudiencePreview(null);
 
-        setMessage(
-          apiError.message
-        );
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.previewAudience(
+                        payload,
+                    ),
+                );
 
-        return false;
+                if (requestId !== previewRequest.current) {
+                    return null;
+                }
 
-      } finally {
+                setAudiencePreview(data);
 
-        setLoading(false);
-      }
-    },
-    []
-  );
+                return data;
+            } catch (err) {
+                if (requestId === previewRequest.current) {
+                    setPreviewError(getApiError(err).message);
+                }
 
-  const loadTypes = useCallback(
-    async (): Promise<boolean> => {
+                return null;
+            } finally {
+                if (requestId === previewRequest.current) {
+                    setPreviewLoading(false);
+                }
+            }
+        },
+        [],
+    );
 
-      try {
+    const clearAudiencePreview = useCallback(() => {
+        previewRequest.current++;
 
-        setLoading(true);
-        setMessage("");
+        setAudiencePreview(null);
+        setPreviewError(null);
+        setPreviewLoading(false);
+    }, []);
 
-        const response =
-          await notificationApi
-            .getTypes();
+    // ==================================================
+    // SHARED MUTATION HANDLER
+    // ==================================================
 
-        setMessage(
-          response.message
-        );
+    const mutate = useCallback(
+        async (
+            operation: () => Promise<
+                NotificationResponse<unknown>
+            >,
+            notificationId?: string,
+        ): Promise<boolean> => {
+            if (mutationLock.current) return false;
 
-        if (response.success) {
-          setTypes(
-            response.data
-          );
-        }
+            mutationLock.current = true;
 
-        return response.success;
+            const version = sessionVersion.current;
 
-      } catch (error) {
+            setSubmitting(true);
+            setMessage(null);
+            setError(null);
 
-        const apiError =
-          getApiError(error);
+            try {
+                const response = await operation();
 
-        setMessage(
-          apiError.message
-        );
+                unwrapNotificationResponse(response);
 
-        return false;
+                if (version !== sessionVersion.current) {
+                    return false;
+                }
 
-      } finally {
+                setMessage(response.message);
 
-        setLoading(false);
-      }
-    },
-    []
-  );
+                const requests: Promise<unknown>[] = [];
 
-  const loadPriorities = useCallback(
-    async (): Promise<boolean> => {
+                if (listLoaded.current) {
+                    requests.push(
+                        fetchNotifications(filtersRef.current),
+                    );
+                }
 
-      try {
+                if (statisticsLoaded.current) {
+                    requests.push(fetchStatistics());
+                }
 
-        setLoading(true);
-        setMessage("");
+                if (
+                    notificationId &&
+                    selectedId.current === notificationId
+                ) {
+                    requests.push(
+                        fetchNotification(notificationId),
+                    );
+                }
 
-        const response =
-          await notificationApi
-            .getPriorities();
+                await Promise.all(requests);
 
-        setMessage(
-          response.message
-        );
+                return version === sessionVersion.current;
+            } catch (err) {
+                if (version === sessionVersion.current) {
+                    setError(getApiError(err).message);
+                }
 
-        if (response.success) {
-          setPriorities(
-            response.data
-          );
-        }
+                return false;
+            } finally {
+                if (version === sessionVersion.current) {
+                    mutationLock.current = false;
+                    setSubmitting(false);
+                }
+            }
+        },
+        [
+            fetchNotifications,
+            fetchNotification,
+            fetchStatistics,
+        ],
+    );
 
-        return response.success;
+    // ==================================================
+    // CREATE
+    // ==================================================
 
-      } catch (error) {
+    const createNotification = useCallback(
+        (payload: CreateNotificationDto) =>
+            mutate(() =>
+                notificationService.create(payload),
+            ),
+        [mutate],
+    );
 
-        const apiError =
-          getApiError(error);
+    const createDraft = useCallback(
+        (payload: CreateNotificationDto) =>
+            mutate(() =>
+                notificationService.createDraft(payload),
+            ),
+        [mutate],
+    );
 
-        setMessage(
-          apiError.message
-        );
+    // ==================================================
+    // LIFECYCLE
+    // ==================================================
 
-        return false;
+    const queueNotification = useCallback(
+        (notificationId: string) =>
+            mutate(
+                () =>
+                    notificationService.queue(
+                        notificationId,
+                    ),
+                notificationId,
+            ),
+        [mutate],
+    );
 
-      } finally {
+    const cancelNotification = useCallback(
+        (
+            notificationId: string,
+            reason: string,
+        ) =>
+            mutate(
+                () =>
+                    notificationService.cancel(
+                        notificationId,
+                        {
+                            reason: reason.trim(),
+                        },
+                    ),
+                notificationId,
+            ),
+        [mutate],
+    );
 
-        setLoading(false);
-      }
-    },
-    []
-  );
+    // ==================================================
+    // RESET AND FEEDBACK
+    // ==================================================
 
-  const loadAll = useCallback(
-    async (): Promise<boolean> => {
+    const clearMessage = useCallback(() => {
+        setMessage(null);
+        setError(null);
+    }, []);
 
-      try {
+    const resetNotifications = useCallback(() => {
+        sessionVersion.current++;
 
-        setLoading(true);
-        setMessage("");
+        listRequest.current++;
+        detailRequest.current++;
+        recipientRequest.current++;
+        deliveryRequest.current++;
+        previewRequest.current++;
+        statisticsRequest.current++;
 
-        const [
-          channelsResponse,
-          typesResponse,
-          prioritiesResponse,
-        ] = await Promise.all([
-          notificationApi.getChannels(),
-          notificationApi.getTypes(),
-          notificationApi.getPriorities(),
-        ]);
+        listLoaded.current = false;
+        statisticsLoaded.current = false;
+        mutationLock.current = false;
 
-        if (
-          channelsResponse.success
-        ) {
-          setChannels(
-            channelsResponse.data
-          );
-        }
+        selectedId.current = null;
 
-        if (
-          typesResponse.success
-        ) {
-          setTypes(
-            typesResponse.data
-          );
-        }
+        filtersRef.current = {
+            page: 1,
+            limit: 20,
+        };
 
-        if (
-          prioritiesResponse.success
-        ) {
-          setPriorities(
-            prioritiesResponse.data
-          );
-        }
+        setNotifications(initialList<Notification>());
+        setRecipients(initialList<NotificationRecipient>());
+        setDeliveries(initialList<NotificationDelivery>());
 
-        /*
-         * Display the backend message.
-         *
-         * Since multiple endpoints are
-         * involved, use the first failure
-         * message if any request failed.
-         */
-        const failedResponse =
-          [
-            channelsResponse,
-            typesResponse,
-            prioritiesResponse,
-          ].find(
-            (response) =>
-              !response.success
-          );
+        setSelectedNotification(null);
+        setAudiencePreview(null);
+        setStatistics(null);
 
-        setMessage(
-          failedResponse?.message ??
-          channelsResponse.message
-        );
+        setDetailLoading(false);
+        setPreviewLoading(false);
+        setStatisticsLoading(false);
+        setSubmitting(false);
 
-        return !failedResponse;
+        setMessage(null);
+        setError(null);
+        setPreviewError(null);
+        setStatisticsError(null);
+    }, []);
 
-      } catch (error) {
-
-        const apiError =
-          getApiError(error);
-
-        setMessage(
-          apiError.message
-        );
-
-        return false;
-
-      } finally {
-
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  const clearMessage = () => {
-    setMessage("");
-  };
-
-  const value: NotificationContextType = {
-
-    channels,
-
-    types,
-
-    priorities,
-
-    loading,
-
-    message,
-
-    loadChannels,
-
-    loadTypes,
-
-    loadPriorities,
-
-    loadAll,
-
-    clearMessage,
-  };
-
-  return (
-    <NotificationContext.Provider
-      value={value}
-    >
-      {children}
-    </NotificationContext.Provider>
-  );
-};
+    return (
+        <NotificationContext.Provider
+            value={{
+                notifications,
+                recipients,
+                deliveries,
+                selectedNotification,
+                audiencePreview,
+                statistics,
+                detailLoading,
+                previewLoading,
+                statisticsLoading,
+                submitting,
+                message,
+                error,
+                previewError,
+                statisticsError,
+                fetchNotifications,
+                fetchNotification,
+                fetchRecipients,
+                fetchDeliveries,
+                fetchStatistics,
+                previewAudience,
+                createNotification,
+                createDraft,
+                queueNotification,
+                cancelNotification,
+                clearAudiencePreview,
+                clearMessage,
+                resetNotifications,
+            }}
+        >
+            {children}
+        </NotificationContext.Provider>
+    );
+}

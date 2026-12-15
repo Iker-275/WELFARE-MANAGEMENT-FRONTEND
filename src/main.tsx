@@ -17,7 +17,6 @@ import ImportProvider from "./context/ImportContext.tsx";
 import NextOfKinProvider from "./context/NextOfKinContext.tsx";
 import DependantProvider from "./context/DependantContext.tsx";
 import { EmploymentProvider } from "./context/EmploymentContext.tsx";
-import { NotificationProvider } from "./context/NotificationContext.tsx";
 import { MembershipMetadataProvider } from "./context/MembershipMetadataContext.tsx";
 import { MemberProvider } from "./context/MemberContext.tsx";
 import { ContributionPlanProvider } from "./context/ContributionPlanContext.tsx";
@@ -54,6 +53,17 @@ import {
 import {
   WelfareClaimApprovalProvider,
 } from "./context/WelfareClaimApprovalContext";
+import {
+  NotificationProvider,
+} from "./context/NotificationContext";
+
+import {
+  NotificationInboxProvider,
+} from "./context/NotificationInboxContext";
+import {
+  NotificationSessionProvider,
+} from "./context/NotificationSessionProvider";
+
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -64,62 +74,62 @@ createRoot(document.getElementById("root")!).render(
             <RegionProvider>
               <UserProvider>
                 <AppWrapper>
-                  <NotificationProvider>
-                    <GenderProvider>
-                      <NextOfKinProvider>
-                        <DependantProvider>
-                          <EmploymentProvider>
-                            <ImportTypeProvider>
-                              <ImportProvider>
-                                <MembershipMetadataProvider>
-                                  <MemberProvider>
-                                    <ContributionPlanProvider>
-                                      <ContributionRuleProvider>
-                                        <ContributionPeriodProvider>
-                                          <MemberContributionProvider>
-                                            <PaymentProviderProvider>
-                                              <PaymentProvider>
-                                                <PenaltyRuleProvider>
-                                                  <PenaltyProvider>
-                                                    <PenaltyAdjustmentProvider>
-                                                      <ReceiptProvider>
-                                                        <MemberStatementProvider>
-                                                          <OrganizationPositionProvider>
-                                                            <OrganizationAssignmentProvider>
-                                                              <WelfareWorkflowProvider>
-                                                                <WelfareWorkflowBuilderProvider>
-                                                                  <WelfareClaimProvider>
-                                                                    <WelfareClaimApprovalProvider>
-                                                                      <WelfareClaimDisbursementProvider>
+                  <GenderProvider>
+                    <NextOfKinProvider>
+                      <DependantProvider>
+                        <EmploymentProvider>
+                          <ImportTypeProvider>
+                            <ImportProvider>
+                              <MembershipMetadataProvider>
+                                <MemberProvider>
+                                  <ContributionPlanProvider>
+                                    <ContributionRuleProvider>
+                                      <ContributionPeriodProvider>
+                                        <MemberContributionProvider>
+                                          <PaymentProviderProvider>
+                                            <PaymentProvider>
+                                              <PenaltyRuleProvider>
+                                                <PenaltyProvider>
+                                                  <PenaltyAdjustmentProvider>
+                                                    <ReceiptProvider>
+                                                      <MemberStatementProvider>
+                                                        <OrganizationPositionProvider>
+                                                          <OrganizationAssignmentProvider>
+                                                            <WelfareWorkflowProvider>
+                                                              <WelfareWorkflowBuilderProvider>
+                                                                <WelfareClaimProvider>
+                                                                  <WelfareClaimApprovalProvider>
+                                                                    <WelfareClaimDisbursementProvider>
+                                                                      <NotificationSessionProvider>
                                                                         <App />
-                                                                      </WelfareClaimDisbursementProvider>
-                                                                    </WelfareClaimApprovalProvider>
-                                                                  </WelfareClaimProvider>
-                                                                </WelfareWorkflowBuilderProvider>
-                                                              </WelfareWorkflowProvider>
-                                                            </OrganizationAssignmentProvider>
-                                                          </OrganizationPositionProvider>
-                                                        </MemberStatementProvider>
-                                                      </ReceiptProvider>
-                                                    </PenaltyAdjustmentProvider>
-                                                  </PenaltyProvider>
-                                                </PenaltyRuleProvider>
-                                              </PaymentProvider>
-                                            </PaymentProviderProvider>
-                                          </MemberContributionProvider>
-                                        </ContributionPeriodProvider>
-                                      </ContributionRuleProvider>
-                                    </ContributionPlanProvider>
-                                  </MemberProvider>
-                                </MembershipMetadataProvider>
-                              </ImportProvider>
+                                                                      </NotificationSessionProvider>
+                                                                    </WelfareClaimDisbursementProvider>
+                                                                  </WelfareClaimApprovalProvider>
+                                                                </WelfareClaimProvider>
+                                                              </WelfareWorkflowBuilderProvider>
+                                                            </WelfareWorkflowProvider>
+                                                          </OrganizationAssignmentProvider>
+                                                        </OrganizationPositionProvider>
+                                                      </MemberStatementProvider>
+                                                    </ReceiptProvider>
+                                                  </PenaltyAdjustmentProvider>
+                                                </PenaltyProvider>
+                                              </PenaltyRuleProvider>
+                                            </PaymentProvider>
+                                          </PaymentProviderProvider>
+                                        </MemberContributionProvider>
+                                      </ContributionPeriodProvider>
+                                    </ContributionRuleProvider>
+                                  </ContributionPlanProvider>
+                                </MemberProvider>
+                              </MembershipMetadataProvider>
+                            </ImportProvider>
 
-                            </ImportTypeProvider>
-                          </EmploymentProvider>
-                        </DependantProvider>
-                      </NextOfKinProvider>
-                    </GenderProvider>
-                  </NotificationProvider>
+                          </ImportTypeProvider>
+                        </EmploymentProvider>
+                      </DependantProvider>
+                    </NextOfKinProvider>
+                  </GenderProvider>
                 </AppWrapper>
               </UserProvider>
             </RegionProvider>

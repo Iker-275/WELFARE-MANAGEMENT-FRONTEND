@@ -1,130 +1,221 @@
-// import { useState } from "react";
+import {
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 
-// import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-// import { Dropdown } from "../ui/dropdown/Dropdown";
-// import { DropdownItem } from "../ui/dropdown/DropdownItem";
+import { useAuth } from "../../hooks/useAuth";
 
+import {
+    useNotificationInbox,
+} from "../../hooks/useNotificationInbox";
 
+import {
+    formatNotificationRelativeTime,
+} from "../../utils/notificationUtils";
 
-// export default function NotificationDropdown() {
-//   const [isOpen, setIsOpen] =
-//     useState(false);
+export default function NotificationDropdown() {
+    const { user } = useAuth();
 
-//   const {
-//     notifications,
-//     unreadCount,
-//     markAsRead,
-//   } = useNotification();
+    const {
+        recentNotifications,
+        unreadCount,
+        recentLoading,
+        recentError,
+        submitting,
+        fetchRecentNotifications,
+        fetchUnreadCount,
+        markAllAsRead,
+    } = useNotificationInbox();
 
-//   const toggleDropdown = () =>
-//     setIsOpen(!isOpen);
+    const [open, setOpen] = useState(false);
 
-//   const closeDropdown = () =>
-//     setIsOpen(false);
+    const containerRef = useRef<HTMLDivElement>(null);
 
-//   const handleItemClick =
-//     async (id: string) => {
-//       await markAsRead(id);
+    const userId = user?.id;
 
-//       closeDropdown();
-//     };
+    useEffect(() => {
+        if (!userId) return;
 
-//   return (
-//     <div className="relative">
-//       <button
-//         onClick={toggleDropdown}
-//         className="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full h-11 w-11"
-//       >
-//         {unreadCount > 0 && (
-//           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] text-white bg-red-600 rounded-full">
-//             {unreadCount > 99
-//               ? "99+"
-//               : unreadCount}
-//           </span>
-//         )}
+        void fetchUnreadCount();
 
-//         <svg
-//           className="fill-current"
-//           width="20"
-//           height="20"
-//           viewBox="0 0 20 20"
-//         >
-//           <path d="M10.75 2.29248C10.75 1.87827 10.4143 1.54248 10 1.54248C9.58583 1.54248 9.25004 1.87827 9.25004 2.29248V2.83613C6.08266 3.20733 3.62504 5.9004 3.62504 9.16748V14.4591H3.33337C2.91916 14.4591 2.58337 14.7949 2.58337 15.2091C2.58337 15.6234 2.91916 15.9591 3.33337 15.9591H16.6667C17.0809 15.9591 17.4167 15.6234 17.4167 15.2091C17.4167 14.7949 17.0809 14.4591 16.6667 14.4591H16.375V9.16748C16.375 5.9004 13.9174 3.20733 10.75 2.83613V2.29248Z" />
-//         </svg>
-//       </button>
+        const refresh = () => {
+            if (document.visibilityState === "visible") {
+                void fetchUnreadCount();
+            }
+        };
 
-//       <Dropdown
-//         isOpen={isOpen}
-//         onClose={closeDropdown}
-//         className="absolute right-0 mt-4 w-[360px] max-h-[480px] flex flex-col rounded-2xl border bg-white p-3 shadow-lg"
-//       >
-//         <div className="flex items-center justify-between pb-3 mb-3 border-b">
-//           <h5 className="text-lg font-semibold">
-//             Notifications
-//           </h5>
+        const timer = window.setInterval(refresh, 60000);
 
-//           <span className="text-sm text-gray-500">
-//             {unreadCount} unread
-//           </span>
-//         </div>
+        window.addEventListener("focus", refresh);
 
-//         <ul className="flex flex-col overflow-y-auto">
-//           {notifications.length ===
-//             0 && (
-//             <div className="text-center py-6 text-gray-500">
-//               No notifications
-//             </div>
-//           )}
+        return () => {
+            window.clearInterval(timer);
+            window.removeEventListener("focus", refresh);
+        };
+    }, [userId, fetchUnreadCount]);
 
-//           {notifications
-//             .slice(0, 5)
-//             .map((notif) => (
-//               <li key={notif.id}>
-//                 <DropdownItem
-//                   onItemClick={() =>
-//                     handleItemClick(
-//                       notif.id
-//                     )
-//                   }
-//                   className={`flex flex-col gap-1 border-b p-3 hover:bg-gray-100 ${
-//                     !notif.isRead
-//                       ? "bg-blue-50"
-//                       : ""
-//                   }`}
-//                 >
-//                   <span className="font-medium">
-//                     {
-//                       notif.notification
-//                         .title
-//                     }
-//                   </span>
+    useEffect(() => {
+        if (!open) return;
 
-//                   <span className="text-sm text-gray-500">
-//                     {
-//                       notif.notification
-//                         .message
-//                     }
-//                   </span>
+        function handleOutsideClick(event: MouseEvent) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target as Node)
+            ) {
+                setOpen(false);
+            }
+        }
 
-//                   <span className="text-xs text-gray-400">
-//                     {new Date(
-//                       notif.notification.createdAt
-//                     ).toLocaleString()}
-//                   </span>
-//                 </DropdownItem>
-//               </li>
-//             ))}
-//         </ul>
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setOpen(false);
+            }
+        }
 
-//         <Link
-//           to="/notifications"
-//           onClick={closeDropdown}
-//           className="mt-3 text-center text-sm font-medium text-blue-600 hover:underline"
-//         >
-//           View All Notifications
-//         </Link>
-//       </Dropdown>
-//     </div>
-//   );
-// }
+        document.addEventListener("mousedown", handleOutsideClick);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [open]);
+
+    function toggleDropdown() {
+        if (!open) {
+            void fetchRecentNotifications();
+            void fetchUnreadCount();
+        }
+
+        setOpen((current) => !current);
+    }
+
+    if (!userId) return null;
+
+    return (
+        <div ref={containerRef} className="relative">
+            <button
+                type="button"
+                aria-label={`Notifications, ${unreadCount} unread`}
+                aria-expanded={open}
+                onClick={toggleDropdown}
+                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400"
+            >
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                    <path d="M10 21h4" />
+                </svg>
+
+                {unreadCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                )}
+            </button>
+
+            {open && (
+                <div className="absolute right-0 z-50 mt-3 w-[min(360px,85vw)] rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
+                    <div className="flex items-center justify-between border-b border-gray-100 p-4 dark:border-gray-800">
+                        <div>
+                            <h3 className="font-semibold text-gray-800 dark:text-white">
+                                Notifications
+                            </h3>
+
+                            <p className="text-xs text-gray-500">
+                                {unreadCount} unread
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            disabled={submitting || unreadCount === 0}
+                            className="text-xs font-medium text-brand-500 disabled:opacity-40"
+                            onClick={() => void markAllAsRead()}
+                        >
+                            Mark all read
+                        </button>
+                    </div>
+
+                    <div className="max-h-[380px] overflow-y-auto">
+                        {recentError && (
+                            <p className="p-4 text-xs text-red-500">
+                                {recentError}
+                            </p>
+                        )}
+
+                        {recentLoading ? (
+                            <p className="p-8 text-center text-sm text-gray-500">
+                                Loading notifications...
+                            </p>
+                        ) : recentNotifications.length === 0 ? (
+                            <p className="p-8 text-center text-sm text-gray-500">
+                                No recent notifications.
+                            </p>
+                        ) : (
+                            recentNotifications.map((notification) => (
+                                <Link
+                                    key={notification.id}
+                                    to={`/my-notifications/${notification.id}`}
+                                    onClick={() => setOpen(false)}
+                                    className={`flex gap-3 border-b border-gray-100 p-4 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/[0.03] ${
+                                        !notification.isRead
+                                            ? "bg-brand-50/50 dark:bg-brand-500/5"
+                                            : ""
+                                    }`}
+                                >
+                                    <span
+                                        className={`mt-2 h-2 w-2 shrink-0 rounded-full ${
+                                            notification.isRead
+                                                ? "bg-gray-300"
+                                                : "bg-brand-500"
+                                        }`}
+                                    />
+
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-medium text-gray-800 dark:text-white">
+                                            {notification.title}
+                                        </p>
+
+                                        <p className="mt-1 line-clamp-2 break-words text-xs text-gray-500">
+                                            {notification.message}
+                                        </p>
+
+                                        <p className="mt-2 text-[11px] text-gray-400">
+                                            {formatNotificationRelativeTime(
+                                                notification.deliveredAt ??
+                                                notification.createdAt,
+                                            )}
+                                        </p>
+                                    </div>
+                                </Link>
+                            ))
+                        )}
+                    </div>
+
+                    <div className="p-3">
+                        <Link
+                            to="/my-notifications"
+                            onClick={() => setOpen(false)}
+                            className="block rounded-lg border border-gray-200 p-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
+                        >
+                            View all notifications
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

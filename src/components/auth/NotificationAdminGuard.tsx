@@ -1,0 +1,41 @@
+import { Navigate, Outlet } from "react-router-dom";
+
+import { useAuth } from "../../hooks/useAuth";
+
+export function canAccessNotificationAdministration(
+    userType?: string | null,
+): boolean {
+    return userType === "ADMIN";
+}
+
+export default function NotificationAdminGuard() {
+    const { user, authReady } = useAuth();
+
+    if (!authReady) {
+        return (
+            <p className="py-10 text-center text-sm text-gray-500">
+                Checking authorization...
+            </p>
+        );
+    }
+
+    if (!user) {
+        return <Navigate to="/signin" replace />;
+    }
+
+    if (!canAccessNotificationAdministration(user.userType)) {
+        return (
+            <div className="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+                    Access denied
+                </h2>
+
+                <p className="mt-2 text-sm text-gray-500">
+                    You do not have access to notification administration.
+                </p>
+            </div>
+        );
+    }
+
+    return <Outlet />;
+}

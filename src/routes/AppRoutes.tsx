@@ -15,7 +15,6 @@ import UpdateRole from "../pages/RolesPages/UpdateRoles";
 
 
 // import { ProtectedRoute, AuthRoute } from "../pages/ProtectedRoute";
-// import CreateNotification from "../pages/NotificationPages/CreateNotification";
 
 // import { RoleRoute } from "../pages/GuardedRoutes/RoleRoutes";
 import VerifyOtp from "../pages/AuthPages/OTP";
@@ -170,7 +169,23 @@ import WelfareDisbursementDetailsPage from
 
 import MyClaimDisbursementsPage from
   "../pages/WelfareClaimDisbursementPages/MyClaimDisbursementsPage";
+import MyNotificationsPage from
+  "../pages/NotificationPages/MyNotificationsPage";
 
+import MyNotificationDetailsPage from
+  "../pages/NotificationPages/MyNotificationDetailsPage";
+
+import NotificationsPage from
+  "../pages/NotificationPages/NotificationsPage";
+
+import CreateNotification from
+  "../pages/NotificationPages/CreateNotification";
+
+import AdminNotificationDetailsPage from
+  "../pages/NotificationPages/AdminNotificationDetailsPage";
+
+import NotificationAdminGuard from
+  "../components/auth/NotificationAdminGuard";
 
 const AppRoutes = () => {
   return (
@@ -579,11 +594,41 @@ const AppRoutes = () => {
               element={<MyClaimDisbursementsPage />}
             />
 
-            {/* <Route path="/notifications/create" element={<CreateNotification />} />
-            <Route path="/notifications" element={<NotificationsPage />} /> */}
-            {/* 
-            <Route path="/announcements/create" element={<CreateAnnouncement />} />
-            <Route path="/announcements" element={<AnnouncementsPage />} /> */}
+            {/* ================================================
+    PERSONAL NOTIFICATIONS
+================================================ */}
+
+            <Route
+              path="/my-notifications"
+              element={<MyNotificationsPage />}
+            />
+
+            <Route
+              path="/my-notifications/:notificationId"
+              element={<MyNotificationDetailsPage />}
+            />
+
+            {/* ================================================
+    NOTIFICATION ADMINISTRATION
+================================================ */}
+
+            <Route element={<NotificationAdminGuard />}>
+              <Route
+                path="/admin-notifications"
+                element={<NotificationsPage />}
+              />
+
+              <Route
+                path="/admin-notifications/create"
+                element={<CreateNotification />}
+              />
+
+              <Route
+                path="/admin-notifications/:notificationId"
+                element={<AdminNotificationDetailsPage />}
+              />
+            </Route>
+
 
 
             <Route path="*" element={<NotFound />} />

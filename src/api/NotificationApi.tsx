@@ -1,118 +1,228 @@
-// import api from "./api";
-// import axios from "axios";
-
-// import {
-//   CreateNotificationPayload,
-//   NotificationResponse,
-//   MyNotificationsResponse,
-//   UnreadCountResponse,
-// } from "../types/NotificationType";
-
-// export const getErrorMessage = (
-//   error: unknown
-// ): string => {
-//   if (axios.isAxiosError(error)) {
-//     return (
-//       error.response?.data?.message ||
-//       error.message ||
-//       "Something went wrong"
-//     );
-//   }
-
-//   if (error instanceof Error) {
-//     return error.message;
-//   }
-
-//   return "Something went wrong";
-// };
-
-// export const notificationService = {
-//   async create(
-//     payload: CreateNotificationPayload
-//   ): Promise<NotificationResponse> {
-//     const response = await api.post(
-//       "/notifications",
-//       payload
-//     );
-
-//     return response.data;
-//   },
-
-//   async getMyNotifications(): Promise<MyNotificationsResponse> {
-//     const response = await api.get(
-//       "/notifications/my"
-//     );
-
-//     return response.data;
-//   },
-
-//   async getUnreadCount(): Promise<UnreadCountResponse> {
-//     const response = await api.get(
-//       "/notifications/unread-count"
-//     );
-
-//     return response.data;
-//   },
-
-//   async markAsRead(
-//     id: string
-//   ): Promise<NotificationResponse> {
-//     const response = await api.patch(
-//       `/notifications/${id}/read`
-//     );
-
-//     return response.data;
-//   },
-
-//   async markAllAsRead(): Promise<NotificationResponse> {
-//     const response = await api.patch(
-//       "/notifications/read-all"
-//     );
-
-//     return response.data;
-//   },
-// };
 
 import api from "./api";
 
-import {
-  NotificationMetadataResponse,
+import type {
+    Notification,
+    NotificationResponse,
+    NotificationFilters,
+    NotificationList,
+    InboxNotification,
+    InboxNotificationFilters,
+    InboxNotificationList,
+    NotificationUnreadCount,
+    MarkAllNotificationsReadResult,
+    NotificationRecipientFilters,
+    NotificationRecipientList,
+    NotificationDeliveryFilters,
+    NotificationDeliveryList,
+    NotificationAudiencePreviewDto,
+    NotificationAudiencePreview,
+    NotificationStatistics,
+    CreateNotificationDto,
+    CancelNotificationDto,
 } from "../types/NotificationType";
 
-export const notificationApi = {
+const BASE_URL = "/notification";
 
-  async getChannels():
-    Promise<NotificationMetadataResponse> {
+export const notificationService = {
+    // ==================================================
+    // PERSONAL INBOX
+    // ==================================================
 
-    const response =
-      await api.get(
-        "/notif/channels"
-      );
+    async getMyNotifications(
+        filters: InboxNotificationFilters = {},
+    ): Promise<NotificationResponse<InboxNotificationList>> {
+        const response = await api.get(`${BASE_URL}/me`, {
+            params: filters,
+        });
 
-    return response.data;
-  },
+        return response.data;
+    },
 
-  async getTypes():
-    Promise<NotificationMetadataResponse> {
+    async getMyNotification(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.get(
+            `${BASE_URL}/me/${notificationId}`,
+        );
 
-    const response =
-      await api.get(
-        "/notif/types"
-      );
+        return response.data;
+    },
 
-    return response.data;
-  },
+    async getUnreadCount(): Promise<
+        NotificationResponse<NotificationUnreadCount>
+    > {
+        const response = await api.get(
+            `${BASE_URL}/me/unread-count`,
+        );
 
-  async getPriorities():
-    Promise<NotificationMetadataResponse> {
+        return response.data;
+    },
 
-    const response =
-      await api.get(
-        "/notif/priorities"
-      );
+    async markAsRead(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.patch(
+            `${BASE_URL}/me/${notificationId}/read`,
+        );
 
-    return response.data;
-  },
+        return response.data;
+    },
+
+    async markAsUnread(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.patch(
+            `${BASE_URL}/me/${notificationId}/unread`,
+        );
+
+        return response.data;
+    },
+
+    async markAllAsRead(): Promise<
+        NotificationResponse<MarkAllNotificationsReadResult>
+    > {
+        const response = await api.patch(
+            `${BASE_URL}/me/read-all`,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // ADMINISTRATIVE NOTIFICATIONS
+    // ==================================================
+
+    async create(
+        payload: CreateNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(BASE_URL, payload);
+
+        return response.data;
+    },
+
+    async createDraft(
+        payload: CreateNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/draft`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    async getAll(
+        filters: NotificationFilters = {},
+    ): Promise<NotificationResponse<NotificationList>> {
+        const response = await api.get(BASE_URL, {
+            params: filters,
+        });
+
+        return response.data;
+    },
+
+    async getById(
+        notificationId: string,
+    ): Promise<NotificationResponse<Notification>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}`,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // AUDIENCE PREVIEW
+    // ==================================================
+
+    async previewAudience(
+        payload: NotificationAudiencePreviewDto,
+    ): Promise<NotificationResponse<NotificationAudiencePreview>> {
+        const response = await api.post(
+            `${BASE_URL}/audience/preview`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // LIFECYCLE
+    // ==================================================
+
+    async queue(
+        notificationId: string,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/${notificationId}/queue`,
+            {},
+        );
+
+        return response.data;
+    },
+
+    async cancel(
+        notificationId: string,
+        payload: CancelNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/${notificationId}/cancel`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // RECIPIENTS
+    // ==================================================
+
+    async getRecipients(
+        notificationId: string,
+        filters: NotificationRecipientFilters = {},
+    ): Promise<NotificationResponse<NotificationRecipientList>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}/recipients`,
+            {
+                params: filters,
+            },
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // DELIVERIES
+    // ==================================================
+
+    async getDeliveries(
+        notificationId: string,
+        filters: NotificationDeliveryFilters = {},
+    ): Promise<NotificationResponse<NotificationDeliveryList>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}/deliveries`,
+            {
+                params: filters,
+            },
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // STATISTICS
+    // ==================================================
+
+    async getStatistics(): Promise<
+        NotificationResponse<NotificationStatistics>
+    > {
+        const response = await api.get(
+            `${BASE_URL}/statistics`,
+        );
+
+        return response.data;
+    },
 };
 
-export default notificationApi;
+export default notificationService;
