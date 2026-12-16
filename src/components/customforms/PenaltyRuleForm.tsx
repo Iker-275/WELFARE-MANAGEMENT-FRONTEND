@@ -7,7 +7,8 @@ import type {
   PenaltyType,
   PenaltyScopeType,
 } from "../../types/PenaltyRuleType";
-
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 import ContributionPlanDropdown from "../customDropdowns/ContributionPlanDropdown";
 import PenaltyRuleScopeDropdown from "../customDropdowns/PenaltyRuleScopeDropdown";
 import RegionDropdown from "../customDropdowns/RegionDropdown";
@@ -637,13 +638,15 @@ const PenaltyRuleForm = ({
                 field: "groupId",
                 label: "Group ID",
               },
-              {
-                scope: "MEMBER",
-                field: "memberId",
-                label: "Member ID",
-              },
+              // {
+              //   scope: "MEMBER",
+              //   field: "memberId",
+              //   label: "Member ID",
+              // },
             ] as const
           ).map(({ scope, field, label }) =>
+          
+
             formData.scopeType === scope ? (
               <div key={field}>
                 <label className={labelClassName}>
@@ -667,6 +670,21 @@ const PenaltyRuleForm = ({
               </div>
             ) : null
           )}
+          {formData.scopeType === "MEMBER" && (
+    <MemberLookupDropdown
+        value={formData.memberId}
+        onChange={(value) =>
+            updateField("memberId", value)
+        }
+        label="Member"
+        placeholder="Search and select member"
+        required
+        disabled={loading}
+        error={errors.memberId}
+        includeContact
+        includeEmployment
+    />
+)}
         </div>
       </section>
 

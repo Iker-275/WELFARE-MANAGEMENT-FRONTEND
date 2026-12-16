@@ -4,7 +4,8 @@ import { MemberContributionFilters as MemberContributionFiltersType, } from "../
 import ContributionPlanDropdown from "../customDropdowns/ContributionPlanDropdown";
 import ContributionPeriodDropdown from "../customDropdowns/ContributionPeriodDropdown";
 import MemberContributionStatusDropdown from "../customDropdowns/MemberContributionStatusDropdown";
-
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 interface MemberContributionFiltersProps {
   filters: MemberContributionFiltersType;
   onChange: (filters: MemberContributionFiltersType) => void;
@@ -75,7 +76,7 @@ const MemberContributionFilters = ({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* Member */}
-        <div>
+        {/* <div>
           <label className={labelClassName}>Member ID</label>
           <input
             type="text"
@@ -86,8 +87,25 @@ const MemberContributionFilters = ({
             placeholder="Enter member ID"
             className={inputClassName}
           />
-        </div>
+        </div> */}
+{/* Member */}
 
+<MemberLookupDropdown
+    value={filters.memberId ?? ""}
+    onChange={(value) =>
+        onChange({
+            ...filters,
+            memberId: value || undefined,
+            page: 1,
+        })
+    }
+    label="Member"
+    placeholder="Search and select member"
+    includeAllOption
+    allOptionLabel="All members"
+    includeContact
+    includeEmployment
+/>
         {/* Contribution Plan */}
         <ContributionPlanDropdown
           value={filters.planId ?? ""}

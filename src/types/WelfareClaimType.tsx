@@ -5,7 +5,9 @@ import type {
     WelfareUserReference,
     WelfareWorkflowVersion,
 } from "./WelfareWorkflowType";
-
+import type {
+    MemberIdentity,
+} from "./MemberIdentityType";
 // ======================================================
 // CLAIM STATUS
 // ======================================================
@@ -122,7 +124,10 @@ export interface WelfareClaim {
     id: string;
 
     claimNumber: string;
+    // memberId: string;
     memberId: string;
+
+member?: MemberIdentity | null;
 
     claimType: WelfareClaimType;
 

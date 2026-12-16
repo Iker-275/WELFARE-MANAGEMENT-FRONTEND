@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-
+import MemberIdentityDisplay from
+    "../../customComponents/member/MemberIdentityDisplay";
 import type {
     ClaimDetails,
 } from "../../../types/WelfareClaimApiType";
@@ -121,7 +122,7 @@ export default function WelfareClaimsTable({
                                         </p>
                                     </td>
 
-                                    {admin && (
+                                    {/* {admin && (
                                         <td className={cellClass}>
                                             <span
                                                 title={claim.memberId}
@@ -129,6 +130,15 @@ export default function WelfareClaimsTable({
                                             >
                                                 {claim.memberId}
                                             </span>
+                                        </td>
+                                    )} */}
+
+                                    {admin && (
+                                        <td className={cellClass}>
+                                            <MemberIdentityDisplay
+                                                member={claim.member}
+                                                showRegion
+                                            />
                                         </td>
                                     )}
 

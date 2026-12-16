@@ -24,23 +24,23 @@ import { useStatus } from "../../../hooks/useStatus";
 import { useOrder } from "../../../hooks/useOrder"
 import { OrderFilters } from "../../../types/OrderTypes";
 import { useCustomer } from "../../../hooks/useCustomers";
-import {usePermissions}from "../../../hooks/usePermission";
+import { usePermissions } from "../../../hooks/usePermission";
 import { useRegion } from "../../../hooks/useRegion";
-import {useMember,} from "../../../hooks/useMember";
-import { Member,MemberFilters,} from "../../../types/MemberType";
+import { useMember, } from "../../../hooks/useMember";
+import { Member, MemberFilters, } from "../../../types/MemberType";
 import {
   ImportJob,
 } from "../../../types/ImportTypes";
 import Button from "../../ui/button/Button";
 
 import { useContributionPlans } from "../../../hooks/useContributionPlans";
-import { ContributionPlan ,ContributionPlanStatus,} from "../../../types/ContributionPlanType";
+import { ContributionPlan, ContributionPlanStatus, } from "../../../types/ContributionPlanType";
 import { useContributionRules } from "../../../hooks/useContributionRules";
 
-import  {
+import {
   ContributionRule,
   ContributionRuleScope,
-}  from "../../../types/ContributionRuleType";
+} from "../../../types/ContributionRuleType";
 
 import { useContributionPeriods } from "../../../hooks/useContributionPeriods";
 import type {
@@ -59,7 +59,7 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
 
 
 
- function CustomersTable() {
+function CustomersTable() {
   const { customers, loadCustomers, loading } = useCustomer();
 
   useEffect(() => {
@@ -70,7 +70,7 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
 
   return (
     <>
-    <div className="flex justify-end mb-4">
+      <div className="flex justify-end mb-4">
         <Link
           to="/customers/create"
           className="px-4 py-2 text-white bg-blue-600 rounded-lg"
@@ -78,71 +78,70 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
           + Create Customers
         </Link>
       </div>
-    <div className="overflow-hidden rounded-xl border bg-white">
-      <div className="overflow-x-auto">
+      <div className="overflow-hidden rounded-xl border bg-white">
+        <div className="overflow-x-auto">
 
-        <table className="min-w-full text-sm">
+          <table className="min-w-full text-sm">
 
-          <thead className="border-b">
-            <tr>
-              <th className="p-3 text-left">Name</th>
-              <th className="p-3 text-left">Phone</th>
-              <th className="p-3 text-left">Status</th>
-              <th className="p-3 text-left">Created</th>
-              <th className="p-3 text-left">Actions</th>
-            </tr>
-          </thead>
+            <thead className="border-b">
+              <tr>
+                <th className="p-3 text-left">Name</th>
+                <th className="p-3 text-left">Phone</th>
+                <th className="p-3 text-left">Status</th>
+                <th className="p-3 text-left">Created</th>
+                <th className="p-3 text-left">Actions</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {customers.map((c) => (
-              <tr key={c._id} className="border-b">
+            <tbody>
+              {customers.map((c) => (
+                <tr key={c._id} className="border-b">
 
-                <td className="p-3">{c.name}</td>
-                <td className="p-3">{c.phone}</td>
+                  <td className="p-3">{c.name}</td>
+                  <td className="p-3">{c.phone}</td>
 
-                <td className="p-3">
-                  <span
-                    className={`px-2 py-1 text-xs rounded ${
-                      c.active
+                  <td className="p-3">
+                    <span
+                      className={`px-2 py-1 text-xs rounded ${c.active
                         ? "bg-green-100 text-green-700"
                         : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    {c.active ? "Active" : "Inactive"}
-                  </span>
-                </td>
+                        }`}
+                    >
+                      {c.active ? "Active" : "Inactive"}
+                    </span>
+                  </td>
 
-                <td className="p-3">
-                  {new Date(c.createdAt).toLocaleDateString()}
-                </td>
+                  <td className="p-3">
+                    {new Date(c.createdAt).toLocaleDateString()}
+                  </td>
 
-                <td className="p-3">
-                  <div className="flex gap-3">
+                  <td className="p-3">
+                    <div className="flex gap-3">
 
-                    <Link to={`/customers/${c._id}`} className="text-blue-500">
-                      View
-                    </Link>
+                      <Link to={`/customers/${c._id}`} className="text-blue-500">
+                        View
+                      </Link>
 
-                    <Link to={`/customers/edit/${c._id}`} className="text-blue-500">
-                      Edit
-                    </Link>
+                      <Link to={`/customers/edit/${c._id}`} className="text-blue-500">
+                        Edit
+                      </Link>
 
-                  </div>
-                </td>
+                    </div>
+                  </td>
 
-              </tr>
-            ))}
-          </tbody>
+                </tr>
+              ))}
+            </tbody>
 
-        </table>
+          </table>
+        </div>
       </div>
-    </div>
     </>
   );
 }
 
 
- function OrdersTable({
+function OrdersTable({
   filters,
   setFilters,
   onPreviewPdf
@@ -151,7 +150,7 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
   setFilters: (filters: OrderFilters) => void;
   onPreviewPdf: () => void;
 }) {
-  const { orders, loading,totalPages, loadOrders, cancel, bulkPayOrders, } = useOrder();
+  const { orders, loading, totalPages, loadOrders, cancel, bulkPayOrders, } = useOrder();
 
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
 
@@ -162,8 +161,8 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
   // }, [filters, page]);
 
   useEffect(() => {
-  loadOrders(filters);
-}, [filters]);
+    loadOrders(filters);
+  }, [filters]);
 
   // HANDLE SELECT
   const toggleSelect = (orderId: number) => {
@@ -230,9 +229,9 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
           </button>
 
         </div>
-        
+
       </div>
-       
+
       <div className="overflow-hidden rounded-xl border bg-white">
         <div className="overflow-x-auto">
 
@@ -292,10 +291,10 @@ import { usePaymentProviders } from "../../../hooks/usePaymentProviders";
                   <td className="p-3">
                     <span
                       className={`px-2 py-1 rounded text-xs ${order.status === "paid"
-                          ? "bg-green-100 text-green-700"
-                          : order.status === "pending"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-red-100 text-red-700"
+                        ? "bg-green-100 text-green-700"
+                        : order.status === "pending"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : "bg-red-100 text-red-700"
                         }`}
                     >
                       {order.status}
@@ -578,7 +577,7 @@ function MenuTable() {
   );
 }
 
- function RolesTable() {
+function RolesTable() {
   const {
     roles,
     loading,
@@ -665,7 +664,7 @@ function MenuTable() {
               {roles.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    
+
                     className="px-5 py-10 text-center text-sm text-gray-500"
                   >
                     No roles found.
@@ -1462,8 +1461,8 @@ const MembersTable = ({
                                 text-xs
                                 font-medium
                                 ${getStatusClasses(
-                                  member.status
-                                )}
+                                member.status
+                              )}
                               `}
                             >
                               {member.status}
@@ -2591,8 +2590,8 @@ const RegionMembersTable = ({
                               text-xs
                               font-medium
                               ${getStatusClasses(
-                                member.status
-                              )}
+                              member.status
+                            )}
                             `}
                           >
                             {member.status}
@@ -3260,8 +3259,8 @@ const UsersTable = ({
                               text-xs
                               font-medium
                               ${getStatusClasses(
-                                user.accountStatus
-                              )}
+                              user.accountStatus
+                            )}
                             `}
                           >
                             {user.accountStatus}
@@ -3413,7 +3412,7 @@ const UsersTable = ({
 
 interface ImportsTableProps {
   imports: ImportJob[];
-  
+
 
   loading?: boolean;
 
@@ -4030,9 +4029,8 @@ const formatDeadline = (
       return "Last weekday";
 
     case "NTH_WEEKDAY":
-      return `Week ${rule.deadlineWeek ?? "—"}, weekday ${
-        rule.deadlineWeekday ?? "—"
-      }`;
+      return `Week ${rule.deadlineWeek ?? "—"}, weekday ${rule.deadlineWeekday ?? "—"
+        }`;
 
     case "DAYS_AFTER_PERIOD_START":
       return `${rule.deadlineOffsetDays ?? 0} days after period start`;
@@ -4095,7 +4093,7 @@ const getStatusClassesR = (
 const ContributionRuleTable = ({
   onEdit,
 }: ContributionRuleTableProps) => {
-  
+
 
   const {
     rules,
@@ -4414,9 +4412,9 @@ const ContributionRuleTable = ({
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium 
                            ${getStatusClassesR(
-                          rule.isActive 
+                          rule.isActive
                         )
-                      }
+                          }
                `}
                       >
                         {rule.isActive ? "ACTIVE" : "INACTIVE"}
@@ -5200,15 +5198,23 @@ const MemberContributionTable = ({
                     className="transition hover:bg-gray-50 dark:hover:bg-white/[0.02]"
                   >
                     {showMember && (
-                      <td className="px-4 py-4">
-                        <div className="font-medium text-gray-800 dark:text-white/90">
-                          {contribution.member?.membershipNumber ?? "—"}
-                        </div>
+                      // <td className="px-4 py-4">
+                      //   <div className="font-medium text-gray-800 dark:text-white/90">
+                      //     {contribution.member?.membershipNumber ?? "—"}
+                      //   </div>
 
-                        <div className="mt-1 text-xs text-gray-500">
-                          {contribution.memberId}
-                        </div>
+                      //   <div className="mt-1 text-xs text-gray-500">
+                      //     {contribution.memberId}
+                      //   </div>
+                      // </td>
+
+                      <td className="px-4 py-4">
+                        <MemberIdentityDisplay
+                          member={contribution.member}
+                          showRegion
+                        />
                       </td>
+                    
                     )}
 
                     <td className="px-4 py-4">
@@ -5444,11 +5450,10 @@ const PaymentProviderTable = ({
 
                     <td className="whitespace-nowrap px-4 py-4">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                          provider.isActive
-                            ? "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400"
-                            : "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400"
-                        }`}
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${provider.isActive
+                          ? "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400"
+                          : "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400"
+                          }`}
                       >
                         {provider.isActive ? "Active" : "Inactive"}
                       </span>
@@ -5480,11 +5485,10 @@ const PaymentProviderTable = ({
                           type="button"
                           disabled={loading}
                           onClick={() => handleToggleStatus(provider)}
-                          className={`text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-                            provider.isActive
-                              ? "text-red-600 hover:text-red-800 dark:text-red-400"
-                              : "text-green-600 hover:text-green-800 dark:text-green-400"
-                          }`}
+                          className={`text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${provider.isActive
+                            ? "text-red-600 hover:text-red-800 dark:text-red-400"
+                            : "text-green-600 hover:text-green-800 dark:text-green-400"
+                            }`}
                         >
                           {provider.isActive ? "Deactivate" : "Activate"}
                         </button>
@@ -5644,10 +5648,18 @@ const PaymentTable = ({
                 className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
               >
                 {showMember && (
+                  // <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
+                  //   {payment.member?.membershipNumber ??
+                  //     payment.memberId}
+                  // </td>
+
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
-                    {payment.member?.membershipNumber ??
-                      payment.memberId}
+                    <MemberIdentityDisplay
+                      member={payment.member}
+                      showRegion
+                    />
                   </td>
+
                 )}
 
                 <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-800 dark:text-white">
@@ -5945,11 +5957,10 @@ const PenaltyRuleTable = ({
                   {/* Status */}
                   <td className="whitespace-nowrap px-5 py-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                        penaltyRule.isActive
-                          ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
-                          : "bg-gray-100 text-gray-600 dark:bg-gray-500/10 dark:text-gray-400"
-                      }`}
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${penaltyRule.isActive
+                        ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                        : "bg-gray-100 text-gray-600 dark:bg-gray-500/10 dark:text-gray-400"
+                        }`}
                     >
                       {penaltyRule.isActive ? "Active" : "Inactive"}
                     </span>
@@ -6005,267 +6016,273 @@ const PenaltyRuleTable = ({
 import type { Penalty } from "../../../types/PenaltyType";
 
 interface PenaltyTableProps {
-    penalties: Penalty[];
-    loading?: boolean;
-    message?: string | null;
-    showMember?: boolean;
-    onView?: (penalty: Penalty) => void;
-    onEdit?: (penalty: Penalty) => void;
-    onActivate?: (penalty: Penalty) => void;
-    onPay?: (penalty: Penalty) => void;
-    onCancel?: (penalty: Penalty) => void;
-    onWaive?: (penalty: Penalty) => void;
+  penalties: Penalty[];
+  loading?: boolean;
+  message?: string | null;
+  showMember?: boolean;
+  onView?: (penalty: Penalty) => void;
+  onEdit?: (penalty: Penalty) => void;
+  onActivate?: (penalty: Penalty) => void;
+  onPay?: (penalty: Penalty) => void;
+  onCancel?: (penalty: Penalty) => void;
+  onWaive?: (penalty: Penalty) => void;
 }
 
 const formatLabelPT = (value?: string | null) => {
-    if (!value) return "—";
+  if (!value) return "—";
 
-    return value
-        .replace(/_/g, " ")
-        .toLowerCase()
-        .replace(/\b\w/g, (char) => char.toUpperCase());
+  return value
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
 
 
 const getStatusClassPT = (status: string) => {
-    switch (status) {
-        case "PENDING":
-            return "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-400";
-        case "ACTIVE":
-            return "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400";
-        case "PAID":
-            return "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400";
-        case "WAIVED":
-            return "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400";
-        case "CANCELLED":
-            return "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400";
-        default:
-            return "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400";
-    }
+  switch (status) {
+    case "PENDING":
+      return "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-400";
+    case "ACTIVE":
+      return "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400";
+    case "PAID":
+      return "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400";
+    case "WAIVED":
+      return "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400";
+    case "CANCELLED":
+      return "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400";
+    default:
+      return "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-400";
+  }
 };
 
 const PenaltyTable = ({
-    penalties,
-    loading = false,
-    message,
-    showMember = true,
-    onView,
-    onEdit,
-    onActivate,
-    onPay,
-    onCancel,
-    onWaive,
+  penalties,
+  loading = false,
+  message,
+  showMember = true,
+  onView,
+  onEdit,
+  onActivate,
+  onPay,
+  onCancel,
+  onWaive,
 }: PenaltyTableProps) => {
-    const hasActions =
-        onView ||
-        onEdit ||
-        onActivate ||
-        onPay ||
-        onCancel ||
-        onWaive;
+  const hasActions =
+    onView ||
+    onEdit ||
+    onActivate ||
+    onPay ||
+    onCancel ||
+    onWaive;
 
-    if (loading) {
-        return (
-            <div className="py-10 text-center text-gray-500">
-                Loading penalties...
-            </div>
-        );
-    }
-
-    if (message && penalties.length === 0) {
-        return (
-            <div className="py-10 text-center text-red-500">
-                {message}
-            </div>
-        );
-    }
-
-    if (penalties.length === 0) {
-        return (
-            <div className="py-10 text-center text-gray-500">
-                No penalties found.
-            </div>
-        );
-    }
-
+  if (loading) {
     return (
-        <div className="overflow-x-auto">
-            {message && (
-                <div className="mb-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
-                    {message}
-                </div>
+      <div className="py-10 text-center text-gray-500">
+        Loading penalties...
+      </div>
+    );
+  }
+
+  if (message && penalties.length === 0) {
+    return (
+      <div className="py-10 text-center text-red-500">
+        {message}
+      </div>
+    );
+  }
+
+  if (penalties.length === 0) {
+    return (
+      <div className="py-10 text-center text-gray-500">
+        No penalties found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      {message && (
+        <div className="mb-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
+          {message}
+        </div>
+      )}
+
+      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+        <thead className="bg-gray-50 dark:bg-gray-900">
+          <tr>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Penalty
+            </th>
+
+            {showMember && (
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                Member
+              </th>
             )}
 
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                <thead className="bg-gray-50 dark:bg-gray-900">
-                    <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Penalty
-                        </th>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Rule
+            </th>
 
-                        {showMember && (
-                            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                Member
-                            </th>
-                        )}
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Type
+            </th>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Rule
-                        </th>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Source
+            </th>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Type
-                        </th>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Amount
+            </th>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Source
-                        </th>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Status
+            </th>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Amount
-                        </th>
+            <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
+              Created
+            </th>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Status
-                        </th>
+            {hasActions && (
+              <th className="px-4 py-3 text-right text-xs font-medium uppercase text-gray-500">
+                Actions
+              </th>
+            )}
+          </tr>
+        </thead>
 
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                            Created
-                        </th>
+        <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-950">
+          {penalties.map((penalty) => (
+            <tr key={penalty.id}>
+              <td className="px-4 py-4">
+                <div className="font-medium text-gray-800 dark:text-white">
+                  {penalty.reason || "Penalty"}
+                </div>
+                <div className="mt-1 text-xs text-gray-500">
+                  {penalty.id}
+                </div>
+              </td>
 
-                        {hasActions && (
-                            <th className="px-4 py-3 text-right text-xs font-medium uppercase text-gray-500">
-                                Actions
-                            </th>
-                        )}
-                    </tr>
-                </thead>
+              {showMember && (
+                // <td className="px-4 py-4">
+                //     <div className="text-sm font-medium text-gray-800 dark:text-white">
+                //         {penalty.member?.membershipNumber || "—"}
+                //     </div>
+                //     <div className="text-xs text-gray-500">
+                //         {penalty.memberId}
+                //     </div>
+                // </td>
+                <td className="px-4 py-4">
+                  <MemberIdentityDisplay
+                    member={penalty.member}
+                    showRegion
+                  />
+                </td>
+              )}
 
-                <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-950">
-                    {penalties.map((penalty) => (
-                        <tr key={penalty.id}>
-                            <td className="px-4 py-4">
-                                <div className="font-medium text-gray-800 dark:text-white">
-                                    {penalty.reason || "Penalty"}
-                                </div>
-                                <div className="mt-1 text-xs text-gray-500">
-                                    {penalty.id}
-                                </div>
-                            </td>
+              <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                {penalty.penaltyRule?.name || "—"}
+              </td>
 
-                            {showMember && (
-                                <td className="px-4 py-4">
-                                    <div className="text-sm font-medium text-gray-800 dark:text-white">
-                                        {penalty.member?.membershipNumber || "—"}
-                                    </div>
-                                    <div className="text-xs text-gray-500">
-                                        {penalty.memberId}
-                                    </div>
-                                </td>
-                            )}
+              <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                {formatLabelPT(penalty.type)}
+              </td>
 
-                            <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                {penalty.penaltyRule?.name || "—"}
-                            </td>
+              <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                {formatLabelPT(penalty.source)}
+              </td>
 
-                            <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                {formatLabelPT(penalty.type)}
-                            </td>
+              <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-white">
+                {formatAmount(penalty.amount, penalty.currency)}
+              </td>
 
-                            <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                {formatLabelPT(penalty.source)}
-                            </td>
+              <td className="px-4 py-4">
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${getStatusClassPT(
+                    penalty.status,
+                  )}`}
+                >
+                  {formatLabel(penalty.status)}
+                </span>
+              </td>
 
-                            <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-white">
-                                {formatAmount(penalty.amount, penalty.currency)}
-                            </td>
+              <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
+                {formatDate(penalty.createdAt)}
+              </td>
 
-                            <td className="px-4 py-4">
-                                <span
-                                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${getStatusClassPT(
-                                        penalty.status,
-                                    )}`}
-                                >
-                                    {formatLabel(penalty.status)}
-                                </span>
-                            </td>
+              {hasActions && (
+                <td className="px-4 py-4">
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {onView && (
+                      <button
+                        type="button"
+                        onClick={() => onView(penalty)}
+                        className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                      >
+                        View
+                      </button>
+                    )}
 
-                            <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                {formatDate(penalty.createdAt)}
-                            </td>
+                    {onEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(penalty)}
+                        className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                      >
+                        Edit
+                      </button>
+                    )}
 
-                            {hasActions && (
-                                <td className="px-4 py-4">
-                                    <div className="flex flex-wrap justify-end gap-2">
-                                        {onView && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onView(penalty)}
-                                                className="text-sm font-medium text-blue-600 hover:text-blue-800"
-                                            >
-                                                View
-                                            </button>
-                                        )}
+                    {onActivate && penalty.status === "PENDING" && (
+                      <button
+                        type="button"
+                        onClick={() => onActivate(penalty)}
+                        className="text-sm font-medium text-green-600 hover:text-green-800"
+                      >
+                        Activate
+                      </button>
+                    )}
 
-                                        {onEdit && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onEdit(penalty)}
-                                                className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
-                                            >
-                                                Edit
-                                            </button>
-                                        )}
+                    {onPay && penalty.status === "ACTIVE" && (
+                      <button
+                        type="button"
+                        onClick={() => onPay(penalty)}
+                        className="text-sm font-medium text-green-600 hover:text-green-800"
+                      >
+                        Pay
+                      </button>
+                    )}
 
-                                        {onActivate && penalty.status === "PENDING" && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onActivate(penalty)}
-                                                className="text-sm font-medium text-green-600 hover:text-green-800"
-                                            >
-                                                Activate
-                                            </button>
-                                        )}
+                    {onCancel && ["PENDING", "ACTIVE"].includes(penalty.status) && (
+                      <button
+                        type="button"
+                        onClick={() => onCancel(penalty)}
+                        className="text-sm font-medium text-red-600 hover:text-red-800"
+                      >
+                        Cancel
+                      </button>
+                    )}
 
-                                        {onPay && penalty.status === "ACTIVE" && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onPay(penalty)}
-                                                className="text-sm font-medium text-green-600 hover:text-green-800"
-                                            >
-                                                Pay
-                                            </button>
-                                        )}
-
-                                        {onCancel && ["PENDING", "ACTIVE"].includes(penalty.status) && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onCancel(penalty)}
-                                                className="text-sm font-medium text-red-600 hover:text-red-800"
-                                            >
-                                                Cancel
-                                            </button>
-                                        )}
-
-                                        {onWaive && ["PENDING", "ACTIVE"].includes(penalty.status) && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onWaive(penalty)}
-                                                className="text-sm font-medium text-purple-600 hover:text-purple-800"
-                                            >
-                                                Waive
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
-                            )}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
+                    {onWaive && ["PENDING", "ACTIVE"].includes(penalty.status) && (
+                      <button
+                        type="button"
+                        onClick={() => onWaive(penalty)}
+                        className="text-sm font-medium text-purple-600 hover:text-purple-800"
+                      >
+                        Waive
+                      </button>
+                    )}
+                  </div>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 };
 
 
@@ -6520,6 +6537,7 @@ const PenaltyAdjustmentTable = ({
 
 
 import { Receipt } from "../../../types/ReceiptType";
+import MemberIdentityDisplay from "../../customComponents/member/MemberIdentityDisplay";
 
 interface ReceiptTableProps {
   receipts: Receipt[];
@@ -6721,4 +6739,4 @@ const ReceiptTable = ({
 
 
 
-export { ReceiptTable,PenaltyAdjustmentTable,PenaltyTable,PenaltyRuleTable,PaymentTable, PaymentProviderTable , RolesTable,  MenuTable, StatusTable, OrdersTable,CustomersTable, PermissionsTable,RegionsTable ,RegionMembersTable,MembersTable,UsersTable,ImportsTable, ContributionPlansTable,ContributionRuleTable,ContributionPeriodTable,MemberContributionTable}; 
+export { ReceiptTable, PenaltyAdjustmentTable, PenaltyTable, PenaltyRuleTable, PaymentTable, PaymentProviderTable, RolesTable, MenuTable, StatusTable, OrdersTable, CustomersTable, PermissionsTable, RegionsTable, RegionMembersTable, MembersTable, UsersTable, ImportsTable, ContributionPlansTable, ContributionRuleTable, ContributionPeriodTable, MemberContributionTable }; 

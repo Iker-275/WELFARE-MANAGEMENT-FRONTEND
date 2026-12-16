@@ -10,6 +10,14 @@ import {
     NotificationInboxProvider,
 } from "./NotificationInboxContext";
 
+import {
+    NotificationTemplateProvider,
+} from "./NotificationTemplateContext";
+
+import {
+    NotificationTemplateBuilderProvider,
+} from "./NotificationTemplateBuilderContext";
+
 export function NotificationSessionProvider({
     children,
 }: {
@@ -22,7 +30,11 @@ export function NotificationSessionProvider({
     return (
         <NotificationProvider key={sessionKey}>
             <NotificationInboxProvider>
-                {children}
+                <NotificationTemplateProvider>
+                    <NotificationTemplateBuilderProvider>
+                        {children}
+                    </NotificationTemplateBuilderProvider>
+                </NotificationTemplateProvider>
             </NotificationInboxProvider>
         </NotificationProvider>
     );

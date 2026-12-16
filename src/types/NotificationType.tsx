@@ -1,3 +1,10 @@
+import type {
+    NotificationTemplateSelection,
+} from "./NotificationTemplateSelectionType";
+
+import type {
+    TemplateScalar,
+} from "./NotificationTemplateType";
 
 export type NotificationChannel =
     | "SYSTEM"
@@ -31,6 +38,10 @@ export type NotificationStatus =
     | "PARTIALLY_COMPLETED"
     | "FAILED"
     | "CANCELLED";
+
+export type NotificationContentMode =
+    | "CUSTOM"
+    | "TEMPLATE";
 
 export interface NotificationResponse<T> {
     success: boolean;
@@ -301,10 +312,23 @@ export interface NotificationAudiencePreview {
 }
 
 // ======================================================
+// SHARED NOTIFICATION CREATION FIELDS
+// ======================================================
+
+export interface CreateNotificationBaseDto {
+    channels: NotificationChannel[];
+    audience: NotificationAudience;
+
+    scheduledAt?: string | null;
+    idempotencyKey?: string | null;
+}
+
+// ======================================================
 // CREATE CUSTOM NOTIFICATION
 // ======================================================
 
-export interface CreateNotificationDto {
+export interface CreateCustomNotificationDto
+    extends CreateNotificationBaseDto {
     contentMode: "CUSTOM";
 
     title: string;
@@ -313,12 +337,41 @@ export interface CreateNotificationDto {
     type: Exclude<NotificationType, "OTP">;
     priority: NotificationPriority;
 
-    channels: NotificationChannel[];
-    audience: NotificationAudience;
-
-    scheduledAt?: string | null;
-    idempotencyKey?: string | null;
+    template?: never;
+    templateVariables?: never;
 }
+
+// ======================================================
+// CREATE TEMPLATE NOTIFICATION
+// ======================================================
+
+export interface CreateTemplateNotificationDto
+    extends CreateNotificationBaseDto {
+    contentMode: "TEMPLATE";
+
+    template: NotificationTemplateSelection;
+
+    templateVariables?: Record<string, TemplateScalar>;
+
+    priority?: NotificationPriority;
+
+    title?: never;
+    message?: never;
+    type?: never;
+    channelConfigurations?: never;
+}
+
+// ======================================================
+// NOTIFICATION CREATION DTO
+// ======================================================
+
+export type CreateNotificationDto =
+    | CreateCustomNotificationDto
+    | CreateTemplateNotificationDto;
+
+// ======================================================
+// NOTIFICATION LIFECYCLE
+// ======================================================
 
 export interface CancelNotificationDto {
     reason: string;

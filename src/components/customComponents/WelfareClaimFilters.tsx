@@ -24,6 +24,8 @@ import {
     formatClaimEnum,
 } from "../../utils/welfareClaimUtils";
 
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 interface Props {
     filters: Filters;
     admin?: boolean;
@@ -154,7 +156,7 @@ export default function WelfareClaimFilters({
                             }
                         />
 
-                        <OrganizationField label="Member ID">
+                        {/* <OrganizationField label="Member ID">
                             <input
                                 className={organizationInputClass}
                                 value={filters.memberId ?? ""}
@@ -167,7 +169,21 @@ export default function WelfareClaimFilters({
                                     })
                                 }
                             />
-                        </OrganizationField>
+                        </OrganizationField> */}
+                        <MemberLookupDropdown
+    value={filters.memberId ?? ""}
+    onChange={(value) =>
+        update({
+            memberId: value || undefined,
+        })
+    }
+    label="Member"
+    placeholder="Search and select member"
+    includeAllOption
+    allOptionLabel="All members"
+    includeContact
+    includeEmployment
+/>
                     </>
                 )}
             </div>

@@ -247,10 +247,63 @@ export interface UserStatistics {
  * User Update
  * ---------------------------------- */
 
-export interface UpdateUserDto {
-  accountStatus: string;
+// export interface UpdateUserDto {
+//   accountStatus: string;
 
-  roleId: string;
+//   roleId: string;
+// }
+export interface UpdateUserDto {
+    roleId?: string;
+
+    accountStatus?: User["accountStatus"];
+
+    firstName?: string;
+
+    lastName?: string;
+
+    email?: string;
+
+    phoneNumber?: string | null;
+
+    gender?: User["gender"];
+
+    member?: {
+        regionId?: string | null;
+
+        branchId?: string | null;
+
+        chapterId?: string | null;
+
+        countyId?: string | null;
+
+        groupId?: string | null;
+
+        joinedAt?: string;
+
+        profile?: {
+            otherNames?: string | null;
+
+            dateOfBirth?: string | null;
+
+            nationalId?: string | null;
+
+            address?: string | null;
+
+            profilePhotoId?: string | null;
+        };
+
+        employment?: {
+            employeeNumber?: string;
+
+            employerName?: string | null;
+
+            jobTitle?: string | null;
+
+            employmentStartAt?: string | null;
+
+            employmentEndAt?: string | null;
+        };
+    };
 }
 
 /* ----------------------------------

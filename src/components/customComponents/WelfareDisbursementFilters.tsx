@@ -3,7 +3,8 @@ import {
     type WelfareDisbursementEligibleStatus,
     type PendingDisbursementFilters,
 } from "../../types/WelfareClaimDisbursementType";
-
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 import {
     WELFARE_CLAIM_TYPES,
     type WelfareClaimType,
@@ -134,7 +135,7 @@ export default function WelfareDisbursementFilters({
                     }
                 />
 
-                <OrganizationField label="Member ID">
+                {/* <OrganizationField label="Member ID">
                     <input
                         className={organizationInputClass}
                         value={filters.memberId ?? ""}
@@ -147,7 +148,21 @@ export default function WelfareDisbursementFilters({
                             })
                         }
                     />
-                </OrganizationField>
+                </OrganizationField> */}
+                <MemberLookupDropdown
+    value={filters.memberId ?? ""}
+    onChange={(value) =>
+        update({
+            memberId: value || undefined,
+        })
+    }
+    label="Member"
+    placeholder="Search and select member"
+    includeAllOption
+    allOptionLabel="All members"
+    includeContact
+    includeEmployment
+/>
 
                 <OrganizationField label="Sort by">
                     <select

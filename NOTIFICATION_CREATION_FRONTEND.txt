@@ -1,0 +1,1795 @@
+﻿
+==================================================
+FILE: src/types/NotificationType.tsx
+==================================================
+
+
+export type NotificationChannel =
+    | "SYSTEM"
+    | "EMAIL"
+    | "SMS";
+
+export type NotificationType =
+    | "SYSTEM"
+    | "ANNOUNCEMENT"
+    | "OTP"
+    | "SECURITY_ALERT"
+    | "PAYMENT"
+    | "CONTRIBUTION"
+    | "CLAIM"
+    | "MEETING"
+    | "ELECTION"
+    | "REMINDER";
+
+export type NotificationPriority =
+    | "LOW"
+    | "NORMAL"
+    | "HIGH"
+    | "URGENT";
+
+export type NotificationStatus =
+    | "DRAFT"
+    | "SCHEDULED"
+    | "QUEUED"
+    | "PROCESSING"
+    | "COMPLETED"
+    | "PARTIALLY_COMPLETED"
+    | "FAILED"
+    | "CANCELLED";
+
+export interface NotificationResponse<T> {
+    success: boolean;
+    message: string;
+    data: T;
+}
+
+export interface NotificationPagination {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+}
+
+export interface NotificationPaginationFilters {
+    page?: number;
+    limit?: number;
+}
+
+// ======================================================
+// PERSONAL INBOX
+// ======================================================
+
+export interface InboxNotification {
+    id: string;
+    recipientId: string;
+
+    title: string;
+    message: string;
+
+    type: NotificationType;
+    priority: NotificationPriority;
+
+    sourceEntityType: string | null;
+    sourceEntityId: string | null;
+
+    isRead: boolean;
+    readAt: string | null;
+    deliveredAt: string | null;
+    createdAt: string;
+}
+
+export interface InboxNotificationFilters
+    extends NotificationPaginationFilters {
+    isRead?: boolean;
+    type?: NotificationType;
+}
+
+export interface InboxNotificationList {
+    notifications: InboxNotification[];
+    pagination: NotificationPagination;
+}
+
+export interface NotificationUnreadCount {
+    unreadCount: number;
+}
+
+export interface MarkAllNotificationsReadResult {
+    updatedCount: number;
+}
+
+// ======================================================
+// ADMINISTRATIVE NOTIFICATIONS
+// ======================================================
+
+export interface Notification {
+    id: string;
+
+    title: string | null;
+    message: string | null;
+
+    type: NotificationType;
+    source: string;
+    priority: NotificationPriority;
+    status: NotificationStatus;
+
+    scheduledAt: string | null;
+    queuedAt: string | null;
+    completedAt: string | null;
+    failedAt: string | null;
+    cancelledAt: string | null;
+
+    createdById: string | null;
+
+    createdAt: string;
+    updatedAt: string;
+
+    channels: {
+        channel: NotificationChannel;
+    }[];
+
+    _count: {
+        recipients: number;
+    };
+}
+
+export interface NotificationFilters
+    extends NotificationPaginationFilters {
+    status?: NotificationStatus;
+    type?: NotificationType;
+    priority?: NotificationPriority;
+    search?: string;
+}
+
+export interface NotificationList {
+    notifications: Notification[];
+    pagination: NotificationPagination;
+}
+
+// ======================================================
+// RECIPIENTS
+// ======================================================
+
+export interface NotificationUser {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    phoneNumber: string | null;
+}
+
+export interface NotificationRecipient {
+    id: string;
+    notificationId: string;
+    userId: string;
+
+    isRead: boolean;
+    readAt: string | null;
+    deliveredAt: string | null;
+    archivedAt: string | null;
+    createdAt: string;
+
+    user: NotificationUser;
+}
+
+export interface NotificationRecipientFilters
+    extends NotificationPaginationFilters {
+    isRead?: boolean;
+}
+
+export interface NotificationRecipientList {
+    recipients: NotificationRecipient[];
+    pagination: NotificationPagination;
+}
+
+// ======================================================
+// DELIVERIES
+// ======================================================
+
+export interface NotificationDelivery {
+    id: string;
+    recipientId: string;
+
+    channel: NotificationChannel;
+    status: string;
+    priority: NotificationPriority;
+
+    attemptCount: number;
+    maxAttempts: number;
+
+    nextAttemptAt: string | null;
+    lastAttemptAt: string | null;
+
+    acceptedAt: string | null;
+    deliveredAt: string | null;
+    failedAt: string | null;
+    skippedAt: string | null;
+    cancelledAt: string | null;
+
+    failureCode: string | null;
+
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface NotificationDeliveryFilters
+    extends NotificationPaginationFilters {
+    channel?: NotificationChannel;
+}
+
+export interface NotificationDeliveryList {
+    deliveries: NotificationDelivery[];
+    pagination: NotificationPagination;
+}
+
+// ======================================================
+// AUDIENCE TARGETING
+// ======================================================
+
+export type NotificationAudienceOperator = "AND" | "OR";
+
+export type NotificationAudienceCriterionType =
+    | "USER_IDS"
+    | "MEMBER_IDS"
+    | "ROLE_IDS"
+    | "USER_TYPES"
+    | "ACCOUNT_STATUSES"
+    | "MEMBERSHIP_STATUSES"
+    | "REGION_IDS"
+    | "BRANCH_IDS"
+    | "CHAPTER_IDS"
+    | "COUNTY_IDS"
+    | "GROUP_IDS"
+    | "ORGANIZATION_POSITIONS";
+
+export type NotificationAudienceScopeType =
+    | "GLOBAL"
+    | "REGION"
+    | "BRANCH"
+    | "CHAPTER"
+    | "GROUP";
+
+export interface NotificationPositionTarget {
+    positionId: string;
+    scopeType: NotificationAudienceScopeType;
+    scopeId: string | null;
+}
+
+export type NotificationAudienceCriterion =
+    | {
+          type: Exclude<
+              NotificationAudienceCriterionType,
+              "ORGANIZATION_POSITIONS"
+          >;
+          values: string[];
+      }
+    | {
+          type: "ORGANIZATION_POSITIONS";
+          values: NotificationPositionTarget[];
+      };
+
+export interface NotificationAudienceGroup {
+    name?: string | null;
+    operator: NotificationAudienceOperator;
+    criteria: NotificationAudienceCriterion[];
+}
+
+export type NotificationAudience =
+    | {
+          mode: "ALL";
+          groupOperator?: NotificationAudienceOperator;
+          groups?: [];
+      }
+    | {
+          mode: "FILTERED";
+          groupOperator: NotificationAudienceOperator;
+          groups: NotificationAudienceGroup[];
+      };
+
+export interface NotificationAudiencePreviewDto
+    extends NotificationPaginationFilters {
+    audience: NotificationAudience;
+}
+
+export interface NotificationAudienceRecipient
+    extends NotificationUser {
+    accountStatus: string;
+    userType: string;
+    member: Record<string, unknown> | null;
+}
+
+export interface NotificationAudiencePreview {
+    recipients: NotificationAudienceRecipient[];
+    evaluatedAt: string;
+    pagination: NotificationPagination;
+}
+
+// ======================================================
+// CREATE CUSTOM NOTIFICATION
+// ======================================================
+
+export interface CreateNotificationDto {
+    contentMode: "CUSTOM";
+
+    title: string;
+    message: string;
+
+    type: Exclude<NotificationType, "OTP">;
+    priority: NotificationPriority;
+
+    channels: NotificationChannel[];
+    audience: NotificationAudience;
+
+    scheduledAt?: string | null;
+    idempotencyKey?: string | null;
+}
+
+export interface CancelNotificationDto {
+    reason: string;
+}
+
+// ======================================================
+// STATISTICS
+// ======================================================
+
+export interface NotificationStatistics {
+    notifications: {
+        total: number;
+        byStatus: Partial<Record<NotificationStatus, number>>;
+    };
+
+    recipients: {
+        total: number;
+    };
+
+    deliveries: {
+        total: number;
+
+        breakdown: {
+            channel: NotificationChannel;
+            status: string;
+            count: number;
+        }[];
+    };
+}
+
+
+==================================================
+FILE: src/components/customforms/NotificationForm.tsx
+==================================================
+
+import { useRef, useState } from "react";
+
+import type {
+    CreateNotificationDto,
+    NotificationAudience,
+    NotificationChannel,
+    NotificationPriority,
+    NotificationType,
+} from "../../types/NotificationType";
+
+import {
+    NOTIFICATION_CHANNELS,
+    NOTIFICATION_CHANNEL_LABELS,
+    NOTIFICATION_PRIORITIES,
+    MANUAL_NOTIFICATION_TYPES,
+} from "../../constants/NotificationConstants";
+
+import { useNotification } from "../../hooks/useNotification";
+
+import {
+    normalizeNotificationAudience,
+    validateNotificationAudience,
+} from "../../utils/notificationAudienceUtils";
+
+import {
+    formatNotificationEnum,
+} from "../../utils/notificationUtils";
+
+import NotificationAudienceBuilder from "./NotificationAudienceBuilder";
+
+import NotificationAudiencePreview from
+    "../customComponents/NotificationAudiencePreview";
+
+import {
+    NotificationField,
+    NotificationFeedback,
+    NotificationConfirmation,
+    notificationInputClass,
+    notificationButtonClass,
+    notificationSecondaryButtonClass,
+} from "../customComponents/NotificationSharedComponents";
+
+interface Props {
+    onSuccess: () => void;
+    onCancel: () => void;
+}
+
+export default function NotificationForm({
+    onSuccess,
+    onCancel,
+}: Props) {
+    const {
+        createNotification,
+        createDraft,
+        previewAudience,
+        clearAudiencePreview,
+        audiencePreview,
+        previewLoading,
+        previewError,
+        submitting,
+        message: successMessage,
+        error,
+    } = useNotification();
+
+    const [title, setTitle] = useState("");
+    const [message, setMessage] = useState("");
+
+    const [type, setType] = useState<
+        Exclude<NotificationType, "OTP">
+    >("ANNOUNCEMENT");
+
+    const [priority, setPriority] =
+        useState<NotificationPriority>("NORMAL");
+
+    const [channels, setChannels] =
+        useState<NotificationChannel[]>(["SYSTEM"]);
+
+    const [scheduledAt, setScheduledAt] = useState("");
+
+    const [audience, setAudience] =
+        useState<NotificationAudience>({
+            mode: "FILTERED",
+            groupOperator: "OR",
+            groups: [{
+                operator: "AND",
+                criteria: [{
+                    type: "USER_IDS",
+                    values: [],
+                }],
+            }],
+        });
+
+    const [validationError, setValidationError] =
+        useState<string | null>(null);
+
+    const [confirmation, setConfirmation] =
+        useState<"draft" | "send" | null>(null);
+
+    const submissionRef = useRef<{
+        fingerprint: string;
+        key: string;
+    } | null>(null);
+
+    const busy = submitting || confirmation !== null;
+
+    function updateAudience(value: NotificationAudience) {
+        setAudience(value);
+        clearAudiencePreview();
+        setValidationError(null);
+    }
+
+    function toggleChannel(channel: NotificationChannel) {
+        setChannels((current) =>
+            current.includes(channel)
+                ? current.filter((item) => item !== channel)
+                : [...current, channel],
+        );
+    }
+
+    async function loadPreview(
+        page = 1,
+        limit = 20,
+    ) {
+        setValidationError(null);
+
+        const normalized = normalizeNotificationAudience(audience);
+
+        const invalid = validateNotificationAudience(normalized);
+
+        if (invalid) {
+            setValidationError(invalid);
+            return;
+        }
+
+        await previewAudience({
+            audience: normalized,
+            page,
+            limit,
+        });
+    }
+
+    function buildPayload(): CreateNotificationDto | null {
+        setValidationError(null);
+
+        if (!title.trim() || !message.trim()) {
+            setValidationError("Title and message are required.");
+            return null;
+        }
+
+        if (!channels.length) {
+            setValidationError("Select at least one delivery channel.");
+            return null;
+        }
+
+        const normalized = normalizeNotificationAudience(audience);
+
+        const invalid = validateNotificationAudience(normalized);
+
+        if (invalid) {
+            setValidationError(invalid);
+            return null;
+        }
+
+        let schedule: string | null = null;
+
+        if (scheduledAt) {
+            const date = new Date(scheduledAt);
+
+            if (
+                !Number.isFinite(date.getTime()) ||
+                date.getTime() <= Date.now()
+            ) {
+                setValidationError(
+                    "Scheduled delivery must be in the future.",
+                );
+                return null;
+            }
+
+            schedule = date.toISOString();
+        }
+
+        return {
+            contentMode: "CUSTOM",
+            title: title.trim(),
+            message: message.trim(),
+            type,
+            priority,
+            channels,
+            audience: normalized,
+            scheduledAt: schedule,
+        };
+    }
+
+    function prepareSubmission(mode: "draft" | "send") {
+        if (!buildPayload()) return;
+
+        if (
+            mode === "send" &&
+            (
+                !audiencePreview ||
+                audiencePreview.pagination.total === 0 ||
+                previewLoading
+            )
+        ) {
+            setValidationError(
+                "Preview an audience with eligible recipients before sending.",
+            );
+            return;
+        }
+
+        setConfirmation(mode);
+    }
+
+    async function submit(): Promise<boolean> {
+        const payload = buildPayload();
+
+        if (!payload || !confirmation) return false;
+
+        const fingerprint = JSON.stringify({
+            mode: confirmation,
+            payload,
+        });
+
+        if (submissionRef.current?.fingerprint !== fingerprint) {
+            submissionRef.current = {
+                fingerprint,
+                key: crypto.randomUUID(),
+            };
+        }
+
+        const request = {
+            ...payload,
+            idempotencyKey: submissionRef.current.key,
+        };
+
+        const success =
+            confirmation === "draft"
+                ? await createDraft(request)
+                : await createNotification(request);
+
+        if (success) {
+            submissionRef.current = null;
+            setConfirmation(null);
+            clearAudiencePreview();
+            onSuccess();
+        }
+
+        return success;
+    }
+
+    return (
+        <div className="space-y-6">
+            <NotificationFeedback
+                message={successMessage}
+                error={validationError || error}
+            />
+
+            <fieldset disabled={busy} className="space-y-5">
+                <NotificationField label="Notification title" required>
+                    <input
+                        className={notificationInputClass}
+                        value={title}
+                        onChange={(event) => setTitle(event.target.value)}
+                        placeholder="Enter notification title"
+                    />
+                </NotificationField>
+
+                <NotificationField label="Message" required>
+                    <textarea
+                        rows={7}
+                        className={notificationInputClass}
+                        value={message}
+                        onChange={(event) => setMessage(event.target.value)}
+                        placeholder="Write your notification message"
+                    />
+
+                    <p className="mt-1 text-xs text-gray-500">
+                        {message.length} characters
+                    </p>
+                </NotificationField>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                    <NotificationField label="Notification type" required>
+                        <select
+                            className={notificationInputClass}
+                            value={type}
+                            onChange={(event) =>
+                                setType(
+                                    event.target.value as Exclude<
+                                        NotificationType,
+                                        "OTP"
+                                    >,
+                                )
+                            }
+                        >
+                            {MANUAL_NOTIFICATION_TYPES.map((item) => (
+                                <option key={item} value={item}>
+                                    {formatNotificationEnum(item)}
+                                </option>
+                            ))}
+                        </select>
+                    </NotificationField>
+
+                    <NotificationField label="Priority" required>
+                        <select
+                            className={notificationInputClass}
+                            value={priority}
+                            onChange={(event) =>
+                                setPriority(
+                                    event.target.value as NotificationPriority,
+                                )
+                            }
+                        >
+                            {NOTIFICATION_PRIORITIES.map((item) => (
+                                <option key={item} value={item}>
+                                    {formatNotificationEnum(item)}
+                                </option>
+                            ))}
+                        </select>
+                    </NotificationField>
+                </div>
+
+                <NotificationField label="Delivery channels" required>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {NOTIFICATION_CHANNELS.map((channel) => (
+                            <label
+                                key={channel}
+                                className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm dark:text-gray-300 ${
+                                    channels.includes(channel)
+                                        ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
+                                        : "border-gray-200 dark:border-gray-700"
+                                }`}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={channels.includes(channel)}
+                                    onChange={() => toggleChannel(channel)}
+                                />
+                                {NOTIFICATION_CHANNEL_LABELS[channel]}
+                            </label>
+                        ))}
+                    </div>
+                </NotificationField>
+
+                <NotificationField label="Scheduled delivery">
+                    <input
+                        type="datetime-local"
+                        className={notificationInputClass}
+                        value={scheduledAt}
+                        onChange={(event) =>
+                            setScheduledAt(event.target.value)
+                        }
+                    />
+
+                    <p className="mt-1 text-xs text-gray-500">
+                        Leave empty to queue immediately.
+                        The selected time uses your local timezone.
+                    </p>
+                </NotificationField>
+
+                <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
+                    <h3 className="mb-4 font-semibold text-gray-800 dark:text-white">
+                        Configure recipients
+                    </h3>
+
+                    <NotificationAudienceBuilder
+                        value={audience}
+                        onChange={updateAudience}
+                        disabled={busy}
+                    />
+                </div>
+
+                <button
+                    type="button"
+                    className={notificationSecondaryButtonClass}
+                    disabled={previewLoading}
+                    onClick={() => void loadPreview()}
+                >
+                    {previewLoading
+                        ? "Evaluating audience..."
+                        : "Preview recipients"}
+                </button>
+            </fieldset>
+
+            <NotificationAudiencePreview
+                preview={audiencePreview}
+                loading={previewLoading}
+                error={previewError}
+                onPageChange={(page) =>
+                    void loadPreview(
+                        page,
+                        audiencePreview?.pagination.limit ?? 20,
+                    )
+                }
+                onLimitChange={(limit) =>
+                    void loadPreview(1, limit)
+                }
+            />
+
+            <div className="flex flex-wrap justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-800">
+                <button
+                    type="button"
+                    disabled={busy}
+                    className={notificationSecondaryButtonClass}
+                    onClick={onCancel}
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    disabled={busy || previewLoading}
+                    className={notificationSecondaryButtonClass}
+                    onClick={() => prepareSubmission("draft")}
+                >
+                    Save draft
+                </button>
+
+                <button
+                    type="button"
+                    disabled={busy || previewLoading}
+                    className={notificationButtonClass}
+                    onClick={() => prepareSubmission("send")}
+                >
+                    {scheduledAt
+                        ? "Schedule notification"
+                        : "Send notification"}
+                </button>
+            </div>
+
+            {confirmation && (
+                <NotificationConfirmation
+                    title={
+                        confirmation === "draft"
+                            ? "Save notification draft"
+                            : "Confirm notification delivery"
+                    }
+                    description={
+                        confirmation === "draft"
+                            ? "Save this notification without starting delivery?"
+                            : `Confirm delivery to the configured audience. The preview contains ${audiencePreview?.pagination.total ?? 0} eligible recipients.`
+                    }
+                    confirmLabel={
+                        confirmation === "draft"
+                            ? "Save draft"
+                            : scheduledAt
+                                ? "Schedule"
+                                : "Send notification"
+                    }
+                    onConfirm={submit}
+                    onClose={() => setConfirmation(null)}
+                />
+            )}
+        </div>
+    );
+}
+
+==================================================
+FILE: src/pages/NotificationPages/CreateNotification.tsx
+==================================================
+
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
+
+import NotificationForm from
+    "../../components/customforms/NotificationForm";
+
+import { useNotification } from "../../hooks/useNotification";
+
+export default function CreateNotification() {
+    const navigate = useNavigate();
+
+    const {
+        clearMessage,
+        clearAudiencePreview,
+    } = useNotification();
+
+    useEffect(() => {
+        clearMessage();
+        clearAudiencePreview();
+
+        return () => clearAudiencePreview();
+    }, [clearMessage, clearAudiencePreview]);
+
+    return (
+        <>
+            <PageMeta
+                title="Create Notification"
+                description="Create and configure notification delivery"
+            />
+
+            <PageBreadcrumb pageTitle="Create Notification" />
+
+            <div className="space-y-5">
+                <Link
+                    to="/admin-notifications"
+                    className="text-sm font-medium text-brand-500"
+                >
+                    Back to notifications
+                </Link>
+
+                <ComponentCard title="New notification">
+                    <NotificationForm
+                        onSuccess={() =>
+                            navigate("/admin-notifications")
+                        }
+                        onCancel={() =>
+                            navigate("/admin-notifications")
+                        }
+                    />
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+==================================================
+FILE: src/context/NotificationContext.tsx
+==================================================
+
+
+import {
+    createContext,
+    useCallback,
+    useRef,
+    useState,
+} from "react";
+
+import type { ReactNode } from "react";
+
+import notificationService from "../api/NotificationApi";
+
+import type {
+    Notification,
+    NotificationFilters,
+    NotificationPagination,
+    NotificationRecipient,
+    NotificationRecipientFilters,
+    NotificationDelivery,
+    NotificationDeliveryFilters,
+    NotificationAudiencePreview,
+    NotificationAudiencePreviewDto,
+    NotificationStatistics,
+    NotificationResponse,
+    CreateNotificationDto,
+} from "../types/NotificationType";
+
+import {
+    createNotificationPagination,
+    unwrapNotificationResponse,
+} from "../utils/notificationUtils";
+
+import { getApiError } from "../utils/apiError";
+
+interface NotificationListState<T> {
+    data: T[];
+    pagination: NotificationPagination;
+    loading: boolean;
+    error: string | null;
+}
+
+interface NotificationContextValue {
+    notifications: NotificationListState<Notification>;
+    recipients: NotificationListState<NotificationRecipient>;
+    deliveries: NotificationListState<NotificationDelivery>;
+
+    selectedNotification: Notification | null;
+    audiencePreview: NotificationAudiencePreview | null;
+    statistics: NotificationStatistics | null;
+
+    detailLoading: boolean;
+    previewLoading: boolean;
+    statisticsLoading: boolean;
+    submitting: boolean;
+
+    message: string | null;
+    error: string | null;
+    previewError: string | null;
+    statisticsError: string | null;
+
+    fetchNotifications: (
+        filters?: NotificationFilters,
+    ) => Promise<void>;
+
+    fetchNotification: (
+        notificationId: string,
+    ) => Promise<Notification | null>;
+
+    fetchRecipients: (
+        notificationId: string,
+        filters?: NotificationRecipientFilters,
+    ) => Promise<void>;
+
+    fetchDeliveries: (
+        notificationId: string,
+        filters?: NotificationDeliveryFilters,
+    ) => Promise<void>;
+
+    fetchStatistics: () => Promise<void>;
+
+    previewAudience: (
+        payload: NotificationAudiencePreviewDto,
+    ) => Promise<NotificationAudiencePreview | null>;
+
+    createNotification: (
+        payload: CreateNotificationDto,
+    ) => Promise<boolean>;
+
+    createDraft: (
+        payload: CreateNotificationDto,
+    ) => Promise<boolean>;
+
+    queueNotification: (
+        notificationId: string,
+    ) => Promise<boolean>;
+
+    cancelNotification: (
+        notificationId: string,
+        reason: string,
+    ) => Promise<boolean>;
+
+    clearAudiencePreview: () => void;
+    clearMessage: () => void;
+    resetNotifications: () => void;
+}
+
+function initialList<T>(): NotificationListState<T> {
+    return {
+        data: [],
+        pagination: createNotificationPagination(),
+        loading: false,
+        error: null,
+    };
+}
+
+export const NotificationContext =
+    createContext<NotificationContextValue | undefined>(
+        undefined,
+    );
+
+export function NotificationProvider({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    const [notifications, setNotifications] = useState(
+        initialList<Notification>(),
+    );
+
+    const [recipients, setRecipients] = useState(
+        initialList<NotificationRecipient>(),
+    );
+
+    const [deliveries, setDeliveries] = useState(
+        initialList<NotificationDelivery>(),
+    );
+
+    const [selectedNotification, setSelectedNotification] =
+        useState<Notification | null>(null);
+
+    const [audiencePreview, setAudiencePreview] =
+        useState<NotificationAudiencePreview | null>(null);
+
+    const [statistics, setStatistics] =
+        useState<NotificationStatistics | null>(null);
+
+    const [detailLoading, setDetailLoading] =
+        useState(false);
+
+    const [previewLoading, setPreviewLoading] =
+        useState(false);
+
+    const [statisticsLoading, setStatisticsLoading] =
+        useState(false);
+
+    const [submitting, setSubmitting] = useState(false);
+
+    const [message, setMessage] =
+        useState<string | null>(null);
+
+    const [error, setError] =
+        useState<string | null>(null);
+
+    const [previewError, setPreviewError] =
+        useState<string | null>(null);
+
+    const [statisticsError, setStatisticsError] =
+        useState<string | null>(null);
+
+    const listRequest = useRef(0);
+    const detailRequest = useRef(0);
+    const recipientRequest = useRef(0);
+    const deliveryRequest = useRef(0);
+    const previewRequest = useRef(0);
+    const statisticsRequest = useRef(0);
+
+    const mutationLock = useRef(false);
+    const sessionVersion = useRef(0);
+
+    const listLoaded = useRef(false);
+    const statisticsLoaded = useRef(false);
+
+    const filtersRef = useRef<NotificationFilters>({
+        page: 1,
+        limit: 20,
+    });
+
+    const selectedId = useRef<string | null>(null);
+
+    // ==================================================
+    // ADMINISTRATIVE LIST
+    // ==================================================
+
+    const fetchNotifications = useCallback(
+        async (
+            filters: NotificationFilters =
+                filtersRef.current,
+        ) => {
+            const requestId = ++listRequest.current;
+
+            filtersRef.current = {
+                page: 1,
+                limit: 20,
+                ...filters,
+            };
+
+            listLoaded.current = true;
+
+            setNotifications((current) => ({
+                ...current,
+                loading: true,
+                error: null,
+            }));
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getAll(
+                        filtersRef.current,
+                    ),
+                );
+
+                if (requestId !== listRequest.current) {
+                    return;
+                }
+
+                setNotifications({
+                    data: data.notifications,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === listRequest.current) {
+                    setNotifications((current) => ({
+                        ...current,
+                        data: [],
+                        loading: false,
+                        error: getApiError(err).message,
+                    }));
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // NOTIFICATION DETAILS
+    // ==================================================
+
+    const fetchNotification = useCallback(
+        async (notificationId: string) => {
+            const requestId = ++detailRequest.current;
+
+            selectedId.current = notificationId;
+
+            setDetailLoading(true);
+            setSelectedNotification(null);
+            setError(null);
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getById(
+                        notificationId,
+                    ),
+                );
+
+                if (requestId !== detailRequest.current) {
+                    return null;
+                }
+
+                setSelectedNotification(data);
+
+                return data;
+            } catch (err) {
+                if (requestId === detailRequest.current) {
+                    setError(getApiError(err).message);
+                }
+
+                return null;
+            } finally {
+                if (requestId === detailRequest.current) {
+                    setDetailLoading(false);
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // RECIPIENTS
+    // ==================================================
+
+    const fetchRecipients = useCallback(
+        async (
+            notificationId: string,
+            filters: NotificationRecipientFilters = {},
+        ) => {
+            const requestId = ++recipientRequest.current;
+
+            setRecipients({
+                ...initialList<NotificationRecipient>(),
+                loading: true,
+            });
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getRecipients(
+                        notificationId,
+                        filters,
+                    ),
+                );
+
+                if (requestId !== recipientRequest.current) {
+                    return;
+                }
+
+                setRecipients({
+                    data: data.recipients,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === recipientRequest.current) {
+                    setRecipients({
+                        ...initialList<NotificationRecipient>(),
+                        error: getApiError(err).message,
+                    });
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // DELIVERIES
+    // ==================================================
+
+    const fetchDeliveries = useCallback(
+        async (
+            notificationId: string,
+            filters: NotificationDeliveryFilters = {},
+        ) => {
+            const requestId = ++deliveryRequest.current;
+
+            setDeliveries({
+                ...initialList<NotificationDelivery>(),
+                loading: true,
+            });
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.getDeliveries(
+                        notificationId,
+                        filters,
+                    ),
+                );
+
+                if (requestId !== deliveryRequest.current) {
+                    return;
+                }
+
+                setDeliveries({
+                    data: data.deliveries,
+                    pagination: data.pagination,
+                    loading: false,
+                    error: null,
+                });
+            } catch (err) {
+                if (requestId === deliveryRequest.current) {
+                    setDeliveries({
+                        ...initialList<NotificationDelivery>(),
+                        error: getApiError(err).message,
+                    });
+                }
+            }
+        },
+        [],
+    );
+
+    // ==================================================
+    // STATISTICS
+    // ==================================================
+
+    const fetchStatistics = useCallback(async () => {
+        const requestId = ++statisticsRequest.current;
+
+        statisticsLoaded.current = true;
+
+        setStatisticsLoading(true);
+        setStatisticsError(null);
+
+        try {
+            const data = unwrapNotificationResponse(
+                await notificationService.getStatistics(),
+            );
+
+            if (requestId === statisticsRequest.current) {
+                setStatistics(data);
+            }
+        } catch (err) {
+            if (requestId === statisticsRequest.current) {
+                setStatisticsError(getApiError(err).message);
+            }
+        } finally {
+            if (requestId === statisticsRequest.current) {
+                setStatisticsLoading(false);
+            }
+        }
+    }, []);
+
+    // ==================================================
+    // AUDIENCE PREVIEW
+    // ==================================================
+
+    const previewAudience = useCallback(
+        async (payload: NotificationAudiencePreviewDto) => {
+            const requestId = ++previewRequest.current;
+
+            setPreviewLoading(true);
+            setPreviewError(null);
+            setAudiencePreview(null);
+
+            try {
+                const data = unwrapNotificationResponse(
+                    await notificationService.previewAudience(
+                        payload,
+                    ),
+                );
+
+                if (requestId !== previewRequest.current) {
+                    return null;
+                }
+
+                setAudiencePreview(data);
+
+                return data;
+            } catch (err) {
+                if (requestId === previewRequest.current) {
+                    setPreviewError(getApiError(err).message);
+                }
+
+                return null;
+            } finally {
+                if (requestId === previewRequest.current) {
+                    setPreviewLoading(false);
+                }
+            }
+        },
+        [],
+    );
+
+    const clearAudiencePreview = useCallback(() => {
+        previewRequest.current++;
+
+        setAudiencePreview(null);
+        setPreviewError(null);
+        setPreviewLoading(false);
+    }, []);
+
+    // ==================================================
+    // SHARED MUTATION HANDLER
+    // ==================================================
+
+    const mutate = useCallback(
+        async (
+            operation: () => Promise<
+                NotificationResponse<unknown>
+            >,
+            notificationId?: string,
+        ): Promise<boolean> => {
+            if (mutationLock.current) return false;
+
+            mutationLock.current = true;
+
+            const version = sessionVersion.current;
+
+            setSubmitting(true);
+            setMessage(null);
+            setError(null);
+
+            try {
+                const response = await operation();
+
+                unwrapNotificationResponse(response);
+
+                if (version !== sessionVersion.current) {
+                    return false;
+                }
+
+                setMessage(response.message);
+
+                const requests: Promise<unknown>[] = [];
+
+                if (listLoaded.current) {
+                    requests.push(
+                        fetchNotifications(filtersRef.current),
+                    );
+                }
+
+                if (statisticsLoaded.current) {
+                    requests.push(fetchStatistics());
+                }
+
+                if (
+                    notificationId &&
+                    selectedId.current === notificationId
+                ) {
+                    requests.push(
+                        fetchNotification(notificationId),
+                    );
+                }
+
+                await Promise.all(requests);
+
+                return version === sessionVersion.current;
+            } catch (err) {
+                if (version === sessionVersion.current) {
+                    setError(getApiError(err).message);
+                }
+
+                return false;
+            } finally {
+                if (version === sessionVersion.current) {
+                    mutationLock.current = false;
+                    setSubmitting(false);
+                }
+            }
+        },
+        [
+            fetchNotifications,
+            fetchNotification,
+            fetchStatistics,
+        ],
+    );
+
+    // ==================================================
+    // CREATE
+    // ==================================================
+
+    const createNotification = useCallback(
+        (payload: CreateNotificationDto) =>
+            mutate(() =>
+                notificationService.create(payload),
+            ),
+        [mutate],
+    );
+
+    const createDraft = useCallback(
+        (payload: CreateNotificationDto) =>
+            mutate(() =>
+                notificationService.createDraft(payload),
+            ),
+        [mutate],
+    );
+
+    // ==================================================
+    // LIFECYCLE
+    // ==================================================
+
+    const queueNotification = useCallback(
+        (notificationId: string) =>
+            mutate(
+                () =>
+                    notificationService.queue(
+                        notificationId,
+                    ),
+                notificationId,
+            ),
+        [mutate],
+    );
+
+    const cancelNotification = useCallback(
+        (
+            notificationId: string,
+            reason: string,
+        ) =>
+            mutate(
+                () =>
+                    notificationService.cancel(
+                        notificationId,
+                        {
+                            reason: reason.trim(),
+                        },
+                    ),
+                notificationId,
+            ),
+        [mutate],
+    );
+
+    // ==================================================
+    // RESET AND FEEDBACK
+    // ==================================================
+
+    const clearMessage = useCallback(() => {
+        setMessage(null);
+        setError(null);
+    }, []);
+
+    const resetNotifications = useCallback(() => {
+        sessionVersion.current++;
+
+        listRequest.current++;
+        detailRequest.current++;
+        recipientRequest.current++;
+        deliveryRequest.current++;
+        previewRequest.current++;
+        statisticsRequest.current++;
+
+        listLoaded.current = false;
+        statisticsLoaded.current = false;
+        mutationLock.current = false;
+
+        selectedId.current = null;
+
+        filtersRef.current = {
+            page: 1,
+            limit: 20,
+        };
+
+        setNotifications(initialList<Notification>());
+        setRecipients(initialList<NotificationRecipient>());
+        setDeliveries(initialList<NotificationDelivery>());
+
+        setSelectedNotification(null);
+        setAudiencePreview(null);
+        setStatistics(null);
+
+        setDetailLoading(false);
+        setPreviewLoading(false);
+        setStatisticsLoading(false);
+        setSubmitting(false);
+
+        setMessage(null);
+        setError(null);
+        setPreviewError(null);
+        setStatisticsError(null);
+    }, []);
+
+    return (
+        <NotificationContext.Provider
+            value={{
+                notifications,
+                recipients,
+                deliveries,
+                selectedNotification,
+                audiencePreview,
+                statistics,
+                detailLoading,
+                previewLoading,
+                statisticsLoading,
+                submitting,
+                message,
+                error,
+                previewError,
+                statisticsError,
+                fetchNotifications,
+                fetchNotification,
+                fetchRecipients,
+                fetchDeliveries,
+                fetchStatistics,
+                previewAudience,
+                createNotification,
+                createDraft,
+                queueNotification,
+                cancelNotification,
+                clearAudiencePreview,
+                clearMessage,
+                resetNotifications,
+            }}
+        >
+            {children}
+        </NotificationContext.Provider>
+    );
+}
+
+
+==================================================
+FILE: src/api/NotificationApi.tsx
+==================================================
+
+
+import api from "./api";
+
+import type {
+    Notification,
+    NotificationResponse,
+    NotificationFilters,
+    NotificationList,
+    InboxNotification,
+    InboxNotificationFilters,
+    InboxNotificationList,
+    NotificationUnreadCount,
+    MarkAllNotificationsReadResult,
+    NotificationRecipientFilters,
+    NotificationRecipientList,
+    NotificationDeliveryFilters,
+    NotificationDeliveryList,
+    NotificationAudiencePreviewDto,
+    NotificationAudiencePreview,
+    NotificationStatistics,
+    CreateNotificationDto,
+    CancelNotificationDto,
+} from "../types/NotificationType";
+
+const BASE_URL = "/notification";
+
+export const notificationService = {
+    // ==================================================
+    // PERSONAL INBOX
+    // ==================================================
+
+    async getMyNotifications(
+        filters: InboxNotificationFilters = {},
+    ): Promise<NotificationResponse<InboxNotificationList>> {
+        const response = await api.get(`${BASE_URL}/me`, {
+            params: filters,
+        });
+
+        return response.data;
+    },
+
+    async getMyNotification(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.get(
+            `${BASE_URL}/me/${notificationId}`,
+        );
+
+        return response.data;
+    },
+
+    async getUnreadCount(): Promise<
+        NotificationResponse<NotificationUnreadCount>
+    > {
+        const response = await api.get(
+            `${BASE_URL}/me/unread-count`,
+        );
+
+        return response.data;
+    },
+
+    async markAsRead(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.patch(
+            `${BASE_URL}/me/${notificationId}/read`,
+        );
+
+        return response.data;
+    },
+
+    async markAsUnread(
+        notificationId: string,
+    ): Promise<NotificationResponse<InboxNotification>> {
+        const response = await api.patch(
+            `${BASE_URL}/me/${notificationId}/unread`,
+        );
+
+        return response.data;
+    },
+
+    async markAllAsRead(): Promise<
+        NotificationResponse<MarkAllNotificationsReadResult>
+    > {
+        const response = await api.patch(
+            `${BASE_URL}/me/read-all`,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // ADMINISTRATIVE NOTIFICATIONS
+    // ==================================================
+
+    async create(
+        payload: CreateNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(BASE_URL, payload);
+
+        return response.data;
+    },
+
+    async createDraft(
+        payload: CreateNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/draft`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    async getAll(
+        filters: NotificationFilters = {},
+    ): Promise<NotificationResponse<NotificationList>> {
+        const response = await api.get(BASE_URL, {
+            params: filters,
+        });
+
+        return response.data;
+    },
+
+    async getById(
+        notificationId: string,
+    ): Promise<NotificationResponse<Notification>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}`,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // AUDIENCE PREVIEW
+    // ==================================================
+
+    async previewAudience(
+        payload: NotificationAudiencePreviewDto,
+    ): Promise<NotificationResponse<NotificationAudiencePreview>> {
+        const response = await api.post(
+            `${BASE_URL}/audience/preview`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // LIFECYCLE
+    // ==================================================
+
+    async queue(
+        notificationId: string,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/${notificationId}/queue`,
+            {},
+        );
+
+        return response.data;
+    },
+
+    async cancel(
+        notificationId: string,
+        payload: CancelNotificationDto,
+    ): Promise<NotificationResponse<unknown>> {
+        const response = await api.post(
+            `${BASE_URL}/${notificationId}/cancel`,
+            payload,
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // RECIPIENTS
+    // ==================================================
+
+    async getRecipients(
+        notificationId: string,
+        filters: NotificationRecipientFilters = {},
+    ): Promise<NotificationResponse<NotificationRecipientList>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}/recipients`,
+            {
+                params: filters,
+            },
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // DELIVERIES
+    // ==================================================
+
+    async getDeliveries(
+        notificationId: string,
+        filters: NotificationDeliveryFilters = {},
+    ): Promise<NotificationResponse<NotificationDeliveryList>> {
+        const response = await api.get(
+            `${BASE_URL}/${notificationId}/deliveries`,
+            {
+                params: filters,
+            },
+        );
+
+        return response.data;
+    },
+
+    // ==================================================
+    // STATISTICS
+    // ==================================================
+
+    async getStatistics(): Promise<
+        NotificationResponse<NotificationStatistics>
+    > {
+        const response = await api.get(
+            `${BASE_URL}/statistics`,
+        );
+
+        return response.data;
+    },
+};
+
+export default notificationService;
+

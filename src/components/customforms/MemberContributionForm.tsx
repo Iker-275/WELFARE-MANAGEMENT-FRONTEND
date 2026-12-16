@@ -3,7 +3,8 @@ import { useState, FormEvent } from "react";
 
 import ContributionPlanDropdown from "../customDropdowns/ContributionPlanDropdown";
 import ContributionPeriodDropdown from "../customDropdowns/ContributionPeriodDropdown";
-
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 export interface GenerateMemberContributionPayload {
   memberId: string;
   planId: string;
@@ -29,7 +30,7 @@ const MemberContributionForm = ({
     const newErrors: Record<string, string> = {};
 
     if (!memberId.trim()) {
-      newErrors.memberId = "Member ID is required.";
+      newErrors.memberId = "Please select a member.";
     }
 
     if (!planId) {
@@ -61,7 +62,7 @@ const MemberContributionForm = ({
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Member */}
-        <div className="md:col-span-2">
+        {/* <div className="md:col-span-2">
           <label
             htmlFor="memberId"
             className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -90,7 +91,30 @@ const MemberContributionForm = ({
               {errors.memberId}
             </p>
           )}
-        </div>
+        </div> */}
+
+        {/* Member */}
+
+<div className="md:col-span-2">
+    <MemberLookupDropdown
+        value={memberId}
+        onChange={(value) => {
+            setMemberId(value);
+
+            setErrors((previous) => ({
+                ...previous,
+                memberId: "",
+            }));
+        }}
+        label="Member"
+        placeholder="Search and select member"
+        required
+        disabled={loading}
+        error={errors.memberId}
+        includeContact
+        includeEmployment
+    />
+</div>
 
         {/* Contribution Plan */}
         <div>

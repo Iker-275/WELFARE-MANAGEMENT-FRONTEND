@@ -6,7 +6,8 @@ import {
 import PaymentMethodDropdown from "../customDropdowns/PaymentMethodDropdown";
 import PaymentStatusDropdown from "../customDropdowns/PaymentStatusDropdown";
 import PaymentProviderDropdown from "../customDropdowns/PaymentProviderDropdown";
-
+import MemberLookupDropdown from
+    "../customDropdowns/MemberLookupDropdown";
 interface PaymentFiltersProps {
   filters: PaymentFiltersType;
   onChange: (filters: PaymentFiltersType) => void;
@@ -60,7 +61,7 @@ const PaymentFilters = ({
       {/* General filters */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 
-        <div>
+        {/* <div>
           <label className={labelClasses}>
             Member ID
           </label>
@@ -74,8 +75,22 @@ const PaymentFilters = ({
             placeholder="Enter member ID"
             className={inputClasses}
           />
-        </div>
-
+        </div> */}
+<MemberLookupDropdown
+    value={filters.memberId ?? ""}
+    onChange={(value) =>
+        updateFilter(
+            "memberId",
+            value || undefined,
+        )
+    }
+    label="Member"
+    placeholder="Search and select member"
+    includeAllOption
+    allOptionLabel="All members"
+    includeContact
+    includeEmployment
+/>
         <div>
           <PaymentProviderDropdown
             value={filters.providerId ?? ""}

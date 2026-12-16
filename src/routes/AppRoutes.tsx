@@ -187,6 +187,61 @@ import AdminNotificationDetailsPage from
 import NotificationAdminGuard from
   "../components/auth/NotificationAdminGuard";
 
+import NotificationTemplatesPage from
+  "../pages/NotificationTemplatePages/NotificationTemplatesPage";
+
+import CreateNotificationTemplate from
+  "../pages/NotificationTemplatePages/CreateNotificationTemplate";
+
+import UpdateNotificationTemplate from
+  "../pages/NotificationTemplatePages/UpdateNotificationTemplate";
+
+import NotificationTemplateDetailsPage from
+  "../pages/NotificationTemplatePages/NotificationTemplateDetailsPage";
+
+import NotificationTemplateBuilderPage from
+  "../pages/NotificationTemplatePages/NotificationTemplateBuilderPage";
+import NotificationEventDefinitionsPage from
+  "../pages/NotificationEventDefinitionPages/NotificationEventDefinitionsPage";
+
+import NotificationTriggersPage from
+  "../pages/NotificationTriggerPages/NotificationTriggersPage";
+
+import NotificationTriggerDetailsPage from
+  "../pages/NotificationTriggerPages/NotificationTriggerDetailsPage";
+
+import NotificationTriggerBuilderPage from
+  "../pages/NotificationTriggerPages/NotificationTriggerBuilderPage";
+
+import NotificationSchedulesPage from
+  "../pages/NotificationSchedulePages/NotificationSchedulesPage";
+
+import CreateNotificationSchedulePage from
+  "../pages/NotificationSchedulePages/CreateNotificationSchedulePage";
+
+import NotificationScheduleDetailsPage from
+  "../pages/NotificationSchedulePages/NotificationScheduleDetailsPage";
+
+import NotificationScheduleBuilderPage from
+  "../pages/NotificationSchedulePages/NotificationScheduleBuilderPage";
+
+import NotificationScheduleExecutionDetailsPage from
+  "../pages/NotificationSchedulePages/NotificationScheduleExecutionDetailsPage";
+import NotificationOperationsDashboardPage from
+  "../pages/NotificationMonitoringPages/NotificationOperationsDashboardPage";
+
+import NotificationEventsPage from
+  "../pages/NotificationMonitoringPages/NotificationEventsPage";
+
+import NotificationEventDetailsPage from
+  "../pages/NotificationMonitoringPages/NotificationEventDetailsPage";
+
+import NotificationTriggerExecutionsPage from
+  "../pages/NotificationMonitoringPages/NotificationTriggerExecutionsPage";
+
+import NotificationTriggerExecutionDetailsPage from
+  "../pages/NotificationMonitoringPages/NotificationTriggerExecutionDetailsPage";
+
 const AppRoutes = () => {
   return (
     <Router>
@@ -608,6 +663,8 @@ const AppRoutes = () => {
               element={<MyNotificationDetailsPage />}
             />
 
+
+
             {/* ================================================
     NOTIFICATION ADMINISTRATION
 ================================================ */}
@@ -627,6 +684,146 @@ const AppRoutes = () => {
                 path="/admin-notifications/:notificationId"
                 element={<AdminNotificationDetailsPage />}
               />
+              <Route element={<NotificationAdminGuard />}>
+
+                {/* EXISTING NOTIFICATION MANAGEMENT */}
+
+                <Route
+                  path="/admin-notifications"
+                  element={<NotificationsPage />}
+                />
+
+                <Route
+                  path="/admin-notifications/create"
+                  element={<CreateNotification />}
+                />
+
+                <Route
+                  path="/admin-notifications/:notificationId"
+                  element={<AdminNotificationDetailsPage />}
+                />
+
+                {/* NOTIFICATION TEMPLATE MANAGEMENT */}
+
+                <Route
+                  path="/notification-templates"
+                  element={<NotificationTemplatesPage />}
+                />
+
+                <Route
+                  path="/notification-templates/create"
+                  element={<CreateNotificationTemplate />}
+                />
+
+                <Route
+                  path="/notification-templates/:templateId/edit"
+                  element={<UpdateNotificationTemplate />}
+                />
+
+                <Route
+                  path="/notification-templates/:templateId"
+                  element={<NotificationTemplateDetailsPage />}
+                />
+
+                <Route
+                  path="/notification-templates/:templateId/versions/:versionId"
+                  element={<NotificationTemplateBuilderPage />}
+                />
+                {/* EVENT DEFINITION MANAGEMENT */}
+
+                <Route
+                  path="/notification-event-definitions"
+                  element={<NotificationEventDefinitionsPage />}
+                />
+
+                {/* NOTIFICATION TRIGGER MANAGEMENT */}
+
+                <Route
+                  path="/notification-triggers"
+                  element={<NotificationTriggersPage />}
+                />
+
+                <Route
+                  path="/notification-triggers/:triggerId"
+                  element={<NotificationTriggerDetailsPage />}
+                />
+
+                {/* TRIGGER VERSION MANAGEMENT */}
+
+                <Route
+                  path="/notification-triggers/:triggerId/versions/create"
+                  element={<NotificationTriggerBuilderPage />}
+                />
+
+                <Route
+                  path="/notification-triggers/:triggerId/versions/:versionId"
+                  element={<NotificationTriggerBuilderPage />}
+                />
+
+                {/* ================================================ */}
+                {/* NOTIFICATION SCHEDULE MANAGEMENT                 */}
+                {/* ================================================ */}
+
+                <Route
+                  path="/notification-schedules"
+                  element={<NotificationSchedulesPage />}
+                />
+
+                <Route
+                  path="/notification-schedules/create"
+                  element={<CreateNotificationSchedulePage />}
+                />
+
+                <Route
+                  path="/notification-schedules/:scheduleId"
+                  element={<NotificationScheduleDetailsPage />}
+                />
+
+                <Route
+                  path="/notification-schedules/:scheduleId/versions/create"
+                  element={<NotificationScheduleBuilderPage />}
+                />
+
+                <Route
+                  path="/notification-schedules/:scheduleId/versions/:versionId"
+                  element={<NotificationScheduleBuilderPage />}
+                />
+
+                <Route
+                  path="/notification-schedules/:scheduleId/executions/:executionId"
+                  element={<NotificationScheduleExecutionDetailsPage />}
+                />
+
+                {/* ================================================ */}
+                {/* NOTIFICATION OPERATIONAL MONITORING              */}
+                {/* ================================================ */}
+
+                <Route
+                  path="/notification-operations"
+                  element={<NotificationOperationsDashboardPage />}
+                />
+
+                <Route
+                  path="/notification-events"
+                  element={<NotificationEventsPage />}
+                />
+
+                <Route
+                  path="/notification-events/:eventId"
+                  element={<NotificationEventDetailsPage />}
+                />
+
+                <Route
+                  path="/notification-triggers/:triggerId/executions"
+                  element={<NotificationTriggerExecutionsPage />}
+                />
+
+                <Route
+                  path="/notification-triggers/:triggerId/executions/:executionId"
+                  element={<NotificationTriggerExecutionDetailsPage />}
+                />
+
+              </Route>
             </Route>
 
 

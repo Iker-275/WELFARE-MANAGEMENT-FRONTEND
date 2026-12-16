@@ -15,7 +15,9 @@ import {
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
-
+import {
+    getMemberFullName,
+} from "../../utils/memberIdentityUtils";
 import welfareClaimApprovalService from
     "../../api/WelfareClaimApprovalApi";
 

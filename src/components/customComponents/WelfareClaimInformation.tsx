@@ -3,7 +3,9 @@ import type {
 } from "../../types/WelfareClaimType";
 
 import WelfareClaimStatus from "./WelfareClaimStatus";
-
+import {
+    getMemberFullName,
+} from "../../utils/memberIdentityUtils";
 import {
     formatClaimAmount,
     formatClaimDate,
@@ -151,14 +153,24 @@ export default function WelfareClaimInformation({
                 {admin && (
                     <>
                         <ClaimDetailField
-                            label="Member ID"
-                            value={claim.memberId}
+                            label="Member name"
+                            value={getMemberFullName(claim.member)}
                         />
 
                         <ClaimDetailField
-                            label="Region ID"
-                            value={claim.regionId}
+                            label="Membership number"
+                            value={claim.member?.membershipNumber ?? "—"}
                         />
+
+                        <ClaimDetailField
+                            label="Membership status"
+                            value={claim.member?.status ?? "—"}
+                        />
+
+                        <ClaimDetailField
+    label="Region"
+    value={claim.member?.region?.name ?? "—"}
+/>
 
                         <ClaimDetailField
                             label="Branch ID"
