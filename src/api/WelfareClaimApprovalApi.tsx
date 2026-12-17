@@ -8,10 +8,16 @@ import type {
     WelfareClaimDecisionDto,
     WelfareClaimExecution,
 } from "../types/WelfareClaimApiType";
+import {  PENDING_APPROVALS_CHANGED_EVENT} from "../utils/welfareApprovalEvents";
 
 import type {
     WelfareClaimRound,
 } from "../types/WelfareClaimType";
+import {
+    notifyPendingApprovalsChanged,
+} from "../utils/welfareApprovalEvents";
+
+
 
 export const welfareClaimApprovalService = {
     // ==================================================
@@ -39,19 +45,36 @@ export const welfareClaimApprovalService = {
     // RECORD DECISION
     // ==================================================
 
-    async decide(
-        claimId: string,
-        payload: WelfareClaimDecisionDto,
-    ) {
-        const response = await api.post<
-            ClaimResponse<unknown>
-        >(
-            `/claim-approvals/${claimId}/decisions`,
-            payload,
-        );
+    // async decide(
+    //     claimId: string,
+    //     payload: WelfareClaimDecisionDto,
+    // ) {
+    //     const response = await api.post<
+    //         ClaimResponse<unknown>
+    //     >(
+    //         `/claim-approvals/${claimId}/decisions`,
+    //         payload,
+    //     );
 
-        return response.data;
-    },
+    //     return response.data;
+    // },
+    async decide(
+    claimId: string,
+    payload: WelfareClaimDecisionDto,
+) {
+    const response = await api.post<
+        ClaimResponse<unknown>
+    >(
+        `/claim-approvals/${claimId}/decisions`,
+        payload,
+    );
+
+    if (response.data.success) {
+        notifyPendingApprovalsChanged();
+    }
+
+    return response.data;
+},
 
     // ==================================================
     // CURRENT APPROVAL EXECUTION

@@ -9,7 +9,8 @@ import {
     WelfareClaimStageStatus,
     WelfareClaimApproverStatus,
 } from "./WelfareClaimStatus";
-
+import WelfareClaimApproverIdentity from
+    "./WelfareClaimApproverIdentity";
 import {
     formatClaimDate,
     formatClaimEnum,
@@ -32,11 +33,10 @@ function DecisionInformation({
         <div className="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-white/[0.03]">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                    className={`text-sm font-medium ${
-                        decision.decision === "APPROVE"
+                    className={`text-sm font-medium ${decision.decision === "APPROVE"
                             ? "text-green-600"
                             : "text-red-600"
-                    }`}
+                        }`}
                 >
                     {formatClaimEnum(decision.decision)}
                 </span>
@@ -66,15 +66,14 @@ function ApprovalStage({
     return (
         <div className="relative border-l-2 border-gray-200 pb-6 pl-6 dark:border-gray-800">
             <span
-                className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full ${
-                    stage.status === "APPROVED"
+                className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full ${stage.status === "APPROVED"
                         ? "bg-green-500"
                         : stage.status === "ACTIVE"
-                          ? "bg-blue-500"
-                          : stage.status === "REJECTED"
-                            ? "bg-red-500"
-                            : "bg-gray-400"
-                }`}
+                            ? "bg-blue-500"
+                            : stage.status === "REJECTED"
+                                ? "bg-red-500"
+                                : "bg-gray-400"
+                    }`}
             />
 
             <div className="rounded-xl border border-gray-200 p-5 dark:border-gray-800">
@@ -111,11 +110,11 @@ function ApprovalStage({
 
                     {stage.approvalPolicy ===
                         "MINIMUM_COUNT" && (
-                        <ClaimDetailField
-                            label="Minimum approvals"
-                            value={stage.minimumApprovals}
-                        />
-                    )}
+                            <ClaimDetailField
+                                label="Minimum approvals"
+                                value={stage.minimumApprovals}
+                            />
+                        )}
 
                     <ClaimDetailField
                         label="Started at"
@@ -157,7 +156,7 @@ function ApprovalStage({
                                     className="space-y-3 rounded-lg border border-gray-200 p-4 dark:border-gray-800"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-3">
-                                        <div>
+                                        {/* <div>
                                             <p className="text-sm font-medium text-gray-800 dark:text-white">
                                                 {approver.user
                                                     ? getWelfareUserName(
@@ -173,6 +172,18 @@ function ApprovalStage({
                                             )}
 
                                             <p className="mt-1 text-xs text-gray-500">
+                                                Assigned:{" "}
+                                                {formatClaimDate(
+                                                    approver.assignedAt,
+                                                )}
+                                            </p>
+                                        </div> */}
+                                        <div className="min-w-0 flex-1">
+                                            <WelfareClaimApproverIdentity
+                                                user={approver.user}
+                                            />
+
+                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                                                 Assigned:{" "}
                                                 {formatClaimDate(
                                                     approver.assignedAt,
@@ -204,28 +215,28 @@ function ApprovalStage({
                                 decision.assignmentId,
                         ),
                 ) && (
-                    <div className="mt-5 space-y-3">
-                        <h5 className="text-sm font-semibold text-gray-800 dark:text-white">
-                            Additional recorded decisions
-                        </h5>
+                        <div className="mt-5 space-y-3">
+                            <h5 className="text-sm font-semibold text-gray-800 dark:text-white">
+                                Additional recorded decisions
+                            </h5>
 
-                        {decisions
-                            .filter(
-                                (decision) =>
-                                    !approvers.some(
-                                        (approver) =>
-                                            approver.id ===
-                                            decision.assignmentId,
-                                    ),
-                            )
-                            .map((decision) => (
-                                <DecisionInformation
-                                    key={decision.id}
-                                    decision={decision}
-                                />
-                            ))}
-                    </div>
-                )}
+                            {decisions
+                                .filter(
+                                    (decision) =>
+                                        !approvers.some(
+                                            (approver) =>
+                                                approver.id ===
+                                                decision.assignmentId,
+                                        ),
+                                )
+                                .map((decision) => (
+                                    <DecisionInformation
+                                        key={decision.id}
+                                        decision={decision}
+                                    />
+                                ))}
+                        </div>
+                    )}
             </div>
         </div>
     );

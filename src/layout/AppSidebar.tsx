@@ -25,7 +25,9 @@ import SidebarWidget from "./SidebarWidget";
 import {
     canAccessNotificationAdministration,
 } from "../components/auth/NotificationAdminGuard";
-
+import {
+    usePendingClaimApprovalCount,
+} from "../hooks/usePendingClaimApprovalCount";
 // ======================================================
 // TYPES
 // ======================================================
@@ -305,27 +307,27 @@ const navItems: NavItem[] = [
                 path: "/notification-templates",
                 pro: false,
             },
-           
-        {
-            name: "Event Definitions",
-            path: "/notification-event-definitions",
-            pro: false,
-        },
-        {
-            name: "Notification Triggers",
-            path: "/notification-triggers",
-            pro: false,
-        },
-         {
-            name: "Notification Schedules",
-            path: "/notification-schedules",
-            pro: false,
-        },
-        {
-            name: "Event Monitoring",
-            path: "/notification-events",
-            pro: false,
-        },
+
+            {
+                name: "Event Definitions",
+                path: "/notification-event-definitions",
+                pro: false,
+            },
+            {
+                name: "Notification Triggers",
+                path: "/notification-triggers",
+                pro: false,
+            },
+            {
+                name: "Notification Schedules",
+                path: "/notification-schedules",
+                pro: false,
+            },
+            {
+                name: "Event Monitoring",
+                path: "/notification-events",
+                pro: false,
+            },
         ],
     },
 ];
@@ -376,6 +378,14 @@ const AppSidebar: React.FC = () => {
     const { user } = useAuth();
 
     const location = useLocation();
+
+    const {
+        count: pendingApprovalCount,
+        hasPendingApprovals,
+    } = usePendingClaimApprovalCount(
+        user?.id,
+        location.pathname,
+    );
 
     const [openSubmenu, setOpenSubmenu] =
         useState<OpenSubmenu | null>(null);
@@ -608,8 +618,8 @@ const AppSidebar: React.FC = () => {
                                     )
                                 }
                                 className={`menu-item group ${isParentActive
-                                        ? "menu-item-active"
-                                        : "menu-item-inactive"
+                                    ? "menu-item-active"
+                                    : "menu-item-inactive"
                                     } cursor-pointer ${!isExpanded && !isHovered
                                         ? "lg:justify-center"
                                         : "lg:justify-start"
@@ -617,8 +627,8 @@ const AppSidebar: React.FC = () => {
                             >
                                 <span
                                     className={`menu-item-icon-size ${isParentActive
-                                            ? "menu-item-icon-active"
-                                            : "menu-item-icon-inactive"
+                                        ? "menu-item-icon-active"
+                                        : "menu-item-icon-inactive"
                                         }`}
                                 >
                                     {nav.icon}
@@ -633,8 +643,8 @@ const AppSidebar: React.FC = () => {
                                 {showExpandedContent && (
                                     <ChevronDownIcon
                                         className={`ml-auto h-5 w-5 transition-transform duration-200 ${isSubmenuOpen
-                                                ? "rotate-180 text-brand-500"
-                                                : ""
+                                            ? "rotate-180 text-brand-500"
+                                            : ""
                                             }`}
                                     />
                                 )}
@@ -650,14 +660,14 @@ const AppSidebar: React.FC = () => {
                                             : undefined
                                     }
                                     className={`menu-item group ${isActive(nav.path)
-                                            ? "menu-item-active"
-                                            : "menu-item-inactive"
+                                        ? "menu-item-active"
+                                        : "menu-item-inactive"
                                         }`}
                                 >
                                     <span
                                         className={`menu-item-icon-size ${isActive(nav.path)
-                                                ? "menu-item-icon-active"
-                                                : "menu-item-icon-inactive"
+                                            ? "menu-item-icon-active"
+                                            : "menu-item-icon-inactive"
                                             }`}
                                     >
                                         {nav.icon}
@@ -719,8 +729,8 @@ const AppSidebar: React.FC = () => {
                                                                 : undefined
                                                         }
                                                         className={`menu-dropdown-item ${active
-                                                                ? "menu-dropdown-item-active"
-                                                                : "menu-dropdown-item-inactive"
+                                                            ? "menu-dropdown-item-active"
+                                                            : "menu-dropdown-item-inactive"
                                                             }`}
                                                     >
                                                         {
@@ -728,11 +738,40 @@ const AppSidebar: React.FC = () => {
                                                         }
 
                                                         <span className="ml-auto flex items-center gap-1">
+                                                            {subItem.path === "/my-claim-approvals" &&
+                                                                hasPendingApprovals &&
+                                                                pendingApprovalCount !== null && (
+                                                                    <span
+                                                                        className="
+                inline-flex
+                min-w-[22px]
+                items-center
+                justify-center
+                rounded-full
+                bg-red-600
+                px-2
+                py-0.5
+                text-xs
+                font-semibold
+                text-white
+            "
+                                                                        aria-label={
+                                                                            `${pendingApprovalCount} pending approvals`
+                                                                        }
+                                                                        title={
+                                                                            `${pendingApprovalCount} pending approvals`
+                                                                        }
+                                                                    >
+                                                                        {pendingApprovalCount! > 99
+                                                                            ? "99+"
+                                                                            : pendingApprovalCount}
+                                                                    </span>
+                                                                )}
                                                             {subItem.new && (
                                                                 <span
                                                                     className={`ml-auto ${active
-                                                                            ? "menu-dropdown-badge-active"
-                                                                            : "menu-dropdown-badge-inactive"
+                                                                        ? "menu-dropdown-badge-active"
+                                                                        : "menu-dropdown-badge-inactive"
                                                                         } menu-dropdown-badge`}
                                                                 >
                                                                     new
@@ -742,8 +781,8 @@ const AppSidebar: React.FC = () => {
                                                             {subItem.pro && (
                                                                 <span
                                                                     className={`ml-auto ${active
-                                                                            ? "menu-dropdown-badge-active"
-                                                                            : "menu-dropdown-badge-inactive"
+                                                                        ? "menu-dropdown-badge-active"
+                                                                        : "menu-dropdown-badge-inactive"
                                                                         } menu-dropdown-badge`}
                                                                 >
                                                                     pro
@@ -771,10 +810,10 @@ const AppSidebar: React.FC = () => {
     return (
         <aside
             className={`fixed left-0 top-0 z-50 mt-16 flex h-screen flex-col border-r border-gray-200 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 lg:mt-0 ${isExpanded || isMobileOpen
+                ? "w-[290px]"
+                : isHovered
                     ? "w-[290px]"
-                    : isHovered
-                        ? "w-[290px]"
-                        : "w-[90px]"
+                    : "w-[90px]"
                 } ${isMobileOpen
                     ? "translate-x-0"
                     : "-translate-x-full"
@@ -790,8 +829,8 @@ const AppSidebar: React.FC = () => {
 
             <div
                 className={`flex py-8 ${!isExpanded && !isHovered
-                        ? "lg:justify-center"
-                        : "justify-start"
+                    ? "lg:justify-center"
+                    : "justify-start"
                     }`}
             >
                 <Link to="/" aria-label="Dashboard">
@@ -837,8 +876,8 @@ const AppSidebar: React.FC = () => {
                         <div>
                             <h2
                                 className={`mb-4 flex text-xs uppercase leading-[20px] text-gray-400 ${!isExpanded && !isHovered
-                                        ? "lg:justify-center"
-                                        : "justify-start"
+                                    ? "lg:justify-center"
+                                    : "justify-start"
                                     }`}
                             >
                                 {showExpandedContent ? (
@@ -862,8 +901,8 @@ const AppSidebar: React.FC = () => {
                             <div>
                                 <h2
                                     className={`mb-4 flex text-xs uppercase leading-[20px] text-gray-400 ${!isExpanded && !isHovered
-                                            ? "lg:justify-center"
-                                            : "justify-start"
+                                        ? "lg:justify-center"
+                                        : "justify-start"
                                         }`}
                                 >
                                     {showExpandedContent ? (

@@ -11,7 +11,8 @@ import {
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
-
+import WelfareClaimApprovalHistory from
+    "../../components/customComponents/WelfareClaimApprovalHistory";
 import WelfareClaimInformation from
     "../../components/customComponents/WelfareClaimInformation";
 
@@ -415,6 +416,22 @@ export default function MyClaimDetailsPage() {
                                 />
                             </div>
                         </ComponentCard>
+
+                        {claim.status !== "DRAFT" && (
+    <ComponentCard title="Claim Progress and Approval History">
+        <WelfareClaimApprovalHistory
+            key={claim.id}
+            claimId={claim.id}
+            initialTab={
+                claim.status === "REJECTED" 
+                // ||
+                // claim.status === "RETURNED"
+                    ? "history"
+                    : "current"
+            }
+        />
+    </ComponentCard>
+)}
                     </>
                 )}
             </div>

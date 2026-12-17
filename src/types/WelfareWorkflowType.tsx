@@ -102,12 +102,40 @@ export interface WelfarePaginationFilters {
     limit?: number;
 }
 
+// export interface WelfareUserReference {
+//     id: string;
+//     firstName: string | null;
+//     lastName: string | null;
+//     email: string | null;
+//     accountStatus?: string;
+// }
+
 export interface WelfareUserReference {
     id: string;
+
     firstName: string | null;
+
     lastName: string | null;
+
     email: string | null;
+
     accountStatus?: string;
+
+    userType?: string;
+
+    member?: {
+        id: string;
+
+        membershipNumber: string;
+
+        profile?: {
+            firstName: string | null;
+
+            lastName: string | null;
+
+            otherNames?: string | null;
+        } | null;
+    } | null;
 }
 
 export interface WelfarePositionReference {

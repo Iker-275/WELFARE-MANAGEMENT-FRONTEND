@@ -18,6 +18,8 @@ import ComponentCard from "../../components/common/ComponentCard";
 import {
     getMemberFullName,
 } from "../../utils/memberIdentityUtils";
+import WelfareClaimReviewDocuments from
+    "../../components/customComponents/WelfareClaimReviewDocuments";
 import welfareClaimApprovalService from
     "../../api/WelfareClaimApprovalApi";
 
@@ -230,9 +232,9 @@ export default function ReviewClaimApprovalPage() {
                         </p>
                     </ComponentCard>
                 ) : !assignment ||
-                  !stage ||
-                  !round ||
-                  !claim ? (
+                    !stage ||
+                    !round ||
+                    !claim ? (
                     <ComponentCard title="Approval Assignment">
                         <p className="py-10 text-center text-sm text-gray-500">
                             No pending approval assignment
@@ -276,8 +278,16 @@ export default function ReviewClaimApprovalPage() {
                                     />
 
                                     <ClaimDetailField
-                                        label="Member ID"
-                                        value={claim.memberId}
+                                        label="Claimant"
+                                        value={getMemberFullName(claim.member)}
+                                    />
+
+                                    <ClaimDetailField
+                                        label="Membership number"
+                                        value={
+                                            claim.member?.membershipNumber ??
+                                            "Not available"
+                                        }
                                     />
 
                                     <ClaimDetailField
@@ -287,6 +297,17 @@ export default function ReviewClaimApprovalPage() {
                                 </div>
                             </div>
                         </ComponentCard>
+                        <ComponentCard title="Claim Description">
+                            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                                {claim.description?.trim() ||
+                                    "No description was provided."}
+                            </p>
+                        </ComponentCard>
+
+                        <WelfareClaimReviewDocuments
+                            claimId={claim.id}
+                            attachments={claim.attachments}
+                        />
 
                         <ComponentCard title="Current Approval Assignment">
                             <div className="space-y-5">
@@ -344,15 +365,7 @@ export default function ReviewClaimApprovalPage() {
 
                         <ComponentCard title="Record Decision">
                             <div className="space-y-5">
-                                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
-                                    This assignment currently
-                                    provides a limited claim
-                                    summary. Review the complete
-                                    claim information and supporting
-                                    documents through an authorized
-                                    review process before making
-                                    a decision.
-                                </div>
+
 
                                 <WelfareClaimDecisionForm
                                     key={assignment.id}
@@ -360,9 +373,9 @@ export default function ReviewClaimApprovalPage() {
                                     rejectionPolicy={stage.rejectionPolicy}
                                     submitting={submitting}
                                     disabled={
-                                        assignment.status !==
-                                            "PENDING" ||
-                                        stage.status !== "ACTIVE"
+                                        assignment.status !== "PENDING" ||
+                                        stage.status !== "ACTIVE" ||
+                                        !Array.isArray(claim.attachments)
                                     }
                                     onCancel={() =>
                                         navigate(

@@ -161,17 +161,46 @@ export interface WelfareClaimDecisionDto {
 // PENDING APPROVAL
 // ======================================================
 
+// export type PendingApprovalClaim = Pick<
+//     WelfareClaim,
+//     | "id"
+//     | "claimNumber"
+//     | "claimType"
+//     | "title"
+//     | "requestedAmount"
+//     | "currency"
+//     | "status"
+//     | "memberId"
+// >;
+
 export type PendingApprovalClaim = Pick<
     WelfareClaim,
     | "id"
     | "claimNumber"
     | "claimType"
     | "title"
+    | "description"
     | "requestedAmount"
     | "currency"
     | "status"
     | "memberId"
->;
+> & {
+    member?: {
+        id: string;
+
+        membershipNumber: string;
+
+        profile?: {
+            firstName?: string | null;
+
+            lastName?: string | null;
+
+            otherNames?: string | null;
+        } | null;
+    } | null;
+
+    attachments?: ClaimAttachment[];
+};
 
 export interface PendingClaimApproval
     extends WelfareClaimStageApprover {
