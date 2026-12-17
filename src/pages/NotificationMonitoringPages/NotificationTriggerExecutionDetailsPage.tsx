@@ -119,9 +119,7 @@ function ExecutionDetails({
                                             Trigger execution
                                         </h2>
 
-                                        <p className="mt-1 break-all text-xs text-gray-500">
-                                            {execution.id}
-                                        </p>
+                                        
                                     </div>
 
                                     <div className="flex flex-wrap gap-2">
@@ -172,7 +170,7 @@ function ExecutionDetails({
                                             to={`/notification-events/${execution.eventId}`}
                                             className="text-brand-500"
                                         >
-                                            {execution.eventId}
+                                           View source event
                                         </Link>
                                     }
                                 />
@@ -184,7 +182,7 @@ function ExecutionDetails({
                                             to={`/notification-triggers/${triggerId}`}
                                             className="text-brand-500"
                                         >
-                                            {triggerId}
+                                            View notification trigger
                                         </Link>
                                     }
                                 />
@@ -205,18 +203,9 @@ function ExecutionDetails({
                                     }
                                 />
 
-                                <MonitoringDetailField
-                                    label="Template ID"
-                                    value={
-                                        execution.triggerVersion
-                                            .templateId
-                                    }
-                                />
 
-                                <MonitoringDetailField
-                                    label="Resolved template version"
-                                    value={execution.templateVersionId}
-                                />
+                                
+                                
                             </div>
                         </ComponentCard>
 
@@ -285,12 +274,7 @@ function ExecutionDetails({
                                         }
                                     />
 
-                                    <MonitoringDetailField
-                                        label="Notification ID"
-                                        value={
-                                            execution.notification.id
-                                        }
-                                    />
+                                  
 
                                     <Link
                                         to={`/admin-notifications/${execution.notification.id}`}

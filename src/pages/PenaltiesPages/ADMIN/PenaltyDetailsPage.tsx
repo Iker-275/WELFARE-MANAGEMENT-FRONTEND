@@ -1,10 +1,17 @@
 
 import { useCallback, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-
+import {
+    getMemberFullName,
+} from "../../../utils/memberIdentityUtils";
 import PageMeta from "../../../components/common/PageMeta";
 import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import ComponentCard from "../../../components/common/ComponentCard";
+import {
+    getDisplayValue,
+    sanitizeDisplayMessage,
+} from "../../../utils/displayValueUtils";
+
 
 import { usePenaltyContext } from "../../../hooks/usePenalties";
 
@@ -45,23 +52,40 @@ const formatLabel = (value?: string | null) => {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 };
 
-const DetailItem = ({
-  label,
-  value,
-}: {
-  label: string;
-  value?: string | number | null;
-}) => (
-  <div>
-    <p className="text-sm text-gray-500 dark:text-gray-400">
-      {label}
-    </p>
-    <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
-      {value ?? "N/A"}
-    </p>
-  </div>
-);
+// const DetailItem = ({
+//   label,
+//   value,
+// }: {
+//   label: string;
+//   value?: string | number | null;
+// }) => (
+//   <div>
+//     <p className="text-sm text-gray-500 dark:text-gray-400">
+//       {label}
+//     </p>
+//     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
+//       {value ?? "N/A"}
+//     </p>
+//   </div>
+// );
 
+const DetailItem = ({
+    label,
+    value,
+}: {
+    label: string;
+    value?: string | number | null;
+}) => (
+    <div>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+            {label}
+        </p>
+
+        <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
+            {getDisplayValue(value, "N/A")}
+        </p>
+    </div>
+);
 const PenaltyDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -199,7 +223,11 @@ const PenaltyDetailsPage = () => {
               </p>
 
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                {message || "The requested penalty could not be found."}
+                {/* {message || "The requested penalty could not be found."} */}
+                {sanitizeDisplayMessage(
+    message,
+    "The requested penalty could not be found."
+)}
               </p>
 
               <Link
@@ -216,59 +244,70 @@ const PenaltyDetailsPage = () => {
         {penalty && (
           <>
             {/* General information */}
-            <ComponentCard title="General Information">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <DetailItem
-                  label="Penalty ID"
-                  value={penalty.id}
-                />
+            {/* General information */}
+<ComponentCard title="General Information">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
-                <DetailItem
-                  label="Penalty Type"
-                  value={formatLabel(penalty.type)}
-                />
+        <DetailItem
+            label="Penalty Description"
+            value={penalty.reason || "Penalty"}
+        />
 
-                <DetailItem
-                  label="Source"
-                  value={formatLabel(penalty.source)}
-                />
+        <DetailItem
+            label="Penalty Type"
+            value={formatLabel(penalty.type)}
+        />
 
-                <DetailItem
-                  label="Status"
-                  value={formatLabel(penalty.status)}
-                />
+        <DetailItem
+            label="Source"
+            value={formatLabel(penalty.source)}
+        />
 
-                <DetailItem
-                  label="Created At"
-                  value={formatDate(penalty.createdAt)}
-                />
+        <DetailItem
+            label="Status"
+            value={formatLabel(penalty.status)}
+        />
 
-                <DetailItem
-                  label="Last Updated"
-                  value={formatDate(penalty.updatedAt)}
-                />
-              </div>
-            </ComponentCard>
+        <DetailItem
+            label="Created At"
+            value={formatDate(penalty.createdAt)}
+        />
 
-            {/* Member information */}
-            <ComponentCard title="Member Information">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <DetailItem
-                  label="Member ID"
-                  value={penalty.memberId}
-                />
+        <DetailItem
+            label="Last Updated"
+            value={formatDate(penalty.updatedAt)}
+        />
 
-                <DetailItem
-                  label="Membership Number"
-                  value={penalty.member?.membershipNumber}
-                />
+    </div>
+</ComponentCard>
 
-                <DetailItem
-                  label="Membership Status"
-                  value={formatLabel(penalty.member?.status)}
-                />
-              </div>
-            </ComponentCard>
+            
+{/* Member information */}
+<ComponentCard title="Member Information">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+        <DetailItem
+            label="Member Name"
+            value={getMemberFullName(penalty.member)}
+        />
+
+        <DetailItem
+            label="Membership Number"
+            value={penalty.member?.membershipNumber}
+        />
+
+        <DetailItem
+            label="Membership Status"
+            value={formatLabel(penalty.member?.status)}
+        />
+
+        {/* <DetailItem
+            label="Region"
+            value={penalty.member?.region?.name}
+        /> */}
+
+    </div>
+</ComponentCard>
 
             {/* Financial information */}
             <ComponentCard title="Penalty Amount">
@@ -307,110 +346,104 @@ const PenaltyDetailsPage = () => {
             </ComponentCard>
 
             {/* Rule information */}
-            <ComponentCard title="Penalty Rule">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <DetailItem
-                  label="Rule Name"
-                  value={penalty.penaltyRule?.name}
-                />
+           {/* Rule information */}
+{penalty.penaltyRule && (
+    <ComponentCard title="Penalty Rule">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                <DetailItem
-                  label="Rule Code"
-                  value={penalty.penaltyRule?.code}
-                />
+            <DetailItem
+                label="Rule Name"
+                value={penalty.penaltyRule.name}
+            />
 
-                <DetailItem
-                  label="Rule Type"
-                  value={formatLabel(
-                    penalty.penaltyRule?.penaltyType
-                  )}
-                />
+            <DetailItem
+                label="Rule Code"
+                value={penalty.penaltyRule.code}
+            />
 
-                <DetailItem
-                  label="Rule Scope"
-                  value={formatLabel(
-                    penalty.penaltyRule?.scopeType
-                  )}
-                />
+            <DetailItem
+                label="Rule Type"
+                value={formatLabel(
+                    penalty.penaltyRule.penaltyType
+                )}
+            />
 
-                <DetailItem
-                  label="Penalty Rule ID"
-                  value={penalty.penaltyRuleId}
-                />
-              </div>
-            </ComponentCard>
+            <DetailItem
+                label="Rule Scope"
+                value={formatLabel(
+                    penalty.penaltyRule.scopeType
+                )}
+            />
+
+        </div>
+    </ComponentCard>
+)}
 
             {/* Contribution information */}
-            <ComponentCard title="Related Contribution">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <DetailItem
-                  label="Member Contribution ID"
-                  value={penalty.memberContributionId}
-                />
+            {/* Contribution information */}
+{penalty.memberContribution && (
+    <ComponentCard title="Related Contribution">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
-                <DetailItem
-                  label="Contribution Amount Due"
-                  value={
-                    penalty.memberContribution?.amountDue !== undefined
-                      ? formatAmount(
-                          penalty.memberContribution.amountDue,
-                          penalty.memberContribution.currency
-                        )
-                      : "N/A"
-                  }
-                />
+            <DetailItem
+                label="Contribution Amount Due"
+                value={formatAmount(
+                    penalty.memberContribution.amountDue,
+                    penalty.memberContribution.currency
+                )}
+            />
 
-                <DetailItem
-                  label="Contribution Amount Paid"
-                  value={
-                    penalty.memberContribution?.amountPaid !== undefined
-                      ? formatAmount(
-                          penalty.memberContribution.amountPaid,
-                          penalty.memberContribution.currency
-                        )
-                      : "N/A"
-                  }
-                />
+            <DetailItem
+                label="Contribution Amount Paid"
+                value={formatAmount(
+                    penalty.memberContribution.amountPaid,
+                    penalty.memberContribution.currency
+                )}
+            />
 
-                <DetailItem
-                  label="Contribution Status"
-                  value={formatLabel(
-                    penalty.memberContribution?.status
-                  )}
-                />
-              </div>
-            </ComponentCard>
+            <DetailItem
+                label="Contribution Status"
+                value={formatLabel(
+                    penalty.memberContribution.status
+                )}
+            />
+
+        </div>
+    </ComponentCard>
+)}
 
             {/* Reason */}
             <ComponentCard title="Penalty Reason">
               <p className="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">
-                {penalty.reason || "No reason provided."}
+                {/* {penalty.reason || "No reason provided."} */}
+                {getDisplayValue(
+    penalty.reason,
+    "No reason provided."
+)}
               </p>
             </ComponentCard>
 
             {/* Waiver information */}
-            {(penalty.waivedAt ||
-              penalty.waiverReason ||
-              penalty.waivedById) && (
-              <ComponentCard title="Waiver Information">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <DetailItem
-                    label="Waived At"
-                    value={formatDate(penalty.waivedAt)}
-                  />
+           {/* Waiver information */}
+{(penalty.waivedAt ||
+    penalty.waiverReason ||
+    penalty.waivedById) && (
+    <ComponentCard title="Waiver Information">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                  <DetailItem
-                    label="Waived By"
-                    value={penalty.waivedById}
-                  />
+            <DetailItem
+                label="Waived At"
+                value={formatDate(penalty.waivedAt)}
+            />
 
-                  <DetailItem
-                    label="Waiver Reason"
-                    value={penalty.waiverReason}
-                  />
-                </div>
-              </ComponentCard>
-            )}
+            <DetailItem
+                label="Waiver Reason"
+                value={penalty.waiverReason}
+            />
+
+        </div>
+    </ComponentCard>
+)}
 
             {/* Actions */}
             <ComponentCard title="Penalty Actions">
@@ -471,7 +504,8 @@ const PenaltyDetailsPage = () => {
 
               {message && (
                 <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                  {message}
+                  {/* {message} */}
+                  {sanitizeDisplayMessage(message)}
                 </p>
               )}
             </ComponentCard>

@@ -86,9 +86,7 @@ export default function NotificationEventsTable({
                                     {event.sourceEntityType ?? "—"}
                                 </p>
 
-                                <p className="mt-1 max-w-[180px] break-all text-xs text-gray-500">
-                                    {event.sourceEntityId ?? ""}
-                                </p>
+                                
                             </td>
 
                             <td className="p-3">

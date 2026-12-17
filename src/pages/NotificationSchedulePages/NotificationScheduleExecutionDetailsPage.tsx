@@ -273,11 +273,7 @@ function ExecutionDetails({
                                 </summary>
 
                                 <pre className="mt-4 max-h-[600px] overflow-auto rounded-lg bg-gray-50 p-4 text-xs dark:bg-gray-800 dark:text-gray-300">
-                                    {JSON.stringify(
-                                        execution,
-                                        null,
-                                        2,
-                                    )}
+                                    formatDisplayJson(value)
                                 </pre>
                             </details>
                         </ComponentCard>

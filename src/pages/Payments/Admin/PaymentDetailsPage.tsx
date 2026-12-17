@@ -1,4 +1,10 @@
+import {
+  getMemberFullName,
+} from "../../../utils/memberIdentityUtils";
 
+import {
+  getDisplayValue,
+} from "../../../utils/displayValueUtils";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -367,8 +373,8 @@ const AdminPaymentDetailsPage = () => {
             />
 
             <DetailItem
-              label="Member ID"
-              value={payment.memberId}
+              label="Member Name"
+              value={getMemberFullName(payment.member)}
             />
 
             <DetailItem
@@ -533,9 +539,10 @@ const AdminPaymentDetailsPage = () => {
                       </td>
 
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {transaction.externalReference ??
-                          transaction.externalTransactionId ??
-                          "—"}
+                        {getDisplayValue(
+                          transaction.externalReference ??
+                          transaction.externalTransactionId,
+                        )}
                       </td>
 
                       <td className="px-4 py-3 text-red-500">
@@ -560,55 +567,58 @@ const AdminPaymentDetailsPage = () => {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-sm">
+              <table className="w-full min-w-[450px] text-left text-sm">
+
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700">
+
                     <th className="px-4 py-3 font-medium text-gray-500">
-                      Allocation ID
+                      Allocation
                     </th>
+
                     <th className="px-4 py-3 font-medium text-gray-500">
                       Amount
                     </th>
-                    <th className="px-4 py-3 font-medium text-gray-500">
-                      Contribution ID
-                    </th>
+
                     <th className="px-4 py-3 font-medium text-gray-500">
                       Created At
                     </th>
+
                   </tr>
                 </thead>
 
                 <tbody>
-                  {payment.allocations.map((allocation) => (
-                    <tr
-                      key={allocation.id}
-                      className="border-b border-gray-100 dark:border-gray-800"
-                    >
-                      <td className="px-4 py-3 text-gray-800 dark:text-white">
-                        {allocation.id}
-                      </td>
+                  {payment.allocations.map(
+                    (allocation, index) => (
+                      <tr
+                        key={allocation.id}
+                        className="border-b border-gray-100 dark:border-gray-800"
+                      >
+                        <td className="px-4 py-3 text-gray-800 dark:text-white">
+                          Allocation {index + 1}
+                        </td>
 
-                      <td className="px-4 py-3 text-gray-800 dark:text-white">
-                        {allocation.amount !== undefined
-                          ? formatAmount(
+                        <td className="px-4 py-3 text-gray-800 dark:text-white">
+                          {allocation.amount != null
+                            ? formatAmount(
                               allocation.amount,
-                              allocation.currency ?? payment.currency,
+                              allocation.currency ??
+                              payment.currency,
                             )
-                          : "—"}
-                      </td>
+                            : "—"}
+                        </td>
 
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {allocation.memberContributionId ??
-                          allocation.contributionId ??
-                          "—"}
-                      </td>
+                        <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
+                          {formatDate(
+                            allocation.createdAt,
+                          )}
+                        </td>
 
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                        {formatDate(allocation.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
+                      </tr>
+                    ),
+                  )}
                 </tbody>
+
               </table>
             </div>
           )}

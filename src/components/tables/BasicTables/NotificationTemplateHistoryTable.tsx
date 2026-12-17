@@ -1,3 +1,4 @@
+
 import type {
     NotificationTemplateHistory,
 } from "../../../types/NotificationTemplateType";
@@ -6,6 +7,10 @@ import {
     formatNotificationDate,
     formatNotificationEnum,
 } from "../../../utils/notificationUtils";
+
+import {
+    getDisplayValue,
+} from "../../../utils/displayValueUtils";
 
 import {
     NotificationEmptyState,
@@ -39,6 +44,7 @@ export default function NotificationTemplateHistoryTable({
     return (
         <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
             <table className="w-full text-left text-sm">
+
                 <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-white/[0.03]">
                     <tr>
                         {[
@@ -58,8 +64,10 @@ export default function NotificationTemplateHistoryTable({
                 </thead>
 
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 dark:text-gray-300">
+
                     {history.map((record) => (
                         <tr key={record.id}>
+
                             <td className="whitespace-nowrap p-3 font-medium">
                                 {formatNotificationEnum(
                                     record.action,
@@ -67,18 +75,15 @@ export default function NotificationTemplateHistoryTable({
                             </td>
 
                             <td className="min-w-[200px] p-3">
-                                {record.description || "—"}
-
-                                {record.templateVersionId && (
-                                    <p className="mt-1 break-all text-xs text-gray-500">
-                                        Version ID:{" "}
-                                        {record.templateVersionId}
-                                    </p>
+                                {getDisplayValue(
+                                    record.description,
                                 )}
                             </td>
 
-                            <td className="max-w-[180px] break-all p-3 text-xs">
-                                {record.actorId ?? "System"}
+                            <td className="p-3 text-xs">
+                                {record.actorId
+                                    ? "User"
+                                    : "System"}
                             </td>
 
                             <td className="whitespace-nowrap p-3 text-xs">
@@ -86,8 +91,10 @@ export default function NotificationTemplateHistoryTable({
                                     record.createdAt,
                                 )}
                             </td>
+
                         </tr>
                     ))}
+
                 </tbody>
             </table>
         </div>

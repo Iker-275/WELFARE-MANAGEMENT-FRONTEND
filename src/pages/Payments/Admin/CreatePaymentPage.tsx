@@ -205,7 +205,8 @@ const CreateAdminPaymentPage = () => {
                     Member ID
                   </p>
                   <p className="mt-1 font-medium text-gray-800 dark:text-white">
-                    {payment.member?.membershipNumber ?? payment.memberId}
+                    {/* {payment.member?.membershipNumber ?? payment.memberId} */}
+                    {payment.member?.membershipNumber ?? "Member unavailable"}
                   </p>
                 </div>
 

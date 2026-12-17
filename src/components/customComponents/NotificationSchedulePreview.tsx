@@ -10,7 +10,9 @@ import {
 import type {
     NotificationSchedulePreview as Preview,
 } from "../../types/NotificationScheduleType";
-
+import {
+    formatDisplayJson,
+} from "../../utils/displayJsonUtils";
 import {
     NotificationField,
     NotificationFeedback,
@@ -226,11 +228,7 @@ export default function NotificationSchedulePreview({
                             </p>
 
                             <pre className="overflow-auto whitespace-pre-wrap text-xs dark:text-gray-300">
-                                {JSON.stringify(
-                                    occurrence,
-                                    null,
-                                    2,
-                                )}
+                                formatDisplayJson(occurrence)
                             </pre>
                         </div>
                     ))}

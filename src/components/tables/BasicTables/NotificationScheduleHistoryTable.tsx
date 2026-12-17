@@ -1,3 +1,4 @@
+
 import type {
     NotificationScheduleHistory,
 } from "../../../types/NotificationScheduleType";
@@ -11,16 +12,13 @@ import {
     formatScheduleEnum,
 } from "../../../utils/notificationScheduleUtils";
 
+import {
+    formatDisplayJson,
+} from "../../../utils/displayJsonUtils";
+
 interface Props {
     history: NotificationScheduleHistory[];
-
     loading?: boolean;
-}
-
-function getString(value: unknown): string | null {
-    return typeof value === "string"
-        ? value
-        : null;
 }
 
 export default function NotificationScheduleHistoryTable({
@@ -47,6 +45,7 @@ export default function NotificationScheduleHistoryTable({
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
+
                 <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-gray-800">
                     <tr>
                         {[
@@ -66,36 +65,50 @@ export default function NotificationScheduleHistoryTable({
                 </thead>
 
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800 dark:text-gray-300">
+
                     {history.map((record) => (
                         <tr
                             key={record.id}
                             className="align-top"
                         >
+
                             <td className="p-3 font-medium">
-                                {formatScheduleEnum(record.action)}
+                                {formatScheduleEnum(
+                                    record.action,
+                                )}
                             </td>
 
-                            <td className="max-w-[220px] break-all p-3 text-xs">
-                                {getString(record.actorId) ?? "—"}
+                            <td className="p-3 text-xs">
+                                {record.actorId
+                                    ? "User"
+                                    : "System"}
                             </td>
 
                             <td className="whitespace-nowrap p-3">
-                                {formatScheduleDate(record.createdAt)}
+                                {formatScheduleDate(
+                                    record.createdAt,
+                                )}
                             </td>
 
                             <td className="p-3">
                                 <details>
+
                                     <summary className="cursor-pointer text-brand-500">
-                                        View audit record
+                                        View audit details
                                     </summary>
 
                                     <pre className="mt-3 max-h-80 max-w-[500px] overflow-auto rounded-lg bg-gray-50 p-3 text-xs dark:bg-gray-800">
-                                        {JSON.stringify(record, null, 2)}
+                                        {formatDisplayJson(
+                                            record,
+                                        )}
                                     </pre>
+
                                 </details>
                             </td>
+
                         </tr>
                     ))}
+
                 </tbody>
             </table>
         </div>

@@ -7,7 +7,13 @@ import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
 
 import { usePenaltyAdjustmentContext } from "../../hooks/usePenaltyAdjustments";
+import {
+    getMemberFullName,
+} from "../../utils/memberIdentityUtils";
 
+import {
+    getDisplayValue,
+} from "../../utils/displayValueUtils";
 import { PenaltyAdjustment } from "../../types/PenaltyAdjustmentType";
 
 const formatAmount = (
@@ -208,7 +214,7 @@ const PenaltyAdjustmentDetailsPage = () => {
         {/* Header */}
         <ComponentCard title="Penalty Adjustment Details">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
+            {/* <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Adjustment ID
               </p>
@@ -216,8 +222,19 @@ const PenaltyAdjustmentDetailsPage = () => {
               <p className="mt-1 break-all text-sm font-semibold text-gray-800 dark:text-white/90">
                 {adjustment.id}
               </p>
-            </div>
+            </div> */}
+<div>
+    <p className="text-sm text-gray-500 dark:text-gray-400">
+        Adjustment Reason
+    </p>
 
+    <p className="mt-1 break-words text-sm font-semibold text-gray-800 dark:text-white/90">
+        {getDisplayValue(
+            adjustment.reason,
+            "Penalty adjustment",
+        )}
+    </p>
+</div>
             <span
               className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
                 approved
@@ -279,7 +296,7 @@ const PenaltyAdjustmentDetailsPage = () => {
         <ComponentCard title="Related Penalty">
           {penalty ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              <DetailItem
+              {/* <DetailItem
                 label="Penalty ID"
                 value={penalty.id}
               />
@@ -297,7 +314,27 @@ const PenaltyAdjustmentDetailsPage = () => {
               <DetailItem
                 label="Penalty Rule ID"
                 value={penalty.penaltyRuleId || "—"}
-              />
+              /> */}
+
+              <DetailItem
+    label="Penalty Description"
+    value={penalty.reason || "Penalty"}
+/>
+
+<DetailItem
+    label="Member Name"
+    value={getMemberFullName(penalty.member)}
+/>
+
+<DetailItem
+    label="Membership Number"
+    value={penalty.member?.membershipNumber!}
+/>
+
+<DetailItem
+    label="Penalty Rule"
+    value={penalty.penaltyRule?.name!}
+/>
 
               <DetailItem
                 label="Penalty Type"

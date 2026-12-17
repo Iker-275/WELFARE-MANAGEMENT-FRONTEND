@@ -110,9 +110,7 @@ function EventDetails({
                                             {event.eventCode}
                                         </h2>
 
-                                        <p className="mt-1 break-all text-xs text-gray-500">
-                                            {event.id}
-                                        </p>
+                                        
                                     </div>
 
                                     <div className="flex flex-wrap gap-2">
@@ -147,40 +145,16 @@ function EventDetails({
 
                         <ComponentCard title="Source and correlation">
                             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                                <MonitoringDetailField
-                                    label="Event definition ID"
-                                    value={event.eventDefinitionId}
-                                />
+                               
 
                                 <MonitoringDetailField
                                     label="Source entity type"
                                     value={event.sourceEntityType}
                                 />
 
-                                <MonitoringDetailField
-                                    label="Source entity ID"
-                                    value={event.sourceEntityId}
-                                />
+                               
 
-                                <MonitoringDetailField
-                                    label="Actor ID"
-                                    value={event.actorId}
-                                />
-
-                                <MonitoringDetailField
-                                    label="Correlation ID"
-                                    value={event.correlationId}
-                                />
-
-                                <MonitoringDetailField
-                                    label="Causation ID"
-                                    value={event.causationId}
-                                />
-
-                                <MonitoringDetailField
-                                    label="Schedule execution ID"
-                                    value={event.scheduleExecutionId}
-                                />
+                                
                             </div>
                         </ComponentCard>
 

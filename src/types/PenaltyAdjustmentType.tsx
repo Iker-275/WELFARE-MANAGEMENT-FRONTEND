@@ -1,4 +1,6 @@
-
+import type {
+    MemberDisplaySource,
+} from "../utils/memberIdentityUtils";
 export type PenaltyAdjustmentType =
     | "WAIVER"
     | "REDUCTION"
@@ -32,6 +34,13 @@ export interface PenaltyAdjustmentPenalty {
     waiverReason: string | null;
     createdAt: string;
     updatedAt: string;
+    member?: MemberDisplaySource | null;
+
+penaltyRule?: {
+    id: string;
+    name: string;
+    code?: string;
+} | null;
 }
 
 export interface PenaltyAdjustment {

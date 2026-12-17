@@ -6,7 +6,16 @@ import PageMeta from "../../components/common/PageMeta";
 import PageBreadCrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
 import PdfPreviewModal from "../../components/customComponents/PDFPreview";
+import FinancialDetailItem from "../../components/customComponents/FinancialDetailItem";
 
+import {
+    getMemberFullName,
+} from "../../utils/memberIdentityUtils";
+
+import {
+    getFirstDisplayValue,
+    sanitizeDisplayMessage,
+} from "../../utils/displayValueUtils";
 import { useReceiptContext } from "../../hooks/useReceipts";
 
 import { Receipt } from "../../types/ReceiptType";
@@ -205,7 +214,11 @@ const ReceiptDetailPage = () => {
 
         <ComponentCard title="Receipt Not Found">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            {message || "The requested receipt could not be found."}
+            {/* {message || "The requested receipt could not be found."} */}
+            {sanitizeDisplayMessage(
+    message,
+    "The requested receipt could not be found.",
+)}
           </p>
 
           <button
@@ -220,10 +233,23 @@ const ReceiptDetailPage = () => {
     );
   }
 
+  // const member = receipt.payment?.member;
+  // const memberName = member?.user
+  //   ? `${member.user.firstName} ${member.user.lastName}`
+  //   : "—";
   const member = receipt.payment?.member;
-  const memberName = member?.user
-    ? `${member.user.firstName} ${member.user.lastName}`
-    : "—";
+
+const memberName = getMemberFullName(member);
+
+const memberEmail = getFirstDisplayValue([
+    member?.email,
+    member?.user?.email,
+]);
+
+const memberPhone = getFirstDisplayValue([
+    member?.phoneNumber,
+    member?.user?.phoneNumber,
+]);
 
   return (
     <>
@@ -237,7 +263,8 @@ const ReceiptDetailPage = () => {
       <div className="space-y-6">
         {message && (
           <div className="flex items-center justify-between rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-            <span>{message}</span>
+            {/* <span>{message}</span> */}
+            <span>{sanitizeDisplayMessage(message)}</span>
 
             <button
               type="button"
@@ -338,11 +365,9 @@ const ReceiptDetailPage = () => {
         <ComponentCard title="Payment Information">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <DetailItem
-              label="Payment Reference"
-              value={
-                receipt.payment?.internalReference || receipt.paymentId
-              }
-            />
+    label="Payment Reference"
+    value={receipt.payment?.internalReference}
+/>
 
             <DetailItem
               label="Payment Method"
@@ -371,7 +396,7 @@ const ReceiptDetailPage = () => {
           </div>
         </ComponentCard>
 
-        <ComponentCard title="Member Information">
+        {/* <ComponentCard title="Member Information">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <DetailItem
               label="Membership Number"
@@ -395,7 +420,43 @@ const ReceiptDetailPage = () => {
               value={receipt.payment?.memberId}
             />
           </div>
-        </ComponentCard>
+        </ComponentCard> */}
+
+        <ComponentCard title="Member Information">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+        <DetailItem
+            label="Member Name"
+            value={memberName}
+        />
+
+        <DetailItem
+            label="Membership Number"
+            value={member?.membershipNumber}
+        />
+
+        <DetailItem
+            label="Membership Status"
+            value={member?.status}
+        />
+
+        <DetailItem
+            label="Email"
+            value={memberEmail}
+        />
+
+        <DetailItem
+            label="Phone Number"
+            value={memberPhone}
+        />
+
+        <DetailItem
+            label="Region"
+            value={member?.region?.name}
+        />
+
+    </div>
+</ComponentCard>
 
         {receipt.status === "VOIDED" && (
           <ComponentCard title="Void Information">

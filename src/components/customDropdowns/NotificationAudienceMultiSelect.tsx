@@ -162,15 +162,13 @@ export default function NotificationAudienceMultiSelect({
                     rounded-lg border bg-white px-4 py-2.5
                     text-left text-sm shadow-sm transition
                     dark:bg-gray-900
-                    ${
-                        error
-                            ? "border-red-500"
-                            : "border-gray-300 dark:border-gray-700"
+                    ${error
+                        ? "border-red-500"
+                        : "border-gray-300 dark:border-gray-700"
                     }
-                    ${
-                        disabled || loading
-                            ? "cursor-not-allowed opacity-60"
-                            : "hover:border-gray-400"
+                    ${disabled || loading
+                        ? "cursor-not-allowed opacity-60"
+                        : "hover:border-gray-400"
                     }
                 `}
             >
@@ -183,9 +181,8 @@ export default function NotificationAudienceMultiSelect({
                 </span>
 
                 <svg
-                    className={`h-4 w-4 text-gray-500 transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                    }`}
+                    className={`h-4 w-4 text-gray-500 transition-transform ${isOpen ? "rotate-180" : ""
+                        }`}
                     viewBox="0 0 20 20"
                     fill="currentColor"
                     aria-hidden="true"
@@ -236,10 +233,9 @@ export default function NotificationAudienceMultiSelect({
                                         gap-3 rounded-md px-3 py-2.5
                                         hover:bg-gray-50
                                         dark:hover:bg-gray-800
-                                        ${
-                                            selectedSet.has(option.value)
-                                                ? "bg-gray-50 dark:bg-gray-800"
-                                                : ""
+                                        ${selectedSet.has(option.value)
+                                            ? "bg-gray-50 dark:bg-gray-800"
+                                            : ""
                                         }
                                     `}
                                 >
@@ -302,17 +298,19 @@ export default function NotificationAudienceMultiSelect({
                                     key={value}
                                     className="inline-flex max-w-full items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400"
                                 >
-                                    <span className="break-all">
+                                    {/* <span className="break-all">
                                         {option?.label ??
                                             `Selected record (${value})`}
+                                    </span> */}
+                                    <span className="break-all">
+                                        {option?.label || "Selected record"}
                                     </span>
 
                                     <button
                                         type="button"
                                         disabled={disabled}
-                                        aria-label={`Remove ${
-                                            option?.label ?? value
-                                        }`}
+                                        aria-label={`Remove ${option?.label ?? value
+                                            }`}
                                         onClick={() =>
                                             removeOption(value)
                                         }
