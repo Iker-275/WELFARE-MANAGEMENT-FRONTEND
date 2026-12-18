@@ -364,6 +364,40 @@ const navItems: NavItem[] = [
         },
     ],
 },
+
+// ==================================================
+// ELECTION MANAGEMENT
+// ==================================================
+
+{
+    name: "Elections",
+    icon: <GridIcon />,
+    subItems: [
+        {
+            name: "All Elections",
+            path: "/elections",
+            pro: false,
+        },
+        {
+            name: "Create Election",
+            path: "/elections/create",
+            pro: false,
+        },
+    ],
+},
+{
+    icon: <GridIcon />,
+
+    name: "Member Elections",
+
+    subItems: [
+        {
+            name: "My Elections",
+            path: "/my-elections",
+            pro: false,
+        },
+    ],
+},
 ];
 
 // ======================================================

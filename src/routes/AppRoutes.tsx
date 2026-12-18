@@ -278,6 +278,36 @@ import MemberMinutesPage
 import MemberMinutesDetailsPage
   from "../pages/MemberMeetingPages/MemberMinutesDetailsPage";
 
+import ElectionAdminGuard
+  from "../components/auth/ElectionAdminGuard";
+
+import ElectionsPage
+  from "../pages/ElectionPages/ElectionsPage";
+
+import CreateElectionPage
+  from "../pages/ElectionPages/CreateElectionPage";
+
+import UpdateElectionPage
+  from "../pages/ElectionPages/UpdateElectionPage";
+
+import ElectionDetailsPage
+  from "../pages/ElectionPages/ElectionDetailsPage";
+
+  import ElectionMemberGuard
+    from "../components/auth/ElectionMemberGuard";
+
+import MyElectionsPage
+    from "../pages/MemberElectionPages/MyElectionsPage";
+
+import MyElectionDetailsPage
+    from "../pages/MemberElectionPages/MyElectionDetailsPage";
+
+import MemberElectionBallotPage
+    from "../pages/MemberElectionPages/MemberElectionBallotPage";
+
+import MemberElectionResultsPage
+    from "../pages/MemberElectionPages/MemberElectionResultsPage";
+
 
 const AppRoutes = () => {
   return (
@@ -896,30 +926,80 @@ const AppRoutes = () => {
                 </Route>
               </Route>
 
-               <Route element={<MeetingMemberGuard />}>
+              <Route element={<MeetingMemberGuard />}>
 
-            <Route
-              path="/my-meetings"
-              element={<MyMeetingsPage />}
-            />
+                <Route
+                  path="/my-meetings"
+                  element={<MyMeetingsPage />}
+                />
 
-            <Route
-              path="/my-meetings/:meetingId"
-              element={<MyMeetingDetailsPage />}
-            />
+                <Route
+                  path="/my-meetings/:meetingId"
+                  element={<MyMeetingDetailsPage />}
+                />
 
-            <Route
-              path="/my-meeting-minutes"
-              element={<MemberMinutesPage />}
-            />
+                <Route
+                  path="/my-meeting-minutes"
+                  element={<MemberMinutesPage />}
+                />
 
-            <Route
-              path="/my-meeting-minutes/:meetingId"
-              element={<MemberMinutesDetailsPage />}
-            />
+                <Route
+                  path="/my-meeting-minutes/:meetingId"
+                  element={<MemberMinutesDetailsPage />}
+                />
 
-          </Route>
+              </Route>
+
+              {/* ======================================================
+    ELECTION ADMINISTRATION
+====================================================== */}
+
+              <Route element={<ElectionAdminGuard />}>
+                <Route
+                  path="/elections"
+                  element={<ElectionsPage />}
+                />
+
+                <Route
+                  path="/elections/create"
+                  element={<CreateElectionPage />}
+                />
+
+                <Route
+                  path="/elections/:electionId/edit"
+                  element={<UpdateElectionPage />}
+                />
+
+                <Route
+                  path="/elections/:electionId"
+                  element={<ElectionDetailsPage />}
+                />
+              </Route>
             </Route>
+
+            <Route element={<ElectionMemberGuard />}>
+
+    <Route
+        path="/my-elections"
+        element={<MyElectionsPage />}
+    />
+
+    <Route
+        path="/my-elections/:electionId"
+        element={<MyElectionDetailsPage />}
+    />
+
+    <Route
+        path="/my-elections/:electionId/ballot"
+        element={<MemberElectionBallotPage />}
+    />
+
+    <Route
+        path="/my-elections/:electionId/results"
+        element={<MemberElectionResultsPage />}
+    />
+
+</Route>
 
 
 
@@ -931,7 +1011,7 @@ const AppRoutes = () => {
 
 
 
-         
+
         </Route>
 
         {/* </Route> */}

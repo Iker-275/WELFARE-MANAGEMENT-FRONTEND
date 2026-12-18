@@ -1,0 +1,6115 @@
+﻿
+
+============================================================
+FILE: src\api\ElectionApi.tsx
+============================================================
+
+import api from "./api";
+
+import type {
+    Election,
+    ElectionFilters,
+    ElectionApiResponse,
+    ElectionPaginatedResponse,
+    ElectionStatusHistory,
+    CreateElectionDto,
+    UpdateElectionDto,
+} from "../types/ElectionType";
+
+const BASE_URL = "/elections";
+
+const electionUrl = (electionId: string) =>
+    `${BASE_URL}/${encodeURIComponent(electionId)}`;
+
+export const electionService = {
+    async getElections(
+        filters: ElectionFilters = {},
+    ) {
+        const response = await api.get<
+            ElectionApiResponse<
+                ElectionPaginatedResponse<Election>
+            >
+        >(BASE_URL, {
+            params: filters,
+        });
+
+        return response.data;
+    },
+
+    async getElection(electionId: string) {
+        const response = await api.get<
+            ElectionApiResponse<Election>
+        >(electionUrl(electionId));
+
+        return response.data;
+    },
+
+    async createElection(
+        payload: CreateElectionDto,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(BASE_URL, payload);
+
+        return response.data;
+    },
+
+    async updateElection(
+        electionId: string,
+        payload: UpdateElectionDto,
+    ) {
+        const response = await api.patch<
+            ElectionApiResponse<Election>
+        >(
+            electionUrl(electionId),
+            payload,
+        );
+
+        return response.data;
+    },
+
+    async publishElection(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/publish`,
+        );
+
+        return response.data;
+    },
+
+    async cancelElection(
+        electionId: string,
+        reason: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/cancel`,
+            { reason },
+        );
+
+        return response.data;
+    },
+
+    async getElectionHistory(
+        electionId: string,
+    ) {
+        const response = await api.get<
+            ElectionApiResponse<
+                ElectionStatusHistory[]
+            >
+        >(
+            `${electionUrl(electionId)}/history`,
+        );
+
+        return response.data;
+    },
+
+    async openNominations(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/nominations/open`,
+        );
+
+        return response.data;
+    },
+
+    async closeNominations(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/nominations/close`,
+        );
+
+        return response.data;
+    },
+
+    async openVoting(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/voting/open`,
+        );
+
+        return response.data;
+    },
+
+    async closeVoting(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/voting/close`,
+        );
+
+        return response.data;
+    },
+
+    async publishResults(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/results/publish`,
+        );
+
+        return response.data;
+    },
+
+    async completeElection(
+        electionId: string,
+    ) {
+        const response = await api.post<
+            ElectionApiResponse<Election>
+        >(
+            `${electionUrl(electionId)}/complete`,
+        );
+
+        return response.data;
+    },
+};
+
+export default electionService;
+
+============================================================
+FILE: src\api\MemberApi.tsx
+============================================================
+
+import api from "./api";
+
+import {
+  MembersResponse,
+  MemberResponse,
+  MemberProfileResponse,
+  MemberActionResponse,
+
+  MemberFilters,
+
+  CreateMemberDto,
+  UpdateMemberProfileDto,
+  MemberActionReasonDto,
+} from "../types/MemberType";
+
+export const memberService = {
+
+  /**
+   * Get all members
+   */
+  getAll: async (
+    filters?: MemberFilters
+  ): Promise<MembersResponse> => {
+
+    const { data } =
+      await api.get<MembersResponse>(
+        "/members",
+        {
+          params: filters,
+        }
+      );
+
+    return data;
+  },
+
+  /**
+   * Get member by ID
+   */
+  getById: async (
+    memberId: string
+  ): Promise<MemberResponse> => {
+
+    const { data } =
+      await api.get<MemberResponse>(
+        `/members/${memberId}`
+      );
+
+    return data;
+  },
+
+  /**
+   * Get member profile
+   */
+  getProfile: async (
+    memberId: string
+  ): Promise<MemberProfileResponse> => {
+
+    const { data } =
+      await api.get<MemberProfileResponse>(
+        `/members/${memberId}/profile`
+      );
+
+    return data;
+  },
+
+  /**
+   * Get member by user ID
+   */
+  getByUserId: async (
+    userId: string
+  ): Promise<MemberResponse> => {
+
+    const { data } =
+      await api.get<MemberResponse>(
+        `/members/user/${userId}`
+      );
+
+    return data;
+  },
+
+  /**
+   * Create member
+   */
+  create: async (
+    payload: CreateMemberDto
+  ): Promise<MemberResponse> => {
+
+    const { data } =
+      await api.post<MemberResponse>(
+        "/members",
+        payload
+      );
+
+    return data;
+  },
+
+  /**
+   * Update member profile
+   */
+  updateProfile: async (
+    memberId: string,
+    payload: UpdateMemberProfileDto
+  ): Promise<MemberResponse> => {
+
+    const { data } =
+      await api.patch<MemberResponse>(
+        `/members/${memberId}/profile`,
+        payload
+      );
+
+    return data;
+  },
+
+  /**
+   * Activate member
+   */
+  activate: async (
+    memberId: string
+  ): Promise<MemberActionResponse> => {
+
+    const { data } =
+      await api.patch<MemberActionResponse>(
+        `/members/${memberId}/activate`
+      );
+
+    return data;
+  },
+
+  /**
+   * Suspend member
+   */
+  suspend: async (
+    memberId: string,
+    payload: MemberActionReasonDto
+  ): Promise<MemberActionResponse> => {
+
+    const { data } =
+      await api.patch<MemberActionResponse>(
+        `/members/${memberId}/suspend`,
+        payload
+      );
+
+    return data;
+  },
+
+  /**
+   * Reinstate member
+   */
+  reinstate: async (
+    memberId: string,
+    payload: MemberActionReasonDto
+  ): Promise<MemberActionResponse> => {
+
+    const { data } =
+      await api.patch<MemberActionResponse>(
+        `/members/${memberId}/reinstate`,
+        payload
+      );
+
+    return data;
+  },
+
+  /**
+   * Retire member
+   */
+  retire: async (
+    memberId: string,
+    payload: MemberActionReasonDto
+  ): Promise<MemberActionResponse> => {
+
+    const { data } =
+      await api.patch<MemberActionResponse>(
+        `/members/${memberId}/retire`,
+        payload
+      );
+
+    return data;
+  },
+
+  /**
+   * Resign member
+   */
+  resign: async (
+    memberId: string,
+    payload: MemberActionReasonDto
+  ): Promise<MemberActionResponse> => {
+
+    const { data } =
+      await api.patch<MemberActionResponse>(
+        `/members/${memberId}/resign`,
+        payload
+      );
+
+    return data;
+  },
+};
+
+export default memberService;
+
+============================================================
+FILE: src\api\OrganizationPositionApi.tsx
+============================================================
+
+import api from "./api";
+
+import type {
+    CreateOrganizationPositionDto,
+    UpdateOrganizationPositionDto,
+    OrganizationPositionFilters,
+    OrganizationPositionResponse,
+    OrganizationPositionsResponse,
+} from "../types/OrganizationPositionType";
+
+const BASE_PATH = "/position";
+
+export const organizationPositionService = {
+
+    // ======================================================
+    // CREATE POSITION
+    // ======================================================
+
+    create: async (
+        payload: CreateOrganizationPositionDto
+    ): Promise<OrganizationPositionResponse> => {
+
+        const { data } =
+            await api.post<OrganizationPositionResponse>(
+                BASE_PATH,
+                payload
+            );
+
+        return data;
+    },
+
+    // ======================================================
+    // LIST POSITIONS
+    // ======================================================
+
+    getAll: async (
+        filters?: OrganizationPositionFilters
+    ): Promise<OrganizationPositionsResponse> => {
+
+        const { data } =
+            await api.get<OrganizationPositionsResponse>(
+                BASE_PATH,
+                {
+                    params: filters,
+                }
+            );
+
+        return data;
+    },
+
+    // ======================================================
+    // GET POSITION
+    // ======================================================
+
+    getById: async (
+        id: string
+    ): Promise<OrganizationPositionResponse> => {
+
+        const { data } =
+            await api.get<OrganizationPositionResponse>(
+                `${BASE_PATH}/${id}`
+            );
+
+        return data;
+    },
+
+    // ======================================================
+    // UPDATE POSITION
+    // ======================================================
+
+    update: async (
+        id: string,
+        payload: UpdateOrganizationPositionDto
+    ): Promise<OrganizationPositionResponse> => {
+
+        const { data } =
+            await api.patch<OrganizationPositionResponse>(
+                `${BASE_PATH}/${id}`,
+                payload
+            );
+
+        return data;
+    },
+
+    // ======================================================
+    // ACTIVATE POSITION
+    // ======================================================
+
+    activate: async (
+        id: string
+    ): Promise<OrganizationPositionResponse> => {
+
+        const { data } =
+            await api.patch<OrganizationPositionResponse>(
+                `${BASE_PATH}/${id}/activate`
+            );
+
+        return data;
+    },
+
+    // ======================================================
+    // DEACTIVATE POSITION
+    // ======================================================
+
+    deactivate: async (
+        id: string
+    ): Promise<OrganizationPositionResponse> => {
+
+        const { data } =
+            await api.patch<OrganizationPositionResponse>(
+                `${BASE_PATH}/${id}/deactivate`
+            );
+
+        return data;
+    },
+};
+
+export default organizationPositionService;
+
+============================================================
+FILE: src\components\auth\ElectionAdminGuard.tsx
+============================================================
+
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+
+export default function ElectionAdminGuard() {
+    const { user, authReady } = useAuth();
+
+    if (!authReady) {
+        return (
+            <p className="py-10 text-center text-sm text-gray-500">
+                Checking authorization...
+            </p>
+        );
+    }
+
+    if (!user) {
+        return <Navigate to="/signin" replace />;
+    }
+
+    // if (user.userType !== "ADMIN") {
+    //     return (
+    //         <div className="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+    //             <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+    //                 Access denied
+    //             </h2>
+
+    //             <p className="mt-2 text-sm text-gray-500">
+    //                 You do not have access to election administration.
+    //             </p>
+    //         </div>
+    //     );
+    // }
+
+    return <Outlet />;
+}
+
+============================================================
+FILE: src\components\customComponents\OrganizationPositionFilters.tsx
+============================================================
+
+import { useState } from "react";
+
+import type { FormEvent } from "react";
+
+import type {
+    OrganizationPositionFilters as Filters,
+} from "../../types/OrganizationPositionType";
+
+import {
+    OrganizationField,
+    organizationInputClass,
+    organizationButtonClass,
+    organizationSecondaryButtonClass,
+} from "./OrganizationSharedComponents";
+
+interface Props {
+    filters: Filters;
+    onChange: (filters: Filters) => void;
+}
+
+export default function OrganizationPositionFilters({
+    filters,
+    onChange,
+}: Props) {
+    const [search, setSearch] = useState(
+        filters.search ?? ""
+    );
+
+    const handleSubmit = (event: FormEvent) => {
+        event.preventDefault();
+
+        onChange({
+            ...filters,
+            search: search.trim() || undefined,
+            page: 1,
+        });
+    };
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+        >
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <OrganizationField label="Search">
+                    <input
+                        value={search}
+                        maxLength={150}
+                        placeholder="Name or position code"
+                        onChange={(event) =>
+                            setSearch(event.target.value)
+                        }
+                        className={organizationInputClass}
+                    />
+                </OrganizationField>
+
+                <OrganizationField label="Status">
+                    <select
+                        value={
+                            filters.isActive === undefined
+                                ? ""
+                                : String(filters.isActive)
+                        }
+                        onChange={(event) =>
+                            onChange({
+                                ...filters,
+                                isActive:
+                                    event.target.value === ""
+                                        ? undefined
+                                        : event.target.value === "true",
+                                page: 1,
+                            })
+                        }
+                        className={organizationInputClass}
+                    >
+                        <option value="">All statuses</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </OrganizationField>
+
+                <OrganizationField label="Sort By">
+                    <select
+                        value={filters.sortBy ?? "createdAt"}
+                        onChange={(event) =>
+                            onChange({
+                                ...filters,
+                                sortBy:
+                                    event.target.value as Filters["sortBy"],
+                                page: 1,
+                            })
+                        }
+                        className={organizationInputClass}
+                    >
+                        <option value="createdAt">Created Date</option>
+                        <option value="updatedAt">Updated Date</option>
+                        <option value="name">Name</option>
+                        <option value="code">Code</option>
+                        <option value="isActive">Status</option>
+                    </select>
+                </OrganizationField>
+
+                <OrganizationField label="Sort Order">
+                    <select
+                        value={filters.sortOrder ?? "desc"}
+                        onChange={(event) =>
+                            onChange({
+                                ...filters,
+                                sortOrder:
+                                    event.target.value as "asc" | "desc",
+                                page: 1,
+                            })
+                        }
+                        className={organizationInputClass}
+                    >
+                        <option value="desc">Descending</option>
+                        <option value="asc">Ascending</option>
+                    </select>
+                </OrganizationField>
+            </div>
+
+            <div className="flex gap-3">
+                <button
+                    type="submit"
+                    className={organizationButtonClass}
+                >
+                    Search
+                </button>
+
+                <button
+                    type="button"
+                    className={organizationSecondaryButtonClass}
+                    onClick={() => {
+                        setSearch("");
+
+                        onChange({
+                            page: 1,
+                            limit: filters.limit ?? 20,
+                        });
+                    }}
+                >
+                    Reset
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\customDropdowns\OrganizationPositionDropdown.tsx
+============================================================
+
+import { useEffect, useState } from "react";
+
+import organizationPositionService
+    from "../../api/OrganizationPositionApi";
+
+import type {
+    OrganizationPosition,
+} from "../../types/OrganizationPositionType";
+
+import {
+    OrganizationField,
+    organizationInputClass,
+} from "../customComponents/OrganizationSharedComponents";
+
+import { getApiError } from "../../utils/apiError";
+
+interface Props {
+    value: string;
+    onChange: (id: string) => void;
+
+    label?: string;
+    required?: boolean;
+    disabled?: boolean;
+    activeOnly?: boolean;
+    includeAllOption?: boolean;
+}
+
+export default function OrganizationPositionDropdown({
+    value,
+    onChange,
+    label = "Organization Position",
+    required = false,
+    disabled = false,
+    activeOnly = true,
+    includeAllOption = false,
+}: Props) {
+    const [positions, setPositions] =
+        useState<OrganizationPosition[]>([]);
+
+    const [loading, setLoading] = useState(true);
+
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadPositions = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const records: OrganizationPosition[] = [];
+
+                let page = 1;
+                let totalPages = 1;
+
+                do {
+                    const response =
+                        await organizationPositionService.getAll({
+                            page,
+                            limit: 100,
+                            isActive: activeOnly
+                                ? true
+                                : undefined,
+                            sortBy: "name",
+                            sortOrder: "asc",
+                        });
+
+                    if (cancelled) return;
+
+                    if (!response.success) {
+                        throw new Error(response.message);
+                    }
+
+                    records.push(...response.data.data);
+
+                    totalPages = response.data.totalPages;
+
+                    page++;
+                } while (page <= totalPages);
+
+                setPositions(records);
+            } catch (error) {
+                if (!cancelled) {
+                    setError(getApiError(error).message);
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        void loadPositions();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeOnly]);
+
+    return (
+        <OrganizationField label={label} required={required}>
+            <select
+                value={value}
+                required={required}
+                disabled={disabled || loading}
+                onChange={(event) =>
+                    onChange(event.target.value)
+                }
+                className={organizationInputClass}
+            >
+                <option value="">
+                    {loading
+                        ? "Loading positions..."
+                        : includeAllOption
+                            ? "All positions"
+                            : "Select position"}
+                </option>
+
+                {positions.map((position) => (
+                    <option
+                        key={position.id}
+                        value={position.id}
+                    >
+                        {position.name} ({position.code})
+                    </option>
+                ))}
+            </select>
+
+            {error && (
+                <span className="block text-sm text-red-500">
+                    {error}
+                </span>
+            )}
+        </OrganizationField>
+    );
+}
+
+============================================================
+FILE: src\components\customforms\OrganizationPositionForm.tsx
+============================================================
+
+import { useState } from "react";
+
+import type { FormEvent } from "react";
+
+import type {
+    OrganizationPosition,
+    CreateOrganizationPositionDto,
+} from "../../types/OrganizationPositionType";
+
+import {
+    OrganizationField,
+    OrganizationFeedback,
+    organizationInputClass,
+    organizationButtonClass,
+    organizationSecondaryButtonClass,
+} from "../customComponents/OrganizationSharedComponents";
+
+interface Props {
+    mode: "create" | "edit";
+
+    initialData?: OrganizationPosition;
+
+    submitting: boolean;
+
+    onSubmit: (
+        payload: CreateOrganizationPositionDto
+    ) => Promise<boolean>;
+
+    onCancel: () => void;
+}
+
+export default function OrganizationPositionForm({
+    mode,
+    initialData,
+    submitting,
+    onSubmit,
+    onCancel,
+}: Props) {
+    const [name, setName] = useState(
+        initialData?.name ?? ""
+    );
+
+    const [code, setCode] = useState(
+        initialData?.code ?? ""
+    );
+
+    const [description, setDescription] = useState(
+        initialData?.description ?? ""
+    );
+
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (event: FormEvent) => {
+        event.preventDefault();
+
+        setError("");
+
+        const normalizedName = name.trim();
+
+        const normalizedCode =
+            code.trim().toUpperCase();
+
+        if (
+            normalizedName.length < 2 ||
+            normalizedName.length > 150
+        ) {
+            setError(
+                "Position name must contain 2â€“150 characters."
+            );
+
+            return;
+        }
+
+        if (
+            normalizedCode.length < 2 ||
+            normalizedCode.length > 100 ||
+            !/^[A-Z][A-Z0-9_]*$/.test(normalizedCode)
+        ) {
+            setError(
+                "Position code must start with a letter and contain only uppercase letters, numbers and underscores."
+            );
+
+            return;
+        }
+
+        if (description.trim().length > 1000) {
+            setError(
+                "Description must not exceed 1000 characters."
+            );
+
+            return;
+        }
+
+        await onSubmit({
+            name: normalizedName,
+            code: normalizedCode,
+            description: description.trim() || null,
+        });
+    };
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-6"
+        >
+            <OrganizationFeedback error={error} />
+
+            <OrganizationField label="Position Name" required>
+                <input
+                    value={name}
+                    required
+                    minLength={2}
+                    maxLength={150}
+                    disabled={submitting}
+                    placeholder="National Chairperson"
+                    onChange={(event) =>
+                        setName(event.target.value)
+                    }
+                    className={organizationInputClass}
+                />
+            </OrganizationField>
+
+            <OrganizationField label="Position Code" required>
+                <input
+                    value={code}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    disabled={submitting}
+                    placeholder="NATIONAL_CHAIRPERSON"
+                    onChange={(event) =>
+                        setCode(
+                            event.target.value.toUpperCase()
+                        )
+                    }
+                    className={organizationInputClass}
+                />
+
+                <span className="block text-xs text-gray-500">
+                    Use a unique and meaningful organization
+                    position code.
+                </span>
+            </OrganizationField>
+
+            <OrganizationField label="Description">
+                <textarea
+                    rows={4}
+                    value={description}
+                    maxLength={1000}
+                    disabled={submitting}
+                    onChange={(event) =>
+                        setDescription(event.target.value)
+                    }
+                    className={organizationInputClass}
+                />
+
+                <span className="block text-right text-xs text-gray-500">
+                    {description.length}/1000
+                </span>
+            </OrganizationField>
+
+            <div className="flex justify-end gap-3">
+                <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={onCancel}
+                    className={organizationSecondaryButtonClass}
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className={organizationButtonClass}
+                >
+                    {submitting
+                        ? "Saving..."
+                        : mode === "create"
+                            ? "Create Position"
+                            : "Update Position"}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionFilters.tsx
+============================================================
+
+import {
+    useState,
+    useEffect,
+} from "react";
+
+import type {
+    ElectionFilters as Filters,
+    ElectionStatus,
+    ElectionType,
+    ElectionScopeType,
+} from "../../types/ElectionType";
+
+import {
+    ELECTION_STATUS_LABELS,
+    ELECTION_TYPE_LABELS,
+    ELECTION_SCOPE_LABELS,
+} from "../../constants/electionConstants";
+
+interface Props {
+    filters: Filters;
+
+    onChange: (
+        filters: Partial<Filters>,
+    ) => void;
+
+    onReset: () => void;
+}
+
+const fieldClass =
+    "h-11 w-full rounded-lg border border-gray-300 " +
+    "bg-transparent px-3 text-sm text-gray-800 " +
+    "dark:border-gray-700 dark:bg-gray-900 " +
+    "dark:text-gray-200";
+
+export default function ElectionFilters({
+    filters,
+    onChange,
+    onReset,
+}: Props) {
+    const [search, setSearch] =
+        useState(filters.search ?? "");
+
+    useEffect(() => {
+        setSearch(filters.search ?? "");
+    }, [filters.search]);
+
+    return (
+        <form
+            className="space-y-4"
+            onSubmit={(event) => {
+                event.preventDefault();
+
+                onChange({
+                    search:
+                        search.trim() || undefined,
+                });
+            }}
+        >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium dark:text-gray-300">
+                        Search
+                    </label>
+
+                    <input
+                        className={fieldClass}
+                        value={search}
+                        onChange={(event) =>
+                            setSearch(
+                                event.target.value,
+                            )
+                        }
+                        placeholder="Title or election number"
+                    />
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium dark:text-gray-300">
+                        Status
+                    </label>
+
+                    <select
+                        className={fieldClass}
+                        value={filters.status ?? ""}
+                        onChange={(event) =>
+                            onChange({
+                                status:
+                                    (
+                                        event.target.value ||
+                                        undefined
+                                    ) as ElectionStatus | undefined,
+                            })
+                        }
+                    >
+                        <option value="">
+                            All statuses
+                        </option>
+
+                        {Object.entries(
+                            ELECTION_STATUS_LABELS,
+                        ).map(([value, label]) => (
+                            <option
+                                key={value}
+                                value={value}
+                            >
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium dark:text-gray-300">
+                        Election Type
+                    </label>
+
+                    <select
+                        className={fieldClass}
+                        value={filters.type ?? ""}
+                        onChange={(event) =>
+                            onChange({
+                                type:
+                                    (
+                                        event.target.value ||
+                                        undefined
+                                    ) as ElectionType | undefined,
+                            })
+                        }
+                    >
+                        <option value="">
+                            All types
+                        </option>
+
+                        {Object.entries(
+                            ELECTION_TYPE_LABELS,
+                        ).map(([value, label]) => (
+                            <option
+                                key={value}
+                                value={value}
+                            >
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium dark:text-gray-300">
+                        Scope
+                    </label>
+
+                    <select
+                        className={fieldClass}
+                        value={filters.scopeType ?? ""}
+                        onChange={(event) =>
+                            onChange({
+                                scopeType:
+                                    (
+                                        event.target.value ||
+                                        undefined
+                                    ) as ElectionScopeType | undefined,
+                            })
+                        }
+                    >
+                        <option value="">
+                            All scopes
+                        </option>
+
+                        {Object.entries(
+                            ELECTION_SCOPE_LABELS,
+                        ).map(([value, label]) => (
+                            <option
+                                key={value}
+                                value={value}
+                            >
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+                <button
+                    type="submit"
+                    className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+                >
+                    Search
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        setSearch("");
+                        onReset();
+                    }}
+                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm dark:border-gray-700 dark:text-gray-300"
+                >
+                    Reset Filters
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionForm.tsx
+============================================================
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+
+import type {
+    CreateElectionDto,
+    Election,
+    ElectionNamedEntity,
+    ElectionNominationMode,
+    ElectionScopeType,
+    ElectionType,
+} from "../../types/ElectionType";
+
+import {
+    ELECTION_DEFAULTS,
+    ELECTION_TYPE_LABELS,
+    ELECTION_SCOPE_LABELS,
+    ELECTION_NOMINATION_MODE_LABELS,
+} from "../../constants/electionConstants";
+
+interface OrganizationOptions {
+    regions?: ElectionNamedEntity[];
+    branches?: ElectionNamedEntity[];
+    chapters?: ElectionNamedEntity[];
+    groups?: ElectionNamedEntity[];
+}
+
+interface Props {
+    election?: Election;
+    organizations: OrganizationOptions;
+    submitting?: boolean;
+    onSubmit: (payload: CreateElectionDto) => Promise<void>;
+    onCancel: () => void;
+}
+
+const fieldClass =
+    "h-11 w-full rounded-lg border border-gray-300 " +
+    "bg-transparent px-3 text-sm text-gray-800 " +
+    "dark:border-gray-700 dark:bg-gray-900 " +
+    "dark:text-gray-200";
+
+const labelClass =
+    "mb-2 block text-sm font-medium text-gray-700 " +
+    "dark:text-gray-300";
+
+function toLocalInput(
+    value: string | null | undefined,
+    timezone: string,
+): string {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
+        return "";
+    }
+
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+    }).formatToParts(date);
+
+    const part = (type: string) =>
+        parts.find((item) => item.type === type)?.value ?? "";
+
+    return (
+        `${part("year")}-${part("month")}-${part("day")}` +
+        `T${part("hour")}:${part("minute")}`
+    );
+}
+
+function toUtc(
+    value: string,
+    timezone: string,
+): string {
+    if (!value) {
+        throw new Error("A required date is missing.");
+    }
+
+    const target = Date.parse(`${value}:00Z`);
+
+    if (!Number.isFinite(target)) {
+        throw new Error("Invalid election date.");
+    }
+
+    // Resolve the selected wall-clock time in the election timezone.
+    let timestamp = target;
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const displayed = toLocalInput(
+            new Date(timestamp).toISOString(),
+            timezone,
+        );
+
+        const displayedTimestamp = Date.parse(
+            `${displayed}:00Z`,
+        );
+
+        const difference = target - displayedTimestamp;
+
+        if (difference === 0) {
+            // Reject ambiguous daylight-saving transition times.
+            for (const minutes of [-120, -60, -30, 30, 60, 120]) {
+                const alternative =
+                    timestamp + minutes * 60_000;
+
+                if (
+                    toLocalInput(
+                        new Date(alternative).toISOString(),
+                        timezone,
+                    ) === value
+                ) {
+                    throw new Error(
+                        "The selected time is ambiguous in this timezone.",
+                    );
+                }
+            }
+
+            return new Date(timestamp).toISOString();
+        }
+
+        timestamp += difference;
+    }
+
+    throw new Error(
+        "The selected date does not exist in this timezone.",
+    );
+}
+
+export default function ElectionForm({
+    election,
+    organizations,
+    submitting = false,
+    onSubmit,
+    onCancel,
+}: Props) {
+    const initialTimezone =
+        election?.timezone ?? ELECTION_DEFAULTS.TIMEZONE;
+
+    const [title, setTitle] = useState(election?.title ?? "");
+    const [description, setDescription] = useState(
+        election?.description ?? "",
+    );
+
+    const [type, setType] = useState<ElectionType>(
+        election?.type ?? "GENERAL",
+    );
+
+    const [scopeType, setScopeType] =
+        useState<ElectionScopeType>(
+            election?.scopeType ?? "GLOBAL",
+        );
+
+    const [scopeId, setScopeId] = useState(
+        election?.regionId ??
+        election?.branchId ??
+        election?.chapterId ??
+        election?.groupId ??
+        "",
+    );
+
+    const [timezone, setTimezone] = useState(initialTimezone);
+
+    const [nominationMode, setNominationMode] =
+        useState<ElectionNominationMode>(
+            election?.nominationMode ?? "BOTH",
+        );
+
+    const [nominationsOpenAt, setNominationsOpenAt] =
+        useState(
+            toLocalInput(
+                election?.nominationsOpenAt,
+                initialTimezone,
+            ),
+        );
+
+    const [nominationsCloseAt, setNominationsCloseAt] =
+        useState(
+            toLocalInput(
+                election?.nominationsCloseAt,
+                initialTimezone,
+            ),
+        );
+
+    const [votingOpenAt, setVotingOpenAt] = useState(
+        toLocalInput(election?.votingOpenAt, initialTimezone),
+    );
+
+    const [votingCloseAt, setVotingCloseAt] = useState(
+        toLocalInput(election?.votingCloseAt, initialTimezone),
+    );
+
+    const [autoOpenVoting, setAutoOpenVoting] = useState(
+        election?.autoOpenVoting ?? false,
+    );
+
+    const [autoCloseVoting, setAutoCloseVoting] = useState(
+        election?.autoCloseVoting ?? false,
+    );
+
+    const [error, setError] = useState("");
+
+    const scopeOptions =
+        scopeType === "REGION"
+            ? organizations.regions ?? []
+            : scopeType === "BRANCH"
+                ? organizations.branches ?? []
+                : scopeType === "CHAPTER"
+                    ? organizations.chapters ?? []
+                    : scopeType === "GROUP"
+                        ? organizations.groups ?? []
+                        : [];
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (submitting) return;
+
+        setError("");
+
+        try {
+            if (!title.trim()) {
+                throw new Error("Election title is required.");
+            }
+
+            if (
+                scopeType !== "GLOBAL" &&
+                !scopeOptions.some((item) => item.id === scopeId)
+            ) {
+                throw new Error(
+                    "Select a valid organization for the election scope.",
+                );
+            }
+
+            const zone = timezone.trim();
+
+            // Validate the IANA timezone.
+            new Intl.DateTimeFormat("en-GB", {
+                timeZone: zone,
+            });
+
+            if (
+                Boolean(nominationsOpenAt) !==
+                Boolean(nominationsCloseAt)
+            ) {
+                throw new Error(
+                    "Provide both nomination dates or leave both empty.",
+                );
+            }
+
+            const votingStart = toUtc(votingOpenAt, zone);
+            const votingEnd = toUtc(votingCloseAt, zone);
+
+            const nominationStart = nominationsOpenAt
+                ? toUtc(nominationsOpenAt, zone)
+                : null;
+
+            const nominationEnd = nominationsCloseAt
+                ? toUtc(nominationsCloseAt, zone)
+                : null;
+
+            if (Date.parse(votingEnd) <= Date.parse(votingStart)) {
+                throw new Error(
+                    "Voting must close after it opens.",
+                );
+            }
+
+            if (nominationStart && nominationEnd) {
+                if (
+                    Date.parse(nominationEnd) <=
+                    Date.parse(nominationStart)
+                ) {
+                    throw new Error(
+                        "Nominations must close after they open.",
+                    );
+                }
+
+                if (
+                    Date.parse(nominationEnd) >
+                    Date.parse(votingStart)
+                ) {
+                    throw new Error(
+                        "Nominations must close before voting begins.",
+                    );
+                }
+            }
+
+            const payload: CreateElectionDto = {
+                title: title.trim(),
+                description: description.trim() || null,
+                type,
+                scopeType,
+
+                regionId: scopeType === "REGION" ? scopeId : null,
+                branchId: scopeType === "BRANCH" ? scopeId : null,
+                chapterId: scopeType === "CHAPTER" ? scopeId : null,
+                groupId: scopeType === "GROUP" ? scopeId : null,
+
+                timezone: zone,
+                nominationMode,
+
+                nominationsOpenAt: nominationStart,
+                nominationsCloseAt: nominationEnd,
+
+                votingOpenAt: votingStart,
+                votingCloseAt: votingEnd,
+
+                autoOpenVoting,
+                autoCloseVoting,
+            };
+
+            await onSubmit(payload);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Unable to save election.",
+            );
+        }
+    }
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+                <div
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                >
+                    {error}
+                </div>
+            )}
+
+            <fieldset
+                disabled={submitting}
+                className="space-y-6 disabled:opacity-70"
+            >
+                <div>
+                    <label className={labelClass}>
+                        Election Title *
+                    </label>
+
+                    <input
+                        required
+                        className={fieldClass}
+                        value={title}
+                        onChange={(event) =>
+                            setTitle(event.target.value)
+                        }
+                        placeholder="Enter election title"
+                    />
+                </div>
+
+                <div>
+                    <label className={labelClass}>
+                        Description
+                    </label>
+
+                    <textarea
+                        rows={4}
+                        value={description}
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                        }
+                        className={`${fieldClass} h-auto py-3`}
+                        placeholder="Describe the election"
+                    />
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                        <label className={labelClass}>
+                            Election Type *
+                        </label>
+
+                        <select
+                            className={fieldClass}
+                            value={type}
+                            onChange={(event) =>
+                                setType(
+                                    event.target.value as ElectionType,
+                                )
+                            }
+                        >
+                            {Object.entries(ELECTION_TYPE_LABELS).map(
+                                ([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ),
+                            )}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className={labelClass}>
+                            Election Scope *
+                        </label>
+
+                        <select
+                            className={fieldClass}
+                            value={scopeType}
+                            onChange={(event) => {
+                                setScopeType(
+                                    event.target.value as ElectionScopeType,
+                                );
+                                setScopeId("");
+                            }}
+                        >
+                            {Object.entries(ELECTION_SCOPE_LABELS).map(
+                                ([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ),
+                            )}
+                        </select>
+                    </div>
+                </div>
+
+                {scopeType !== "GLOBAL" && (
+                    <div>
+                        <label className={labelClass}>
+                            Select {ELECTION_SCOPE_LABELS[scopeType]} *
+                        </label>
+
+                        <select
+                            required
+                            className={fieldClass}
+                            value={scopeId}
+                            onChange={(event) =>
+                                setScopeId(event.target.value)
+                            }
+                        >
+                            <option value="">
+                                Select organization
+                            </option>
+
+                            {scopeOptions.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+
+                        {!scopeOptions.length && (
+                            <p className="mt-2 text-sm text-amber-600">
+                                No organization records are available
+                                for this scope.
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                        <label className={labelClass}>
+                            Nomination Mode *
+                        </label>
+
+                        <select
+                            className={fieldClass}
+                            value={nominationMode}
+                            onChange={(event) =>
+                                setNominationMode(
+                                    event.target.value as ElectionNominationMode,
+                                )
+                            }
+                        >
+                            {Object.entries(
+                                ELECTION_NOMINATION_MODE_LABELS,
+                            ).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className={labelClass}>
+                            Timezone *
+                        </label>
+
+                        <input
+                            required
+                            className={fieldClass}
+                            value={timezone}
+                            onChange={(event) =>
+                                setTimezone(event.target.value)
+                            }
+                            placeholder="Africa/Nairobi"
+                        />
+                    </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
+                    <h3 className="mb-4 font-semibold text-gray-800 dark:text-white">
+                        Nomination Period
+                    </h3>
+
+                    <div className="grid gap-5 md:grid-cols-2">
+                        <div>
+                            <label className={labelClass}>
+                                Nominations Open
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                className={fieldClass}
+                                value={nominationsOpenAt}
+                                onChange={(event) =>
+                                    setNominationsOpenAt(
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>
+                                Nominations Close
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                className={fieldClass}
+                                value={nominationsCloseAt}
+                                onChange={(event) =>
+                                    setNominationsCloseAt(
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
+                    <h3 className="mb-4 font-semibold text-gray-800 dark:text-white">
+                        Voting Period
+                    </h3>
+
+                    <div className="grid gap-5 md:grid-cols-2">
+                        <div>
+                            <label className={labelClass}>
+                                Voting Opens *
+                            </label>
+
+                            <input
+                                required
+                                type="datetime-local"
+                                className={fieldClass}
+                                value={votingOpenAt}
+                                onChange={(event) =>
+                                    setVotingOpenAt(event.target.value)
+                                }
+                            />
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>
+                                Voting Closes *
+                            </label>
+
+                            <input
+                                required
+                                type="datetime-local"
+                                className={fieldClass}
+                                value={votingCloseAt}
+                                onChange={(event) =>
+                                    setVotingCloseAt(event.target.value)
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    <p className="mt-2 text-xs text-gray-500">
+                        All dates are interpreted using {timezone}.
+                    </p>
+                </div>
+
+                <div className="space-y-4">
+                    <label className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                        <input
+                            type="checkbox"
+                            checked={autoOpenVoting}
+                            onChange={(event) =>
+                                setAutoOpenVoting(event.target.checked)
+                            }
+                        />
+
+                        Automatically open voting
+                    </label>
+
+                    <label className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                        <input
+                            type="checkbox"
+                            checked={autoCloseVoting}
+                            onChange={(event) =>
+                                setAutoCloseVoting(event.target.checked)
+                            }
+                        />
+
+                        Automatically close voting
+                    </label>
+                </div>
+            </fieldset>
+
+            <div className="flex justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-800">
+                <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={onCancel}
+                    className="rounded-lg border border-gray-300 px-5 py-3 text-sm dark:border-gray-700 dark:text-gray-300"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="rounded-lg bg-brand-500 px-5 py-3 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+                >
+                    {submitting
+                        ? "Saving..."
+                        : election
+                            ? "Update Election"
+                            : "Create Election"}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionPagination.tsx
+============================================================
+
+import type {
+    Election,
+    ElectionPaginatedResponse,
+} from "../../types/ElectionType";
+
+interface Props {
+    pagination:
+        ElectionPaginatedResponse<Election>;
+
+    onPageChange: (
+        page: number,
+    ) => void;
+
+    onLimitChange: (
+        limit: number,
+    ) => void;
+
+    disabled?: boolean;
+}
+
+export default function ElectionPagination({
+    pagination,
+    onPageChange,
+    onLimitChange,
+    disabled = false,
+}: Props) {
+    const {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNext,
+        hasPrevious,
+    } = pagination;
+
+    const first =
+        total === 0
+            ? 0
+            : (page - 1) * limit + 1;
+
+    const last = Math.min(
+        page * limit,
+        total,
+    );
+
+    const buttonClass =
+        "rounded-lg border border-gray-300 px-3 py-2 " +
+        "text-sm disabled:cursor-not-allowed " +
+        "disabled:opacity-40 dark:border-gray-700 " +
+        "dark:text-gray-300";
+
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 px-4 py-4 dark:border-gray-800">
+            <p className="text-sm text-gray-500">
+                Showing {first}â€“{last} of {total}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+                <select
+                    aria-label="Rows per page"
+                    disabled={disabled}
+                    value={limit}
+                    onChange={(event) =>
+                        onLimitChange(
+                            Number(event.target.value),
+                        )
+                    }
+                    className="rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700 dark:text-gray-300"
+                >
+                    {[10, 20, 50, 100].map(
+                        (value) => (
+                            <option
+                                key={value}
+                                value={value}
+                            >
+                                {value} per page
+                            </option>
+                        ),
+                    )}
+                </select>
+
+                <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={
+                        disabled || !hasPrevious
+                    }
+                    onClick={() =>
+                        onPageChange(page - 1)
+                    }
+                >
+                    Previous
+                </button>
+
+                <span className="text-sm text-gray-500">
+                    Page {page} of {
+                        Math.max(1, totalPages)
+                    }
+                </span>
+
+                <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={
+                        disabled || !hasNext
+                    }
+                    onClick={() =>
+                        onPageChange(page + 1)
+                    }
+                >
+                    Next
+                </button>
+            </div>
+        </div>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionPositionForm.tsx
+============================================================
+
+import {
+    useState,
+    type FormEvent,
+} from "react";
+
+import type {
+    ElectionContestType,
+} from "../../types/ElectionType";
+
+import type {
+    CreateElectionPositionDto,
+    ElectionOrganizationPosition,
+    ElectionPositionDetails,
+} from "../../types/ElectionConfigurationType";
+
+import {
+    validateElectionPosition,
+} from "../../utils/electionConfigurationUtils";
+
+import {
+    getApiError,
+} from "../../utils/apiError";
+
+interface Props {
+    position?: ElectionPositionDetails;
+
+    organizationPositions:
+        ElectionOrganizationPosition[];
+
+    submitting?: boolean;
+
+    onSubmit: (
+        payload: CreateElectionPositionDto,
+    ) => Promise<void>;
+
+    onCancel: () => void;
+}
+
+const inputClass =
+    "h-11 w-full rounded-lg border border-gray-300 " +
+    "bg-transparent px-3 text-sm dark:border-gray-700 " +
+    "dark:bg-gray-900 dark:text-white";
+
+const labelClass =
+    "mb-2 block text-sm font-medium " +
+    "text-gray-700 dark:text-gray-300";
+
+export default function ElectionPositionForm({
+    position,
+    organizationPositions,
+    submitting = false,
+    onSubmit,
+    onCancel,
+}: Props) {
+    const [title, setTitle] = useState(
+        position?.title ?? "",
+    );
+
+    const [description, setDescription] =
+        useState(position?.description ?? "");
+
+    const [contestType, setContestType] =
+        useState<ElectionContestType>(
+            position?.contestType ?? "POSITION",
+        );
+
+    const [
+        organizationPositionId,
+        setOrganizationPositionId,
+    ] = useState(
+        position?.organizationPositionId ?? "",
+    );
+
+    const [seatCount, setSeatCount] =
+        useState(position?.seatCount ?? 1);
+
+    const [maxSelections, setMaxSelections] =
+        useState(position?.maxSelections ?? 1);
+
+    const [allowAbstention, setAllowAbstention] =
+        useState(position?.allowAbstention ?? false);
+
+    const [error, setError] = useState("");
+
+    const identityLocked =
+        (position?._count?.candidates ?? 0) > 0 ||
+        (position?._count?.options ?? 0) > 0 ||
+        (position?.options?.length ?? 0) > 0;
+
+    const availablePositions =
+        organizationPositions.filter(
+            (item) =>
+                item.isActive ||
+                item.id === organizationPositionId,
+        );
+
+    async function handleSubmit(
+        event: FormEvent<HTMLFormElement>,
+    ) {
+        event.preventDefault();
+
+        if (submitting) return;
+
+        setError("");
+
+        const payload: CreateElectionPositionDto = {
+            title: title.trim(),
+            description: description.trim() || null,
+            contestType,
+
+            organizationPositionId:
+                contestType === "POSITION"
+                    ? organizationPositionId
+                    : null,
+
+            seatCount,
+            maxSelections,
+            allowAbstention,
+        };
+
+        const validationError =
+            validateElectionPosition(payload);
+
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
+        try {
+            await onSubmit(payload);
+        } catch (err) {
+            setError(getApiError(err).message);
+        }
+    }
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-5"
+        >
+            {error && (
+                <div
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+                >
+                    {error}
+                </div>
+            )}
+
+            <fieldset
+                disabled={submitting}
+                className="space-y-5"
+            >
+                <div>
+                    <label className={labelClass}>
+                        Contest Type *
+                    </label>
+
+                    <select
+                        value={contestType}
+                        disabled={identityLocked}
+                        className={inputClass}
+                        onChange={(event) => {
+                            const value =
+                                event.target.value as ElectionContestType;
+
+                            setContestType(value);
+                            setOrganizationPositionId("");
+
+                            if (value === "REFERENDUM") {
+                                setSeatCount(1);
+                                setMaxSelections(1);
+                            }
+                        }}
+                    >
+                        <option value="POSITION">
+                            Organizational Position
+                        </option>
+
+                        <option value="REFERENDUM">
+                            Referendum
+                        </option>
+                    </select>
+                </div>
+
+                {contestType === "POSITION" && (
+                    <div>
+                        <label className={labelClass}>
+                            Organizational Position *
+                        </label>
+
+                        <select
+                            required
+                            disabled={identityLocked}
+                            className={inputClass}
+                            value={organizationPositionId}
+                            onChange={(event) => {
+                                const id =
+                                    event.target.value;
+
+                                setOrganizationPositionId(id);
+
+                                const selected =
+                                    availablePositions.find(
+                                        (item) => item.id === id,
+                                    );
+
+                                if (selected && !title.trim()) {
+                                    setTitle(selected.name);
+                                }
+                            }}
+                        >
+                            <option value="">
+                                Select position
+                            </option>
+
+                            {availablePositions.map((item) => (
+                                <option
+                                    key={item.id}
+                                    value={item.id}
+                                >
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+
+                        {!availablePositions.length && (
+                            <p className="mt-2 text-sm text-amber-600">
+                                No active organizational positions
+                                are available.
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <div>
+                    <label className={labelClass}>
+                        Contest Title *
+                    </label>
+
+                    <input
+                        required
+                        className={inputClass}
+                        value={title}
+                        onChange={(event) =>
+                            setTitle(event.target.value)
+                        }
+                        placeholder="Enter contest title"
+                    />
+                </div>
+
+                <div>
+                    <label className={labelClass}>
+                        Description
+                    </label>
+
+                    <textarea
+                        rows={3}
+                        className={`${inputClass} h-auto py-3`}
+                        value={description}
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                        }
+                    />
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label className={labelClass}>
+                            Number of Seats *
+                        </label>
+
+                        <input
+                            required
+                            type="number"
+                            min={1}
+                            step={1}
+                            className={inputClass}
+                            value={seatCount}
+                            onChange={(event) =>
+                                setSeatCount(
+                                    Number(event.target.value),
+                                )
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className={labelClass}>
+                            Maximum Selections *
+                        </label>
+
+                        <input
+                            required
+                            type="number"
+                            min={1}
+                            step={1}
+                            className={inputClass}
+                            value={maxSelections}
+                            onChange={(event) =>
+                                setMaxSelections(
+                                    Number(event.target.value),
+                                )
+                            }
+                        />
+                    </div>
+                </div>
+
+                <label className="flex items-center gap-3 text-sm dark:text-gray-300">
+                    <input
+                        type="checkbox"
+                        checked={allowAbstention}
+                        onChange={(event) =>
+                            setAllowAbstention(
+                                event.target.checked,
+                            )
+                        }
+                    />
+
+                    Allow voters to abstain
+                </label>
+
+                {identityLocked && (
+                    <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+                        Contest identity cannot be changed
+                        because candidates or ballot options
+                        already exist.
+                    </p>
+                )}
+            </fieldset>
+
+            <div className="flex justify-end gap-3">
+                <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={onCancel}
+                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm dark:border-gray-700 dark:text-gray-300"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                >
+                    {submitting
+                        ? "Saving..."
+                        : position
+                            ? "Update Position"
+                            : "Create Position"}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionReferendumOptions.tsx
+============================================================
+
+import {
+    useState,
+    type FormEvent,
+} from "react";
+
+import type {
+    ElectionBallotOption,
+} from "../../types/ElectionConfigurationType";
+
+import {
+    normalizeReferendumOptions,
+    validateReferendumOptions,
+} from "../../utils/electionConfigurationUtils";
+
+import {
+    getApiError,
+} from "../../utils/apiError";
+
+interface Props {
+    options: ElectionBallotOption[];
+
+    editable: boolean;
+    submitting?: boolean;
+
+    onSave: (
+        labels: string[],
+    ) => Promise<void>;
+}
+
+export default function ElectionReferendumOptions({
+    options,
+    editable,
+    submitting = false,
+    onSave,
+}: Props) {
+    const [labels, setLabels] =
+        useState<string[]>(() =>
+            options.length
+                ? [...options]
+                    .sort(
+                        (first, second) =>
+                            first.displayOrder -
+                            second.displayOrder,
+                    )
+                    .map((option) => option.label)
+                : ["", ""],
+        );
+
+    const [error, setError] = useState("");
+
+    function updateLabel(
+        index: number,
+        value: string,
+    ) {
+        setLabels((previous) =>
+            previous.map(
+                (label, currentIndex) =>
+                    currentIndex === index
+                        ? value
+                        : label,
+            ),
+        );
+    }
+
+    function addOption() {
+        setLabels((previous) =>
+            previous.length < 20
+                ? [...previous, ""]
+                : previous,
+        );
+    }
+
+    function removeOption(index: number) {
+        setLabels((previous) =>
+            previous.length > 2
+                ? previous.filter(
+                    (_, currentIndex) =>
+                        currentIndex !== index,
+                )
+                : previous,
+        );
+    }
+
+    async function handleSubmit(
+        event: FormEvent<HTMLFormElement>,
+    ) {
+        event.preventDefault();
+
+        if (!editable || submitting) return;
+
+        setError("");
+
+        const validationError =
+            validateReferendumOptions(labels);
+
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
+        try {
+            await onSave(
+                normalizeReferendumOptions(labels),
+            );
+        } catch (err) {
+            setError(getApiError(err).message);
+        }
+    }
+
+    if (!editable) {
+        return (
+            <div className="space-y-2">
+                {!options.length ? (
+                    <p className="text-sm text-gray-500">
+                        No referendum options configured.
+                    </p>
+                ) : (
+                    [...options]
+                        .sort(
+                            (first, second) =>
+                                first.displayOrder -
+                                second.displayOrder,
+                        )
+                        .map((option) => (
+                            <div
+                                key={option.id}
+                                className="rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-700 dark:text-gray-300"
+                            >
+                                {option.label}
+                            </div>
+                        ))
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+        >
+            <div>
+                <h3 className="font-medium text-gray-800 dark:text-white">
+                    Referendum Options
+                </h3>
+
+                <p className="mt-1 text-sm text-gray-500">
+                    Configure between 2 and 20 unique
+                    voting options.
+                </p>
+            </div>
+
+            {error && (
+                <div
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+                >
+                    {error}
+                </div>
+            )}
+
+            {labels.map((label, index) => (
+                <div
+                    key={index}
+                    className="flex items-center gap-3"
+                >
+                    <span className="w-6 text-sm text-gray-500">
+                        {index + 1}.
+                    </span>
+
+                    <input
+                        required
+                        disabled={submitting}
+                        maxLength={255}
+                        value={label}
+                        placeholder={`Option ${index + 1}`}
+                        onChange={(event) =>
+                            updateLabel(
+                                index,
+                                event.target.value,
+                            )
+                        }
+                        className="h-11 flex-1 rounded-lg border border-gray-300 bg-transparent px-3 text-sm dark:border-gray-700 dark:text-white"
+                    />
+
+                    <button
+                        type="button"
+                        disabled={
+                            submitting ||
+                            labels.length <= 2
+                        }
+                        onClick={() => removeOption(index)}
+                        className="text-sm font-medium text-red-500 disabled:opacity-40"
+                    >
+                        Remove
+                    </button>
+                </div>
+            ))}
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                    type="button"
+                    disabled={
+                        submitting ||
+                        labels.length >= 20
+                    }
+                    onClick={addOption}
+                    className="text-sm font-medium text-brand-500 disabled:opacity-40"
+                >
+                    + Add Option
+                </button>
+
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                >
+                    {submitting
+                        ? "Saving..."
+                        : "Save Options"}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+============================================================
+FILE: src\components\elections\ElectionStatusBadge.tsx
+============================================================
+
+import type {
+    ElectionStatus,
+} from "../../types/ElectionType";
+
+import {
+    ELECTION_STATUS_LABELS,
+} from "../../constants/electionConstants";
+
+const styles: Record<
+    ElectionStatus,
+    string
+> = {
+    DRAFT:
+        "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+
+    PUBLISHED:
+        "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
+
+    NOMINATIONS_OPEN:
+        "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-400",
+
+    NOMINATIONS_CLOSED:
+        "bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400",
+
+    VOTING_OPEN:
+        "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400",
+
+    VOTING_CLOSED:
+        "bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400",
+
+    RESULTS_PUBLISHED:
+        "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400",
+
+    COMPLETED:
+        "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400",
+
+    CANCELLED:
+        "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400",
+};
+
+interface Props {
+    status: ElectionStatus;
+}
+
+export default function ElectionStatusBadge({
+    status,
+}: Props) {
+    return (
+        <span
+            className={`
+                inline-flex items-center
+                rounded-full px-2.5 py-1
+                text-xs font-medium
+                ${styles[status] ?? styles.DRAFT}
+            `}
+        >
+            {ELECTION_STATUS_LABELS[status] ??
+                status}
+        </span>
+    );
+}
+
+============================================================
+FILE: src\components\tables\BasicTables\ElectionsTable.tsx
+============================================================
+
+import { Link } from "react-router-dom";
+
+import type {
+    Election,
+} from "../../../types/ElectionType";
+
+import {
+    ELECTION_TYPE_LABELS,
+} from "../../../constants/electionConstants";
+
+import {
+    formatElectionDate,
+    getElectionScopeName,
+} from "../../../utils/electionUtils";
+
+import ElectionStatusBadge from
+    "../../elections/ElectionStatusBadge";
+
+interface Props {
+    elections: Election[];
+    canUpdate: boolean;
+}
+
+export default function ElectionsTable({
+    elections,
+    canUpdate,
+}: Props) {
+    if (!elections.length) {
+        return (
+            <div className="py-12 text-center">
+                <h3 className="font-medium text-gray-800 dark:text-white">
+                    No elections found
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">
+                    Create an election or change
+                    your search filters.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full min-w-[1050px] text-left text-sm">
+                <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+                    <tr>
+                        {[
+                            "Election",
+                            "Type",
+                            "Scope",
+                            "Voting Opens",
+                            "Voting Closes",
+                            "Status",
+                            "Actions",
+                        ].map((heading) => (
+                            <th
+                                key={heading}
+                                className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400"
+                            >
+                                {heading}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {elections.map((election) => (
+                        <tr
+                            key={election.id}
+                            className="hover:bg-gray-50 dark:hover:bg-white/5"
+                        >
+                            <td className="px-4 py-4">
+                                <Link
+                                    to={`/elections/${election.id}`}
+                                    className="font-medium text-gray-800 hover:text-brand-500 dark:text-white"
+                                >
+                                    {election.title}
+                                </Link>
+
+                                <p className="mt-1 text-xs text-gray-500">
+                                    {election.electionNumber}
+                                </p>
+                            </td>
+
+                            <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                                {ELECTION_TYPE_LABELS[
+                                    election.type
+                                ]}
+                            </td>
+
+                            <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                                {getElectionScopeName(
+                                    election,
+                                )}
+                            </td>
+
+                            <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                                {formatElectionDate(
+                                    election.votingOpenAt,
+                                    election.timezone,
+                                )}
+                            </td>
+
+                            <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
+                                {formatElectionDate(
+                                    election.votingCloseAt,
+                                    election.timezone,
+                                )}
+                            </td>
+
+                            <td className="px-4 py-4">
+                                <ElectionStatusBadge
+                                    status={election.status}
+                                />
+                            </td>
+
+                            <td className="px-4 py-4">
+                                <div className="flex items-center gap-3">
+                                    <Link
+                                        to={`/elections/${election.id}`}
+                                        className="font-medium text-brand-500"
+                                    >
+                                        View
+                                    </Link>
+
+                                    {canUpdate &&
+                                        election.status ===
+                                            "DRAFT" && (
+                                        <Link
+                                            to={`/elections/${election.id}/edit`}
+                                            className="font-medium text-gray-600 dark:text-gray-300"
+                                        >
+                                            Edit
+                                        </Link>
+                                    )}
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+============================================================
+FILE: src\components\tables\BasicTables\OrganizationPositionsTable.tsx
+============================================================
+
+import { Link } from "react-router-dom";
+
+import type {
+    OrganizationPosition,
+} from "../../../types/OrganizationPositionType";
+
+import {
+    OrganizationStatus,
+    formatOrganizationDate,
+} from "../../customComponents/OrganizationSharedComponents";
+
+interface Props {
+    positions: OrganizationPosition[];
+    loading: boolean;
+    submitting: boolean;
+
+    onToggleStatus: (
+        position: OrganizationPosition
+    ) => void;
+}
+
+export default function OrganizationPositionsTable({
+    positions,
+    loading,
+    submitting,
+    onToggleStatus,
+}: Props) {
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+                <thead className="border-b border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-gray-900">
+                    <tr>
+                        {[
+                            "Position",
+                            "Code",
+                            "Assignments",
+                            "Status",
+                            "Created",
+                            "Actions",
+                        ].map((heading) => (
+                            <th
+                                key={heading}
+                                className="whitespace-nowrap px-4 py-3 font-medium"
+                            >
+                                {heading}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800 dark:text-gray-300">
+                    {loading ? (
+                        <tr>
+                            <td colSpan={6} className="p-8 text-center">
+                                Loading positions...
+                            </td>
+                        </tr>
+                    ) : positions.length === 0 ? (
+                        <tr>
+                            <td colSpan={6} className="p-8 text-center">
+                                No organization positions found.
+                            </td>
+                        </tr>
+                    ) : (
+                        positions.map((position) => (
+                            <tr key={position.id}>
+                                <td className="px-4 py-4">
+                                    <div className="font-medium">
+                                        {position.name}
+                                    </div>
+
+                                    <div className="max-w-xs truncate text-xs text-gray-500">
+                                        {position.description || "â€”"}
+                                    </div>
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    {position.code}
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    {position._count?.assignments ?? "â€”"}
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    <OrganizationStatus
+                                        isActive={position.isActive}
+                                    />
+                                </td>
+
+                                <td className="whitespace-nowrap px-4 py-4">
+                                    {formatOrganizationDate(
+                                        position.createdAt
+                                    )}
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    <div className="flex items-center gap-3 whitespace-nowrap">
+                                        <Link
+                                            to={`/organization-positions/${position.id}`}
+                                            className="text-brand-500"
+                                        >
+                                            View
+                                        </Link>
+
+                                        <Link
+                                            to={`/organization-positions/edit/${position.id}`}
+                                            className="text-brand-500"
+                                        >
+                                            Edit
+                                        </Link>
+
+                                        <button
+                                            type="button"
+                                            disabled={submitting}
+                                            onClick={() =>
+                                                onToggleStatus(position)
+                                            }
+                                            className={
+                                                position.isActive
+                                                    ? "text-red-600"
+                                                    : "text-green-600"
+                                            }
+                                        >
+                                            {position.isActive
+                                                ? "Deactivate"
+                                                : "Activate"}
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+============================================================
+FILE: src\constants\electionConstants.ts
+============================================================
+
+import type {
+    ElectionStatus,
+    ElectionType,
+    ElectionScopeType,
+    ElectionNominationMode,
+} from "../types/ElectionType";
+
+export const ELECTION_STATUS_LABELS:
+    Record<ElectionStatus, string> = {
+        DRAFT: "Draft",
+        PUBLISHED: "Published",
+        NOMINATIONS_OPEN: "Nominations Open",
+        NOMINATIONS_CLOSED: "Nominations Closed",
+        VOTING_OPEN: "Voting Open",
+        VOTING_CLOSED: "Voting Closed",
+        RESULTS_PUBLISHED: "Results Published",
+        COMPLETED: "Completed",
+        CANCELLED: "Cancelled",
+    };
+
+export const ELECTION_TYPE_LABELS:
+    Record<ElectionType, string> = {
+        GENERAL: "General Election",
+        BY_ELECTION: "By-election",
+        COMMITTEE: "Committee Election",
+        REFERENDUM: "Referendum",
+        OTHER: "Other",
+    };
+
+export const ELECTION_SCOPE_LABELS:
+    Record<ElectionScopeType, string> = {
+        GLOBAL: "All Members",
+        REGION: "Region",
+        BRANCH: "Branch",
+        CHAPTER: "Chapter",
+        GROUP: "Group",
+    };
+
+export const ELECTION_NOMINATION_MODE_LABELS:
+    Record<ElectionNominationMode, string> = {
+        SELF: "Self-nomination",
+        ADMIN: "Administrative Nomination",
+        BOTH: "Both",
+    };
+
+export const ELECTION_PERMISSIONS = {
+    VIEW: "view-elections",
+    CREATE: "create-elections",
+    UPDATE: "update-elections",
+
+    PUBLISH: "publish-elections",
+    CANCEL: "cancel-elections",
+
+    MANAGE_POSITIONS:
+        "manage-election-positions",
+
+    MANAGE_CANDIDATES:
+        "manage-election-candidates",
+
+    REVIEW_CANDIDATES:
+        "review-election-candidates",
+
+    MANAGE_ELIGIBILITY:
+        "manage-election-eligibility",
+
+    VIEW_VOTER_REGISTER:
+        "view-election-voter-register",
+
+    MANAGE_VOTER_REGISTER:
+        "manage-election-voter-register",
+
+    MANAGE_NOMINATIONS:
+        "manage-election-nominations",
+
+    MANAGE_VOTING:
+        "manage-election-voting",
+
+    CALCULATE_RESULTS:
+        "calculate-election-results",
+
+    VIEW_RESULTS:
+        "view-election-results",
+
+    PUBLISH_RESULTS:
+        "publish-election-results",
+
+    COMPLETE:
+        "complete-elections",
+
+    VIEW_HISTORY:
+        "view-election-history",
+} as const;
+
+export const ELECTION_DEFAULTS = {
+    TIMEZONE: "Africa/Nairobi",
+    PAGE_SIZE: 20,
+    PAGE_SIZE_OPTIONS: [10, 20, 50, 100],
+} as const;
+
+============================================================
+FILE: src\context\OrganizationPositionContext.tsx
+============================================================
+
+import {
+    createContext,
+    useCallback,
+    useRef,
+    useState,
+} from "react";
+
+import type {
+    ReactNode,
+    Dispatch,
+    SetStateAction,
+} from "react";
+
+import organizationPositionService
+    from "../api/OrganizationPositionApi";
+
+import type {
+    OrganizationPosition,
+    OrganizationPositionFilters,
+    CreateOrganizationPositionDto,
+    UpdateOrganizationPositionDto,
+    OrganizationPositionResponse,
+} from "../types/OrganizationPositionType";
+
+import type {
+    Pagination,
+} from "../types/SharedTypes";
+
+import { getApiError } from "../utils/apiError";
+
+interface OrganizationPositionContextType {
+
+    positions: OrganizationPosition[];
+
+    selectedPosition: OrganizationPosition | null;
+
+    pagination: Pagination | null;
+
+    loading: boolean;
+    submitting: boolean;
+
+    message: string;
+    error: string;
+
+    setMessage: Dispatch<SetStateAction<string>>;
+
+    fetchPositions: (
+        filters?: OrganizationPositionFilters
+    ) => Promise<boolean>;
+
+    fetchPosition: (
+        id: string
+    ) => Promise<OrganizationPosition | null>;
+
+    createPosition: (
+        payload: CreateOrganizationPositionDto
+    ) => Promise<boolean>;
+
+    updatePosition: (
+        id: string,
+        payload: UpdateOrganizationPositionDto
+    ) => Promise<boolean>;
+
+    activatePosition: (
+        id: string
+    ) => Promise<boolean>;
+
+    deactivatePosition: (
+        id: string
+    ) => Promise<boolean>;
+
+    clearMessage: () => void;
+}
+
+export const OrganizationPositionContext =
+    createContext<OrganizationPositionContextType | null>(
+        null
+    );
+
+export const OrganizationPositionProvider = ({
+    children,
+}: {
+    children: ReactNode;
+}) => {
+
+    const [positions, setPositions] =
+        useState<OrganizationPosition[]>([]);
+
+    const [selectedPosition, setSelectedPosition] =
+        useState<OrganizationPosition | null>(null);
+
+    const [pagination, setPagination] =
+        useState<Pagination | null>(null);
+
+    const [loading, setLoading] =
+        useState(false);
+
+    const [submitting, setSubmitting] =
+        useState(false);
+
+    const [message, setMessage] =
+        useState("");
+
+    const [error, setError] =
+        useState("");
+
+    const filtersRef =
+        useRef<OrganizationPositionFilters>({
+            page: 1,
+            limit: 20,
+        });
+
+    const listRequestRef = useRef(0);
+
+    const detailRequestRef = useRef(0);
+
+    const mutationRef = useRef(false);
+
+    // ======================================================
+    // CLEAR MESSAGES
+    // ======================================================
+
+    const clearMessage = useCallback(() => {
+
+        setMessage("");
+        setError("");
+
+    }, []);
+
+    // ======================================================
+    // FETCH POSITIONS
+    // ======================================================
+
+    const fetchPositions = useCallback(
+        async (
+            filters?: OrganizationPositionFilters
+        ): Promise<boolean> => {
+
+            const requestId =
+                ++listRequestRef.current;
+
+            const currentFilters = filters ?? {
+                page: 1,
+                limit: 20,
+            };
+
+            filtersRef.current = currentFilters;
+
+            try {
+
+                setLoading(true);
+                setError("");
+
+                const response =
+                    await organizationPositionService.getAll(
+                        currentFilters
+                    );
+
+                if (
+                    requestId !== listRequestRef.current
+                ) {
+                    return false;
+                }
+
+                if (!response.success) {
+
+                    setError(response.message);
+
+                    return false;
+                }
+
+                const result = response.data;
+
+                setPositions(result.data);
+
+                setPagination({
+                    page: result.page,
+                    limit: result.limit,
+                    total: result.total,
+                    totalPages: result.totalPages,
+
+                    hasNextPage:
+                        result.page < result.totalPages,
+
+                    hasPreviousPage:
+                        result.page > 1,
+                });
+
+                return true;
+
+            } catch (error) {
+
+                if (
+                    requestId === listRequestRef.current
+                ) {
+                    setError(
+                        getApiError(error).message
+                    );
+                }
+
+                return false;
+
+            } finally {
+
+                if (
+                    requestId === listRequestRef.current
+                ) {
+                    setLoading(false);
+                }
+            }
+        },
+        []
+    );
+
+    // ======================================================
+    // FETCH SINGLE POSITION
+    // ======================================================
+
+    const fetchPosition = useCallback(
+        async (
+            id: string
+        ): Promise<OrganizationPosition | null> => {
+
+            const requestId =
+                ++detailRequestRef.current;
+
+            try {
+
+                setSelectedPosition(null);
+                setError("");
+
+                const response =
+                    await organizationPositionService.getById(
+                        id
+                    );
+
+                if (
+                    requestId !== detailRequestRef.current
+                ) {
+                    return null;
+                }
+
+                if (!response.success) {
+
+                    setError(response.message);
+
+                    return null;
+                }
+
+                setSelectedPosition(response.data);
+
+                return response.data;
+
+            } catch (error) {
+
+                if (
+                    requestId === detailRequestRef.current
+                ) {
+                    setError(
+                        getApiError(error).message
+                    );
+                }
+
+                return null;
+            }
+        },
+        []
+    );
+
+    // ======================================================
+    // EXECUTE MUTATION
+    // ======================================================
+
+    const executeMutation = useCallback(
+        async (
+            action: () => Promise<
+                OrganizationPositionResponse
+            >
+        ): Promise<boolean> => {
+
+            if (mutationRef.current) {
+                return false;
+            }
+
+            mutationRef.current = true;
+
+            try {
+
+                setSubmitting(true);
+
+                clearMessage();
+
+                const response = await action();
+
+                if (!response.success) {
+
+                    setError(response.message);
+
+                    return false;
+                }
+
+                const updatedPosition =
+                    response.data;
+
+                setSelectedPosition((current) =>
+                    current?.id === updatedPosition.id
+                        ? updatedPosition
+                        : current
+                );
+
+                await fetchPositions(
+                    filtersRef.current
+                );
+
+                setMessage(response.message);
+
+                return true;
+
+            } catch (error) {
+
+                setError(
+                    getApiError(error).message
+                );
+
+                return false;
+
+            } finally {
+
+                mutationRef.current = false;
+
+                setSubmitting(false);
+            }
+        },
+        [clearMessage, fetchPositions]
+    );
+
+    // ======================================================
+    // CREATE POSITION
+    // ======================================================
+
+    const createPosition = useCallback(
+        (
+            payload: CreateOrganizationPositionDto
+        ) => executeMutation(
+            () => organizationPositionService.create(
+                payload
+            )
+        ),
+        [executeMutation]
+    );
+
+    // ======================================================
+    // UPDATE POSITION
+    // ======================================================
+
+    const updatePosition = useCallback(
+        (
+            id: string,
+            payload: UpdateOrganizationPositionDto
+        ) => executeMutation(
+            () => organizationPositionService.update(
+                id,
+                payload
+            )
+        ),
+        [executeMutation]
+    );
+
+    // ======================================================
+    // ACTIVATE POSITION
+    // ======================================================
+
+    const activatePosition = useCallback(
+        (id: string) => executeMutation(
+            () => organizationPositionService.activate(id)
+        ),
+        [executeMutation]
+    );
+
+    // ======================================================
+    // DEACTIVATE POSITION
+    // ======================================================
+
+    const deactivatePosition = useCallback(
+        (id: string) => executeMutation(
+            () => organizationPositionService.deactivate(id)
+        ),
+        [executeMutation]
+    );
+
+    return (
+        <OrganizationPositionContext.Provider
+            value={{
+                positions,
+                selectedPosition,
+                pagination,
+
+                loading,
+                submitting,
+
+                message,
+                error,
+                setMessage,
+
+                fetchPositions,
+                fetchPosition,
+
+                createPosition,
+                updatePosition,
+                activatePosition,
+                deactivatePosition,
+
+                clearMessage,
+            }}
+        >
+            {children}
+        </OrganizationPositionContext.Provider>
+    );
+};
+
+============================================================
+FILE: src\hooks\useElection.ts
+============================================================
+
+import {
+    useCallback,
+    useState,
+} from "react";
+
+import {
+    electionService,
+} from "../api/ElectionApi";
+
+import {
+    useElectionResource,
+} from "./useElectionResource";
+
+import type {
+    ElectionFilters,
+} from "../types/ElectionType";
+
+import {
+    ELECTION_DEFAULTS,
+} from "../constants/electionConstants";
+
+export function useElections(
+    enabled = true,
+) {
+    const [filters, setFilters] =
+        useState<ElectionFilters>({
+            page: 1,
+            limit: ELECTION_DEFAULTS.PAGE_SIZE,
+        });
+
+    const loader = useCallback(
+        () => electionService.getElections(
+            filters,
+        ),
+        [filters],
+    );
+
+    const resource =
+        useElectionResource(
+            loader,
+            enabled,
+        );
+
+    const updateFilters = useCallback(
+        (values: Partial<ElectionFilters>) => {
+            setFilters((previous) => ({
+                ...previous,
+                ...values,
+                page: 1,
+            }));
+        },
+        [],
+    );
+
+    const setPage = useCallback(
+        (page: number) => {
+            setFilters((previous) => ({
+                ...previous,
+                page: Math.max(1, page),
+            }));
+        },
+        [],
+    );
+
+    const resetFilters = useCallback(
+        () => {
+            setFilters({
+                page: 1,
+                limit: ELECTION_DEFAULTS.PAGE_SIZE,
+            });
+        },
+        [],
+    );
+
+    return {
+        ...resource,
+
+        elections:
+            resource.data?.items ?? [],
+
+        pagination:
+            resource.data,
+
+        filters,
+        updateFilters,
+        setPage,
+        resetFilters,
+    };
+}
+
+export function useElectionDetails(
+    electionId: string,
+    enabled = true,
+) {
+    const loader = useCallback(
+        () => electionService.getElection(
+            electionId,
+        ),
+        [electionId],
+    );
+
+    return useElectionResource(
+        loader,
+        enabled && Boolean(electionId),
+    );
+}
+
+export function useElectionHistory(
+    electionId: string,
+    enabled = true,
+) {
+    const loader = useCallback(
+        () => electionService.getElectionHistory(
+            electionId,
+        ),
+        [electionId],
+    );
+
+    return useElectionResource(
+        loader,
+        enabled && Boolean(electionId),
+    );
+}
+
+============================================================
+FILE: src\hooks\useElectionOrganizations.ts
+============================================================
+
+import { useEffect } from "react";
+
+import { useRegion } from "./useRegion";
+
+import type {
+    ElectionNamedEntity,
+} from "../types/ElectionType";
+
+export function useElectionOrganizations() {
+    const {
+        regions,
+        loading,
+        message,
+        ensureRegionsLoaded,
+    } = useRegion();
+
+    useEffect(() => {
+        void ensureRegionsLoaded();
+    }, [ensureRegionsLoaded]);
+
+    const regionOptions: ElectionNamedEntity[] =
+        regions.map((region) => ({
+            id: region.id,
+            name: region.name,
+        }));
+
+    return {
+        organizations: {
+            regions: regionOptions,
+            branches: [],
+            chapters: [],
+            groups: [],
+        },
+        loading,
+        message,
+    };
+}
+
+============================================================
+FILE: src\hooks\useElectionResource.ts
+============================================================
+
+export {
+    useMeetingResource as useElectionResource,
+} from "./useMeetingResource";
+
+============================================================
+FILE: src\hooks\useMember.ts
+============================================================
+
+import { useContext } from "react";
+
+import {
+  MemberContext,
+} from "../context/MemberContext";
+
+export const useMember = () => {
+
+  const context =
+    useContext(MemberContext);
+
+  if (!context) {
+
+    throw new Error(
+      "useMember must be used within MemberProvider"
+    );
+  }
+
+  return context;
+};
+
+============================================================
+FILE: src\hooks\useMemberContributions.ts
+============================================================
+
+import { useContext } from "react";
+import { MemberContributionContext } from "../context/MemberContributionContext";
+
+export const useMemberContributions = () => {
+    const context = useContext(MemberContributionContext);
+
+    if (!context) {
+        throw new Error(
+            "useMemberContributions must be used within a MemberContributionProvider",
+        );
+    }
+
+    return context;
+};
+
+============================================================
+FILE: src\hooks\useMemberLookup.ts
+============================================================
+
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
+
+import memberLookupService from
+    "../api/MemberLookupApi";
+
+import type {
+    MemberLookup,
+    MemberLookupFilters,
+} from "../types/MemberIdentityType";
+
+import {
+    matchesMemberSearch,
+} from "../utils/memberIdentityUtils";
+
+
+interface UseMemberLookupOptions
+    extends MemberLookupFilters {
+    enabled?: boolean;
+}
+
+
+export function useMemberLookup(
+    options: UseMemberLookupOptions = {},
+) {
+    const {
+        enabled = true,
+
+        status,
+
+        regionId,
+
+        branchId,
+
+        chapterId,
+
+        countyId,
+
+        groupId,
+
+        includeContact = false,
+
+        includeEmployment = false,
+    } = options;
+
+    const [members, setMembers] =
+        useState<MemberLookup[]>([]);
+
+    const [search, setSearch] =
+        useState(options.search ?? "");
+
+    const [loading, setLoading] =
+        useState(enabled);
+
+    const [error, setError] =
+        useState("");
+
+    const [revision, setRevision] =
+        useState(0);
+
+
+    // ==================================================
+    // FETCH COMPLETE LOOKUP COLLECTION
+    // ==================================================
+
+    useEffect(() => {
+        if (!enabled) {
+            setMembers([]);
+            setLoading(false);
+            setError("");
+
+            return;
+        }
+
+        const controller =
+            new AbortController();
+
+        let active = true;
+
+        const fetchLookup = async () => {
+            setLoading(true);
+            setError("");
+            setMembers([]);
+
+            try {
+                const response =
+                    await memberLookupService.getAll(
+                        {
+                            status,
+
+                            regionId,
+
+                            branchId,
+
+                            chapterId,
+
+                            countyId,
+
+                            groupId,
+
+                            includeContact,
+
+                            includeEmployment,
+                        },
+                        controller.signal,
+                    );
+
+                if (active) {
+                    setMembers(response.data);
+                }
+            } catch (requestError) {
+                if (
+                    !active ||
+                    controller.signal.aborted
+                ) {
+                    return;
+                }
+
+                const message =
+                    requestError instanceof Error
+                        ? requestError.message
+                        : "Unable to load members.";
+
+                setError(message);
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void fetchLookup();
+
+        return () => {
+            active = false;
+
+            controller.abort();
+        };
+    }, [
+        enabled,
+        status,
+        regionId,
+        branchId,
+        chapterId,
+        countyId,
+        groupId,
+        includeContact,
+        includeEmployment,
+        revision,
+    ]);
+
+
+    // ==================================================
+    // LOCAL MEMBER SEARCH
+    // ==================================================
+
+    const filteredMembers = useMemo(
+        () =>
+            members.filter((member) =>
+                matchesMemberSearch(
+                    member,
+                    search,
+                ),
+            ),
+        [members, search],
+    );
+
+
+    // ==================================================
+    // REFRESH
+    // ==================================================
+
+    const refresh = useCallback(() => {
+        setRevision(
+            (previous) => previous + 1,
+        );
+    }, []);
+
+
+    // ==================================================
+    // RETURN LOOKUP STATE
+    // ==================================================
+
+    return {
+        members,
+
+        filteredMembers,
+
+        search,
+
+        setSearch,
+
+        loading,
+
+        error,
+
+        refresh,
+
+        total: members.length,
+
+        filteredTotal:
+            filteredMembers.length,
+    };
+}
+
+export default useMemberLookup;
+
+============================================================
+FILE: src\hooks\useMembershipMetadata.ts
+============================================================
+
+import {
+  useContext,
+} from "react";
+
+import {
+  MembershipMetadataContext,
+} from "../context/MembershipMetadataContext";
+
+
+export const useMembershipMetadata = () => {
+
+  const context =
+    useContext(
+      MembershipMetadataContext
+    );
+
+
+  if (!context) {
+
+    throw new Error(
+      "useMembershipMetadata must be used inside MembershipMetadataProvider"
+    );
+
+  }
+
+
+  return context;
+};
+
+============================================================
+FILE: src\hooks\useMemberStatement.ts
+============================================================
+
+import { useContext } from "react";
+import { MemberStatementContext } from "../context/MemberStatementContext";
+
+
+
+export const useMemberStatementContext = () => {
+    const context = useContext(MemberStatementContext);
+
+    if (!context) {
+        throw new Error(
+            "useMemberStatementContext must be used within a MemberStatementProvider"
+        );
+    }
+
+    return context;
+};
+
+============================================================
+FILE: src\hooks\useOrganizationPosition.ts
+============================================================
+
+import { useContext } from "react";
+
+import {
+    OrganizationPositionContext,
+} from "../context/OrganizationPositionContext";
+
+export const useOrganizationPosition = () => {
+
+    const context = useContext(
+        OrganizationPositionContext
+    );
+
+    if (!context) {
+
+        throw new Error(
+            "useOrganizationPosition must be used within OrganizationPositionProvider"
+        );
+    }
+
+    return context;
+};
+
+============================================================
+FILE: src\pages\ElectionPages\CreateElectionPage.tsx
+============================================================
+
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
+
+import ElectionForm from "../../components/elections/ElectionForm";
+
+import electionService from "../../api/ElectionApi";
+
+import { useElectionOrganizations } from "../../hooks/useElectionOrganizations";
+
+import { getApiError } from "../../utils/apiError";
+
+import type {
+    CreateElectionDto,
+} from "../../types/ElectionType";
+
+export default function CreateElectionPage() {
+    const navigate = useNavigate();
+
+    const { organizations } = useElectionOrganizations();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+    const submittingRef = useRef(false);
+
+    async function handleCreate(payload: CreateElectionDto) {
+        if (submittingRef.current) return;
+
+        submittingRef.current = true;
+        setSubmitting(true);
+        setError("");
+
+        try {
+            const response =
+                await electionService.createElection(payload);
+
+            if (!response.success || !response.data?.id) {
+                throw new Error(
+                    response.message || "Unable to create election.",
+                );
+            }
+
+            navigate(`/elections/${response.data.id}`, {
+                replace: true,
+            });
+        } catch (err) {
+            setError(getApiError(err).message);
+        } finally {
+            submittingRef.current = false;
+            setSubmitting(false);
+        }
+    }
+
+    return (
+        <>
+            <PageMeta
+                title="Create Election"
+                description="Create an association election."
+            />
+
+            <PageBreadcrumb pageTitle="Create Election" />
+
+            <div className="space-y-6">
+                {error && (
+                    <div
+                        role="alert"
+                        className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                    >
+                        {error}
+                    </div>
+                )}
+
+                <ComponentCard title="Election Information">
+                    <ElectionForm
+                        organizations={organizations}
+                        submitting={submitting}
+                        onSubmit={handleCreate}
+                        onCancel={() => navigate("/elections")}
+                    />
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\ElectionPages\ElectionDetailsPage.tsx
+============================================================
+
+import { Link, useParams } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
+
+import ElectionStatusBadge from "../../components/elections/ElectionStatusBadge";
+
+import { useElectionDetails } from "../../hooks/useElection";
+
+import {
+    ELECTION_TYPE_LABELS,
+    ELECTION_NOMINATION_MODE_LABELS,
+} from "../../constants/electionConstants";
+
+import {
+    formatElectionDate,
+    getElectionScopeName,
+    isElectionEditable,
+} from "../../utils/electionUtils";
+
+interface DetailItemProps {
+    label: string;
+    value: string | number;
+}
+
+function DetailItem({ label, value }: DetailItemProps) {
+    return (
+        <div>
+            <p className="text-sm text-gray-500">
+                {label}
+            </p>
+
+            <p className="mt-1 text-sm font-medium text-gray-800 dark:text-white/90">
+                {value}
+            </p>
+        </div>
+    );
+}
+
+export default function ElectionDetailsPage() {
+    const { electionId = "" } = useParams();
+
+    const {
+        data: election,
+        loading,
+        error,
+    } = useElectionDetails(electionId);
+
+    if (loading) {
+        return (
+            <p className="py-12 text-center text-sm text-gray-500">
+                Loading election...
+            </p>
+        );
+    }
+
+    if (error || !election) {
+        return (
+            <div className="rounded-xl border p-6 dark:border-gray-800">
+                <p className="text-sm text-red-600">
+                    {error || "Election not found."}
+                </p>
+
+                <Link
+                    to="/elections"
+                    className="mt-4 inline-block text-sm text-brand-500"
+                >
+                    Back to elections
+                </Link>
+            </div>
+        );
+    }
+
+    const formatDate = (value?: string | null) =>
+        formatElectionDate(value, election.timezone);
+
+    return (
+        <>
+            <PageMeta
+                title={election.title}
+                description="Election administration workspace."
+            />
+
+            <PageBreadcrumb pageTitle="Election Details" />
+
+            <div className="space-y-6">
+                <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <Link
+                                to="/elections"
+                                className="text-sm text-brand-500"
+                            >
+                                Back to elections
+                            </Link>
+
+                            <p className="mt-4 text-sm text-gray-500">
+                                {election.electionNumber}
+                            </p>
+
+                            <h2 className="mt-1 text-2xl font-semibold text-gray-800 dark:text-white">
+                                {election.title}
+                            </h2>
+
+                            <div className="mt-3">
+                                <ElectionStatusBadge
+                                    status={election.status}
+                                />
+                            </div>
+                        </div>
+
+                        {isElectionEditable(election) && (
+                            <Link
+                                to={`/elections/${election.id}/edit`}
+                                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium dark:border-gray-700 dark:text-gray-300"
+                            >
+                                Edit Election
+                            </Link>
+                        )}
+                    </div>
+
+                    {election.description && (
+                        <p className="mt-5 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-400">
+                            {election.description}
+                        </p>
+                    )}
+                </div>
+
+                <ComponentCard title="Election Overview">
+                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <DetailItem
+                            label="Election Type"
+                            value={ELECTION_TYPE_LABELS[election.type]}
+                        />
+
+                        <DetailItem
+                            label="Election Scope"
+                            value={getElectionScopeName(election)}
+                        />
+
+                        <DetailItem
+                            label="Nomination Mode"
+                            value={
+                                ELECTION_NOMINATION_MODE_LABELS[
+                                    election.nominationMode
+                                ]
+                            }
+                        />
+
+                        <DetailItem
+                            label="Timezone"
+                            value={election.timezone}
+                        />
+
+                        <DetailItem
+                            label="Registered Voters"
+                            value={
+                                election._count?.voters ??
+                                "Not available"
+                            }
+                        />
+
+                        <DetailItem
+                            label="Created At"
+                            value={formatDate(election.createdAt)}
+                        />
+                    </div>
+                </ComponentCard>
+
+                <ComponentCard title="Election Schedule">
+                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <DetailItem
+                            label="Nominations Open"
+                            value={formatDate(
+                                election.nominationsOpenAt,
+                            )}
+                        />
+
+                        <DetailItem
+                            label="Nominations Close"
+                            value={formatDate(
+                                election.nominationsCloseAt,
+                            )}
+                        />
+
+                        <DetailItem
+                            label="Voting Opens"
+                            value={formatDate(election.votingOpenAt)}
+                        />
+
+                        <DetailItem
+                            label="Voting Closes"
+                            value={formatDate(election.votingCloseAt)}
+                        />
+
+                        <DetailItem
+                            label="Automatic Voting Opening"
+                            value={
+                                election.autoOpenVoting
+                                    ? "Enabled"
+                                    : "Disabled"
+                            }
+                        />
+
+                        <DetailItem
+                            label="Automatic Voting Closing"
+                            value={
+                                election.autoCloseVoting
+                                    ? "Enabled"
+                                    : "Disabled"
+                            }
+                        />
+                    </div>
+                </ComponentCard>
+
+                <ComponentCard title="Election Positions">
+                    {!election.positions ? (
+                        <p className="py-6 text-center text-sm text-gray-500">
+                            Position information is not available
+                            in this response.
+                        </p>
+                    ) : election.positions.length === 0 ? (
+                        <p className="py-6 text-center text-sm text-gray-500">
+                            No positions have been configured.
+                        </p>
+                    ) : (
+                        <div className="divide-y divide-gray-200 dark:divide-gray-800">
+                            {[...election.positions]
+                                .sort(
+                                    (first, second) =>
+                                        first.displayOrder -
+                                        second.displayOrder,
+                                )
+                                .map((position) => (
+                                    <div
+                                        key={position.id}
+                                        className="flex flex-wrap items-center justify-between gap-4 py-4"
+                                    >
+                                        <div>
+                                            <h3 className="font-medium text-gray-800 dark:text-white">
+                                                {position.title}
+                                            </h3>
+
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                {position.contestType ===
+                                                "REFERENDUM"
+                                                    ? "Referendum"
+                                                    : "Position"}
+                                            </p>
+
+                                            {position.description && (
+                                                <p className="mt-1 text-sm text-gray-500">
+                                                    {position.description}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div className="flex gap-6 text-sm">
+                                            <DetailItem
+                                                label="Seats"
+                                                value={position.seatCount}
+                                            />
+
+                                            <DetailItem
+                                                label="Max Selections"
+                                                value={position.maxSelections}
+                                            />
+
+                                            <DetailItem
+                                                label="Candidates"
+                                                value={
+                                                    position._count
+                                                        ?.candidates ??
+                                                    "Not available"
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                        </div>
+                    )}
+                </ComponentCard>
+
+                <ComponentCard title="Lifecycle Information">
+                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <DetailItem
+                            label="Published At"
+                            value={formatDate(election.publishedAt)}
+                        />
+
+                        <DetailItem
+                            label="Voter Register Generated"
+                            value={formatDate(election.voterRegisterAt)}
+                        />
+
+                        <DetailItem
+                            label="Results Published"
+                            value={formatDate(
+                                election.resultsPublishedAt,
+                            )}
+                        />
+
+                        <DetailItem
+                            label="Completed At"
+                            value={formatDate(election.completedAt)}
+                        />
+
+                        <DetailItem
+                            label="Cancelled At"
+                            value={formatDate(election.cancelledAt)}
+                        />
+                    </div>
+
+                    {election.cancellationReason && (
+                        <div className="mt-5">
+                            <DetailItem
+                                label="Cancellation Reason"
+                                value={election.cancellationReason}
+                            />
+                        </div>
+                    )}
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\ElectionPages\ElectionsPage.tsx
+============================================================
+
+import { Link } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
+
+import ElectionFilters from "../../components/elections/ElectionFilters";
+import ElectionPagination from "../../components/elections/ElectionPagination";
+import ElectionsTable from "../../components/tables/BasicTables/ElectionsTable";
+
+import { useElections } from "../../hooks/useElection";
+
+export default function ElectionsPage() {
+    const {
+        elections,
+        pagination,
+        filters,
+        loading,
+        error,
+        updateFilters,
+        resetFilters,
+        setPage,
+    } = useElections();
+
+    return (
+        <>
+            <PageMeta
+                title="Elections"
+                description="Manage association elections and voting."
+            />
+
+            <PageBreadcrumb pageTitle="Elections" />
+
+            <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90">
+                            Elections
+                        </h2>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                            Manage association elections and voting.
+                        </p>
+                    </div>
+
+                    <Link
+                        to="/elections/create"
+                        className="rounded-lg bg-brand-500 px-5 py-3 text-sm font-medium text-white hover:bg-brand-600"
+                    >
+                        + Create Election
+                    </Link>
+                </div>
+
+                {error && (
+                    <div
+                        role="alert"
+                        className="rounded-lg bg-red-50 p-4 text-sm text-red-600 dark:bg-red-500/10"
+                    >
+                        {error}
+                    </div>
+                )}
+
+                <ComponentCard title="Election Filters">
+                    <ElectionFilters
+                        filters={filters}
+                        onChange={updateFilters}
+                        onReset={resetFilters}
+                    />
+                </ComponentCard>
+
+                <ComponentCard title="Elections">
+                    {loading ? (
+                        <div
+                            role="status"
+                            className="py-12 text-center text-sm text-gray-500"
+                        >
+                            Loading elections...
+                        </div>
+                    ) : !error ? (
+                        <ElectionsTable
+                            elections={elections}
+                            canUpdate={true}
+                        />
+                    ) : null}
+
+                    {pagination && !error && (
+                        <ElectionPagination
+                            pagination={pagination}
+                            onPageChange={setPage}
+                            onLimitChange={(limit) =>
+                                updateFilters({ limit })
+                            }
+                            disabled={loading}
+                        />
+                    )}
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\ElectionPages\UpdateElectionPage.tsx
+============================================================
+
+import { useRef, useState } from "react";
+
+import {
+    Link,
+    useNavigate,
+    useParams,
+} from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
+
+import ElectionForm from "../../components/elections/ElectionForm";
+
+import electionService from "../../api/ElectionApi";
+
+import { useElectionDetails } from "../../hooks/useElection";
+import { useElectionOrganizations } from "../../hooks/useElectionOrganizations";
+
+import { isElectionEditable } from "../../utils/electionUtils";
+import { getApiError } from "../../utils/apiError";
+
+import type {
+    CreateElectionDto,
+} from "../../types/ElectionType";
+
+export default function UpdateElectionPage() {
+    const { electionId = "" } = useParams();
+
+    const navigate = useNavigate();
+
+    const {
+        data: election,
+        loading,
+        error: fetchError,
+    } = useElectionDetails(electionId);
+
+    const { organizations } = useElectionOrganizations();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+    const submittingRef = useRef(false);
+
+    async function handleUpdate(payload: CreateElectionDto) {
+        if (
+            submittingRef.current ||
+            !election ||
+            !isElectionEditable(election)
+        ) {
+            return;
+        }
+
+        submittingRef.current = true;
+        setSubmitting(true);
+        setError("");
+
+        try {
+            const response = await electionService.updateElection(
+                electionId,
+                payload,
+            );
+
+            if (!response.success) {
+                throw new Error(
+                    response.message || "Unable to update election.",
+                );
+            }
+
+            navigate(`/elections/${electionId}`, {
+                replace: true,
+            });
+        } catch (err) {
+            setError(getApiError(err).message);
+        } finally {
+            submittingRef.current = false;
+            setSubmitting(false);
+        }
+    }
+
+    return (
+        <>
+            <PageMeta
+                title="Update Election"
+                description="Update draft election information."
+            />
+
+            <PageBreadcrumb pageTitle="Update Election" />
+
+            <div className="space-y-6">
+                {loading ? (
+                    <p className="py-10 text-center text-sm text-gray-500">
+                        Loading election...
+                    </p>
+                ) : fetchError || !election ? (
+                    <div className="rounded-xl border p-6 dark:border-gray-800">
+                        <p className="text-sm text-red-600">
+                            {fetchError || "Election not found."}
+                        </p>
+
+                        <Link
+                            to="/elections"
+                            className="mt-4 inline-block text-sm text-brand-500"
+                        >
+                            Back to elections
+                        </Link>
+                    </div>
+                ) : !isElectionEditable(election) ? (
+                    <div className="rounded-xl border p-6 dark:border-gray-800">
+                        <p className="text-sm text-gray-500">
+                            Only draft elections can be updated.
+                        </p>
+
+                        <Link
+                            to={`/elections/${electionId}`}
+                            className="mt-4 inline-block text-sm text-brand-500"
+                        >
+                            View election
+                        </Link>
+                    </div>
+                ) : (
+                    <>
+                        {error && (
+                            <div
+                                role="alert"
+                                className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                            >
+                                {error}
+                            </div>
+                        )}
+
+                        <ComponentCard title="Update Election Information">
+                            <ElectionForm
+                                key={election.id}
+                                election={election}
+                                organizations={organizations}
+                                submitting={submitting}
+                                onSubmit={handleUpdate}
+                                onCancel={() =>
+                                    navigate(`/elections/${electionId}`)
+                                }
+                            />
+                        </ComponentCard>
+                    </>
+                )}
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\OrganizationPositionPages\CreateOrganizationPosition.tsx
+============================================================
+
+import { useEffect } from "react";
+
+import { useNavigate } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+
+import PageBreadcrumb
+    from "../../components/common/PageBreadCrumb";
+
+import ComponentCard
+    from "../../components/common/ComponentCard";
+
+import OrganizationPositionForm
+    from "../../components/customforms/OrganizationPositionForm";
+
+import {
+    OrganizationFeedback,
+} from "../../components/customComponents/OrganizationSharedComponents";
+
+import { useOrganizationPosition }
+    from "../../hooks/useOrganizationPosition";
+
+export default function CreateOrganizationPosition() {
+    const navigate = useNavigate();
+
+    const {
+        createPosition,
+        submitting,
+        message,
+        error,
+        clearMessage,
+    } = useOrganizationPosition();
+
+    useEffect(() => {
+        clearMessage();
+    }, [clearMessage]);
+
+    return (
+        <>
+            <PageMeta
+                title="Create Organization Position"
+                description="Create an organization position"
+            />
+
+            <PageBreadcrumb pageTitle="Create Organization Position" />
+
+            <div className="space-y-6">
+                <OrganizationFeedback
+                    message={message}
+                    error={error}
+                />
+
+                <ComponentCard title="Position Information">
+                    <OrganizationPositionForm
+                        mode="create"
+                        submitting={submitting}
+                        onCancel={() =>
+                            navigate("/organization-positions")
+                        }
+                        onSubmit={async (payload) => {
+                            const success =
+                                await createPosition(payload);
+
+                            if (success) {
+                                navigate("/organization-positions");
+                            }
+
+                            return success;
+                        }}
+                    />
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\OrganizationPositionPages\OrganizationPositionDetails.tsx
+============================================================
+
+import { useEffect, useState } from "react";
+
+import {
+    Link,
+    useParams,
+} from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+
+import PageBreadcrumb
+    from "../../components/common/PageBreadCrumb";
+
+import ComponentCard
+    from "../../components/common/ComponentCard";
+
+import {
+    OrganizationFeedback,
+    OrganizationStatus,
+    OrganizationConfirmation,
+    formatOrganizationDate,
+    organizationButtonClass,
+    organizationSecondaryButtonClass,
+} from "../../components/customComponents/OrganizationSharedComponents";
+
+import { useOrganizationPosition }
+    from "../../hooks/useOrganizationPosition";
+
+export default function OrganizationPositionDetails() {
+    const { id } = useParams<{ id: string }>();
+
+    const [loading, setLoading] = useState(true);
+
+    const [confirm, setConfirm] = useState(false);
+
+    const {
+        selectedPosition,
+        fetchPosition,
+        activatePosition,
+        deactivatePosition,
+        submitting,
+        message,
+        error,
+        clearMessage,
+    } = useOrganizationPosition();
+
+    useEffect(() => {
+        let cancelled = false;
+
+        clearMessage();
+
+        const load = async () => {
+            setLoading(true);
+
+            if (id) await fetchPosition(id);
+
+            if (!cancelled) setLoading(false);
+        };
+
+        void load();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [id, fetchPosition, clearMessage]);
+
+    const position =
+        selectedPosition?.id === id
+            ? selectedPosition
+            : null;
+
+    return (
+        <>
+            <PageMeta
+                title="Organization Position Details"
+                description="View organization position information"
+            />
+
+            <PageBreadcrumb pageTitle="Position Details" />
+
+            <div className="space-y-6">
+                <OrganizationFeedback
+                    message={message}
+                    error={error}
+                />
+
+                <ComponentCard title="Position Information">
+                    {loading ? (
+                        <p>Loading position...</p>
+                    ) : !position ? (
+                        <p>Organization position not found.</p>
+                    ) : (
+                        <div className="space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-xl font-semibold dark:text-white">
+                                        {position.name}
+                                    </h2>
+
+                                    <p className="text-sm text-gray-500">
+                                        {position.code}
+                                    </p>
+                                </div>
+
+                                <OrganizationStatus
+                                    isActive={position.isActive}
+                                />
+                            </div>
+
+                            <div className="grid gap-5 md:grid-cols-2">
+                                {[
+                                    [
+                                        "Description",
+                                        position.description || "â€”",
+                                    ],
+                                    [
+                                        "Assignments",
+                                        position._count?.assignments ?? "â€”",
+                                    ],
+                                    [
+                                        "Created At",
+                                        formatOrganizationDate(position.createdAt),
+                                    ],
+                                    [
+                                        "Updated At",
+                                        formatOrganizationDate(position.updatedAt),
+                                    ],
+                                ].map(([label, value]) => (
+                                    <div key={label}>
+                                        <p className="text-sm text-gray-500">
+                                            {label}
+                                        </p>
+
+                                        <p className="mt-1 font-medium dark:text-white">
+                                            {value}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex flex-wrap gap-3">
+                                <Link
+                                    to={`/organization-positions/edit/${position.id}`}
+                                    className={organizationButtonClass}
+                                >
+                                    Edit Position
+                                </Link>
+
+                                <Link
+                                    to={`/organization-assignments?positionId=${position.id}`}
+                                    className={organizationSecondaryButtonClass}
+                                >
+                                    View Assignments
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    disabled={submitting}
+                                    onClick={() => setConfirm(true)}
+                                    className={organizationSecondaryButtonClass}
+                                >
+                                    {position.isActive
+                                        ? "Deactivate"
+                                        : "Activate"}
+                                </button>
+
+                                <Link
+                                    to="/organization-positions"
+                                    className={organizationSecondaryButtonClass}
+                                >
+                                    Back
+                                </Link>
+                            </div>
+                        </div>
+                    )}
+                </ComponentCard>
+            </div>
+
+            {confirm && position && (
+                <OrganizationConfirmation
+                    title={
+                        position.isActive
+                            ? "Deactivate Position"
+                            : "Activate Position"
+                    }
+                    description={`Confirm this status change for ${position.name}.`}
+                    onConfirm={() =>
+                        position.isActive
+                            ? deactivatePosition(position.id)
+                            : activatePosition(position.id)
+                    }
+                    onClose={() => setConfirm(false)}
+                />
+            )}
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\OrganizationPositionPages\OrganizationPositionsPage.tsx
+============================================================
+
+import { useEffect, useState } from "react";
+
+import { Link } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+
+import PageBreadcrumb
+    from "../../components/common/PageBreadCrumb";
+
+import ComponentCard
+    from "../../components/common/ComponentCard";
+
+import OrganizationPositionFilters
+    from "../../components/customComponents/OrganizationPositionFilters";
+
+import OrganizationPositionsTable
+    from "../../components/tables/BasicTables/OrganizationPositionsTable";
+
+import {
+    OrganizationFeedback,
+    OrganizationPagination,
+    OrganizationConfirmation,
+    organizationButtonClass,
+} from "../../components/customComponents/OrganizationSharedComponents";
+
+import { useOrganizationPosition }
+    from "../../hooks/useOrganizationPosition";
+
+import type {
+    OrganizationPosition,
+    OrganizationPositionFilters as Filters,
+} from "../../types/OrganizationPositionType";
+
+export default function OrganizationPositionsPage() {
+    const [filters, setFilters] = useState<Filters>({
+        page: 1,
+        limit: 20,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+    });
+
+    const [selected, setSelected] =
+        useState<OrganizationPosition | null>(null);
+
+    const {
+        positions,
+        pagination,
+        loading,
+        submitting,
+        message,
+        error,
+        fetchPositions,
+        activatePosition,
+        deactivatePosition,
+    } = useOrganizationPosition();
+
+    useEffect(() => {
+        void fetchPositions(filters);
+    }, [filters, fetchPositions]);
+
+    return (
+        <>
+            <PageMeta
+                title="Organization Positions"
+                description="Manage organization positions"
+            />
+
+            <PageBreadcrumb pageTitle="Organization Positions" />
+
+            <div className="space-y-6">
+                <OrganizationFeedback
+                    message={message}
+                    error={error}
+                />
+
+                <ComponentCard title="Filters">
+                    <OrganizationPositionFilters
+                        filters={filters}
+                        onChange={setFilters}
+                    />
+                </ComponentCard>
+
+                <ComponentCard title="Organization Positions">
+                    <div className="mb-4 flex justify-end">
+                        <Link
+                            to="/organization-positions/create"
+                            className={organizationButtonClass}
+                        >
+                            Create Position
+                        </Link>
+                    </div>
+
+                    <OrganizationPositionsTable
+                        positions={positions}
+                        loading={loading}
+                        submitting={submitting}
+                        onToggleStatus={setSelected}
+                    />
+
+                    <OrganizationPagination
+                        pagination={pagination}
+                        loading={loading}
+                        onPageChange={(page) =>
+                            setFilters((current) => ({
+                                ...current,
+                                page,
+                            }))
+                        }
+                        onLimitChange={(limit) =>
+                            setFilters((current) => ({
+                                ...current,
+                                limit,
+                                page: 1,
+                            }))
+                        }
+                    />
+                </ComponentCard>
+            </div>
+
+            {selected && (
+                <OrganizationConfirmation
+                    title={
+                        selected.isActive
+                            ? "Deactivate Position"
+                            : "Activate Position"
+                    }
+                    description={`Are you sure you want to ${
+                        selected.isActive
+                            ? "deactivate"
+                            : "activate"
+                    } ${selected.name}?`}
+                    confirmLabel={
+                        selected.isActive
+                            ? "Deactivate"
+                            : "Activate"
+                    }
+                    onConfirm={() =>
+                        selected.isActive
+                            ? deactivatePosition(selected.id)
+                            : activatePosition(selected.id)
+                    }
+                    onClose={() => setSelected(null)}
+                />
+            )}
+        </>
+    );
+}
+
+============================================================
+FILE: src\pages\OrganizationPositionPages\UpdateOrganizationPosition.tsx
+============================================================
+
+import { useEffect, useState } from "react";
+
+import {
+    useNavigate,
+    useParams,
+} from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+
+import PageBreadcrumb
+    from "../../components/common/PageBreadCrumb";
+
+import ComponentCard
+    from "../../components/common/ComponentCard";
+
+import OrganizationPositionForm
+    from "../../components/customforms/OrganizationPositionForm";
+
+import {
+    OrganizationFeedback,
+} from "../../components/customComponents/OrganizationSharedComponents";
+
+import { useOrganizationPosition }
+    from "../../hooks/useOrganizationPosition";
+
+export default function UpdateOrganizationPosition() {
+    const { id } = useParams<{ id: string }>();
+
+    const navigate = useNavigate();
+
+    const [loading, setLoading] = useState(true);
+
+    const {
+        selectedPosition,
+        fetchPosition,
+        updatePosition,
+        submitting,
+        message,
+        error,
+        clearMessage,
+    } = useOrganizationPosition();
+
+    useEffect(() => {
+        let cancelled = false;
+
+        clearMessage();
+
+        const load = async () => {
+            setLoading(true);
+
+            if (id) await fetchPosition(id);
+
+            if (!cancelled) setLoading(false);
+        };
+
+        void load();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [id, fetchPosition, clearMessage]);
+
+    return (
+        <>
+            <PageMeta
+                title="Update Organization Position"
+                description="Update organization position information"
+            />
+
+            <PageBreadcrumb pageTitle="Update Organization Position" />
+
+            <div className="space-y-6">
+                <OrganizationFeedback
+                    message={message}
+                    error={error}
+                />
+
+                <ComponentCard title="Position Information">
+                    {loading ? (
+                        <p>Loading position...</p>
+                    ) : selectedPosition &&
+                        selectedPosition.id === id ? (
+                        <OrganizationPositionForm
+                            key={selectedPosition.id}
+                            mode="edit"
+                            initialData={selectedPosition}
+                            submitting={submitting}
+                            onCancel={() =>
+                                navigate("/organization-positions")
+                            }
+                            onSubmit={async (payload) => {
+                                const success =
+                                    await updatePosition(
+                                        selectedPosition.id,
+                                        payload
+                                    );
+
+                                if (success) {
+                                    navigate("/organization-positions");
+                                }
+
+                                return success;
+                            }}
+                        />
+                    ) : (
+                        <p>Organization position not found.</p>
+                    )}
+                </ComponentCard>
+            </div>
+        </>
+    );
+}
+
+============================================================
+FILE: src\types\ElectionConfigurationType.ts
+============================================================
+
+import type {
+    ElectionPosition,
+    ElectionContestType,
+    ElectionNamedEntity,
+} from "./ElectionType";
+
+export interface ElectionBallotOption {
+    id: string;
+    positionId: string;
+    candidateId: string | null;
+    label: string;
+    displayOrder: number;
+}
+
+export interface ElectionPositionDetails
+    extends ElectionPosition {
+    options?: ElectionBallotOption[];
+}
+
+export interface CreateElectionPositionDto {
+    title: string;
+    description?: string | null;
+
+    contestType: ElectionContestType;
+
+    organizationPositionId?: string | null;
+
+    seatCount: number;
+    maxSelections: number;
+
+    allowAbstention: boolean;
+}
+
+export type UpdateElectionPositionDto =
+    Partial<CreateElectionPositionDto>;
+
+export interface ReplaceReferendumOptionsDto {
+    labels: string[];
+}
+
+export interface ElectionOrganizationPosition
+    extends ElectionNamedEntity {
+    isActive: boolean;
+}
+
+============================================================
+FILE: src\types\ElectionType.ts
+============================================================
+
+export type ElectionStatus =
+    | "DRAFT"
+    | "PUBLISHED"
+    | "NOMINATIONS_OPEN"
+    | "NOMINATIONS_CLOSED"
+    | "VOTING_OPEN"
+    | "VOTING_CLOSED"
+    | "RESULTS_PUBLISHED"
+    | "COMPLETED"
+    | "CANCELLED";
+
+export type ElectionType =
+    | "GENERAL"
+    | "BY_ELECTION"
+    | "COMMITTEE"
+    | "REFERENDUM"
+    | "OTHER";
+
+export type ElectionScopeType =
+    | "GLOBAL"
+    | "REGION"
+    | "BRANCH"
+    | "CHAPTER"
+    | "GROUP";
+
+export type ElectionNominationMode =
+    | "SELF"
+    | "ADMIN"
+    | "BOTH";
+
+export type ElectionContestType =
+    | "POSITION"
+    | "REFERENDUM";
+
+export type ElectionCandidateStatus =
+    | "PENDING"
+    | "APPROVED"
+    | "REJECTED"
+    | "WITHDRAWN"
+    | "DISQUALIFIED";
+
+export type ElectionResultStatus =
+    | "ELECTED"
+    | "NOT_ELECTED"
+    | "TIED";
+
+export interface ElectionNamedEntity {
+    id: string;
+    name: string;
+}
+
+export interface ElectionPosition {
+    id: string;
+    electionId: string;
+
+    title: string;
+    description: string | null;
+
+    contestType: ElectionContestType;
+
+    organizationPositionId: string | null;
+
+    organizationPosition?: ElectionNamedEntity | null;
+
+    displayOrder: number;
+
+    seatCount: number;
+    maxSelections: number;
+
+    allowAbstention: boolean;
+
+    _count?: {
+        candidates: number;
+        options: number;
+    };
+}
+
+export interface Election {
+    id: string;
+    electionNumber: string;
+
+    title: string;
+    description: string | null;
+
+    type: ElectionType;
+    status: ElectionStatus;
+
+    scopeType: ElectionScopeType;
+
+    regionId: string | null;
+    branchId: string | null;
+    chapterId: string | null;
+    groupId: string | null;
+
+    region?: ElectionNamedEntity | null;
+    branch?: ElectionNamedEntity | null;
+    chapter?: ElectionNamedEntity | null;
+    group?: ElectionNamedEntity | null;
+
+    timezone: string;
+
+    nominationMode: ElectionNominationMode;
+
+    nominationsOpenAt: string | null;
+    nominationsCloseAt: string | null;
+
+    votingOpenAt: string;
+    votingCloseAt: string;
+
+    autoOpenVoting: boolean;
+    autoCloseVoting: boolean;
+
+    publishedAt: string | null;
+    voterRegisterAt: string | null;
+    resultsPublishedAt: string | null;
+    completedAt: string | null;
+    cancelledAt: string | null;
+
+    cancellationReason: string | null;
+
+    createdAt: string;
+    updatedAt: string;
+
+    positions?: ElectionPosition[];
+
+    _count?: {
+        voters: number;
+    };
+}
+
+export interface CreateElectionDto {
+    title: string;
+    description?: string | null;
+
+    type: ElectionType;
+
+    scopeType: ElectionScopeType;
+
+    regionId?: string | null;
+    branchId?: string | null;
+    chapterId?: string | null;
+    groupId?: string | null;
+
+    timezone: string;
+
+    nominationMode: ElectionNominationMode;
+
+    nominationsOpenAt?: string | null;
+    nominationsCloseAt?: string | null;
+
+    votingOpenAt: string;
+    votingCloseAt: string;
+
+    autoOpenVoting?: boolean;
+    autoCloseVoting?: boolean;
+}
+
+export type UpdateElectionDto =
+    Partial<CreateElectionDto>;
+
+export interface ElectionFilters {
+    page?: number;
+    limit?: number;
+
+    search?: string;
+
+    status?: ElectionStatus;
+    type?: ElectionType;
+    scopeType?: ElectionScopeType;
+}
+
+export interface ElectionPaginatedResponse<T> {
+    items: T[];
+
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+
+    hasNext: boolean;
+    hasPrevious: boolean;
+}
+
+export interface ElectionApiResponse<T> {
+    success: boolean;
+    message?: string;
+    data: T;
+}
+
+export interface ElectionStatusHistory {
+    id: string;
+    electionId: string;
+
+    previousStatus: ElectionStatus | null;
+    newStatus: ElectionStatus;
+
+    changedById: string | null;
+
+    reason: string | null;
+}
+
+============================================================
+FILE: src\types\MemberType.ts
+============================================================
+
+import type { Gender } from "./GenderType";
+
+/* =====================================================
+ * ENUM TYPES
+ * ===================================================== */
+
+export type MembershipStatus =
+  | "PENDING"
+  | "ACTIVE"
+  | "SUSPENDED"
+  | "RETIRED"
+  | "RESIGNED";
+
+/* =====================================================
+ * MEMBER PROFILE
+ * ===================================================== */
+
+export interface MemberProfile {
+  id: string;
+
+  memberId: string;
+
+  firstName: string;
+  lastName: string;
+  otherNames: string | null;
+
+  gender: Gender | null;
+
+  dateOfBirth: string | null;
+
+  nationalId: string | null;
+
+  address: string | null;
+
+  profilePhotoId: string | null;
+
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* =====================================================
+ * MEMBER
+ * ===================================================== */
+
+export interface Member {
+  id: string;
+
+  userId: string;
+
+  membershipNumber: string;
+
+  status: MembershipStatus;
+
+  regionId: string | null;
+  branchId: string | null;
+  chapterId: string | null;
+  countyId: string | null;
+  groupId: string | null;
+
+  joinedAt: string;
+
+  activatedAt: string | null;
+  suspendedAt: string | null;
+  retiredAt: string | null;
+  resignedAt: string | null;
+
+  createdAt: string;
+  updatedAt: string;
+
+  profile: MemberProfile;
+}
+
+/* =====================================================
+ * LOCATION
+ * ===================================================== */
+
+export interface MemberLocation {
+  id: string;
+
+  name: string;
+
+  code: string | null;
+
+  description: string | null;
+
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* =====================================================
+ * MEMBER DETAILS
+ * ===================================================== */
+
+import type { Employment } from "./EmploymentType";
+import type { NextOfKin } from "./NextOfKinType";
+import type { Dependant } from "./DependantType";
+
+export interface MemberDetails extends Member {
+  employment: Employment | null;
+
+  nextOfKin: NextOfKin | null;
+
+  dependants: Dependant[];
+
+  region: MemberLocation | null;
+
+  branch: MemberLocation | null;
+
+  chapter: MemberLocation | null;
+
+  county: MemberLocation | null;
+
+  group: MemberLocation | null;
+}
+
+/* =====================================================
+ * CREATE MEMBER PROFILE
+ * ===================================================== */
+
+export interface CreateMemberProfileDto {
+  firstName: string;
+  lastName: string;
+
+  otherNames?: string | null;
+
+  gender: Gender | null;
+
+  dateOfBirth: string;
+
+  nationalId?: string | null;
+
+  address?: string | null;
+
+  profilePhotoId?: string | null;
+}
+
+/* =====================================================
+ * CREATE MEMBER
+ * ===================================================== */
+
+export interface CreateMemberDto {
+  userId: string;
+
+  profile: CreateMemberProfileDto;
+
+  regionId: string;
+}
+
+/* =====================================================
+ * UPDATE MEMBER PROFILE
+ * ===================================================== */
+
+export interface UpdateMemberProfileDto {
+  firstName?: string;
+  lastName?: string;
+
+  otherNames?: string | null;
+
+  gender?: Gender | null;
+
+  dateOfBirth?: string | null;
+
+  nationalId?: string | null;
+
+  address?: string | null;
+
+  profilePhotoId?: string | null;
+  regionId: string | null;
+}
+
+/* =====================================================
+ * MEMBER ACTIONS
+ * ===================================================== */
+
+export interface MemberActionReasonDto {
+  reason: string;
+}
+
+/* =====================================================
+ * MEMBER FILTERS
+ * ===================================================== */
+
+export interface MemberFilters {
+  page?: number;
+  limit?: number;
+
+  search?: string;
+
+  status?: MembershipStatus;
+
+  regionId?: string;
+
+  // branchId?: string;
+
+  // chapterId?: string;
+
+  // countyId?: string;
+
+  groupId?: string;
+}
+
+/* =====================================================
+ * PAGINATION
+ * ===================================================== */
+
+export interface MemberPagination {
+  page: number;
+  limit: number;
+
+  total: number;
+  totalPages: number;
+
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+/* =====================================================
+ * RESPONSES
+ * ===================================================== */
+
+export interface MembersResponse {
+  success: boolean;
+
+  message: string;
+
+  data: Member[];
+
+  pagination: MemberPagination;
+
+  filters?: Record<string, unknown>;
+}
+
+export interface MemberResponse {
+  success: boolean;
+
+  message: string;
+
+  data: Member | MemberDetails;
+}
+
+export interface MemberProfileResponse {
+  success: boolean;
+
+  message: string;
+
+  data: MemberProfile;
+}
+
+export interface MemberActionResponse {
+  success: boolean;
+
+  message: string;
+
+  data: Member | MemberDetails;
+}
+
+export interface MemberDetailsResponse {
+  success: boolean;
+
+  message: string;
+
+  data: MemberDetails;
+}
+
+export interface MemberProfileFormData {
+  firstName: string;
+  lastName: string;
+  otherNames: string | null;
+  gender: Gender | null;
+  dateOfBirth: string | null;
+  nationalId: string | null;
+  address: string | null;
+  profilePhotoId: string | null;
+}
+
+============================================================
+FILE: src\types\NotificationTemplateSelectionType.tsx
+============================================================
+
+import type {
+    TemplateScalar,
+    TemplateChannel,
+} from "./NotificationTemplateType";
+
+export type NotificationTemplateSelectionMode =
+    | "LATEST_PUBLISHED"
+    | "FIXED_VERSION";
+
+export type NotificationTemplateSelection =
+    | {
+        templateId: string;
+        selection: "LATEST_PUBLISHED";
+    }
+    | {
+        templateId: string;
+        selection: "FIXED_VERSION";
+        templateVersionId: string;
+    };
+
+export interface NotificationTemplateContent {
+    contentMode: "TEMPLATE";
+
+    template: NotificationTemplateSelection;
+
+    templateVariables: Record<string, TemplateScalar>;
+
+    channels: TemplateChannel[];
+}
+
+============================================================
+FILE: src\types\OrganizationPositionType.tsx
+============================================================
+
+export interface OrganizationPosition {
+    id: string;
+    name: string;
+    code: string;
+    description: string | null;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+
+    _count?: {
+        assignments: number;
+    };
+}
+
+export interface CreateOrganizationPositionDto {
+    name: string;
+    code: string;
+    description?: string | null;
+}
+
+export type UpdateOrganizationPositionDto =
+    Partial<CreateOrganizationPositionDto>;
+
+export interface OrganizationPositionFilters {
+    search?: string;
+    isActive?: boolean;
+
+    page?: number;
+    limit?: number;
+
+    sortBy?:
+        | "name"
+        | "code"
+        | "createdAt"
+        | "updatedAt"
+        | "isActive";
+
+    sortOrder?: "asc" | "desc";
+}
+
+export interface OrganizationPaginatedData<T> {
+    data: T[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}
+
+export interface OrganizationResponse<T> {
+    success: boolean;
+    message: string;
+    data: T;
+}
+
+export type OrganizationPositionResponse =
+    OrganizationResponse<OrganizationPosition>;
+
+export type OrganizationPositionsResponse =
+    OrganizationResponse<
+        OrganizationPaginatedData<OrganizationPosition>
+    >;
+
+============================================================
+FILE: src\utils\apiError.ts
+============================================================
+
+import axios from "axios";
+
+export interface NormalizedApiError {
+  message: string;
+  code: string | null;
+  errors: unknown;
+}
+
+export const getApiError = (
+  error: unknown
+): NormalizedApiError => {
+
+  if (axios.isAxiosError(error)) {
+
+    const data = error.response?.data;
+
+    if (data) {
+      return {
+        message:
+          data.message ||
+          "Something went wrong",
+
+        code:
+          data.code ?? null,
+
+        errors:
+          data.errors ?? null,
+      };
+    }
+
+    return {
+      message:
+        error.message ||
+        "Network error. Please try again.",
+
+      code: null,
+      errors: null,
+    };
+  }
+
+  if (error instanceof Error) {
+    return {
+      message: error.message,
+      code: null,
+      errors: null,
+    };
+  }
+
+  return {
+    message: "Something went wrong",
+    code: null,
+    errors: null,
+  };
+};
+
+============================================================
+FILE: src\utils\electionConfigurationUtils.ts
+============================================================
+
+import type {
+    ElectionStatus,
+} from "../types/ElectionType";
+
+import type {
+    CreateElectionPositionDto,
+} from "../types/ElectionConfigurationType";
+
+export function canConfigureElection(
+    status: ElectionStatus,
+): boolean {
+    return status === "DRAFT";
+}
+
+export function validateElectionPosition(
+    payload: CreateElectionPositionDto,
+): string | null {
+    if (!payload.title.trim()) {
+        return "Position title is required.";
+    }
+
+    if (
+        payload.contestType === "POSITION" &&
+        !payload.organizationPositionId
+    ) {
+        return "Select an organizational position.";
+    }
+
+    if (
+        !Number.isInteger(payload.seatCount) ||
+        payload.seatCount < 1
+    ) {
+        return "Seat count must be a positive integer.";
+    }
+
+    if (
+        !Number.isInteger(payload.maxSelections) ||
+        payload.maxSelections < 1
+    ) {
+        return "Maximum selections must be a positive integer.";
+    }
+
+    return null;
+}
+
+export function normalizeReferendumOptions(
+    labels: string[],
+): string[] {
+    return labels
+        .map((label) => label.trim())
+        .filter(Boolean);
+}
+
+export function validateReferendumOptions(
+    labels: string[],
+): string | null {
+    const normalized =
+        normalizeReferendumOptions(labels);
+
+    if (
+        normalized.length < 2 ||
+        normalized.length > 20
+    ) {
+        return "Provide between 2 and 20 referendum options.";
+    }
+
+    if (
+        normalized.some(
+            (label) => label.length > 255,
+        )
+    ) {
+        return "Option labels cannot exceed 255 characters.";
+    }
+
+    const unique = new Set(
+        normalized.map(
+            (label) => label.toLowerCase(),
+        ),
+    );
+
+    if (unique.size !== normalized.length) {
+        return "Referendum options must be unique.";
+    }
+
+    return null;
+}
+
+============================================================
+FILE: src\utils\electionUtils.ts
+============================================================
+
+import type {
+    Election,
+} from "../types/ElectionType";
+
+export function formatElectionDate(
+    value?: string | null,
+    timezone = "Africa/Nairobi",
+): string {
+    if (!value) {
+        return "Not available";
+    }
+
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
+        return "Invalid date";
+    }
+
+    try {
+        return new Intl.DateTimeFormat(
+            "en-GB",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+                timeZone: timezone,
+            },
+        ).format(date);
+    } catch {
+        return date.toISOString();
+    }
+}
+
+export function getElectionScopeName(
+    election: Election,
+): string {
+    switch (election.scopeType) {
+        case "GLOBAL":
+            return "All Members";
+
+        case "REGION":
+            return election.region?.name ??
+                "Region";
+
+        case "BRANCH":
+            return election.branch?.name ??
+                "Branch";
+
+        case "CHAPTER":
+            return election.chapter?.name ??
+                "Chapter";
+
+        case "GROUP":
+            return election.group?.name ??
+                "Group";
+
+        default:
+            return "Not available";
+    }
+}
+
+export function isElectionEditable(
+    election: Election,
+): boolean {
+    return election.status === "DRAFT";
+}
+
+export function isElectionTerminal(
+    election: Election,
+): boolean {
+    return [
+        "COMPLETED",
+        "CANCELLED",
+    ].includes(election.status);
+}
+
+export function isVotingWindowActive(
+    election: Election,
+    now = new Date(),
+): boolean {
+    return (
+        election.status === "VOTING_OPEN" &&
+        now.getTime() >=
+            new Date(
+                election.votingOpenAt,
+            ).getTime() &&
+        now.getTime() <
+            new Date(
+                election.votingCloseAt,
+            ).getTime()
+    );
+}
