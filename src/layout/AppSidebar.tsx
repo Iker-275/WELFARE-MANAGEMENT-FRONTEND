@@ -28,6 +28,7 @@ import {
 import {
     usePendingClaimApprovalCount,
 } from "../hooks/usePendingClaimApprovalCount";
+import { GrabIcon } from "lucide-react";
 // ======================================================
 // TYPES
 // ======================================================
@@ -330,6 +331,39 @@ const navItems: NavItem[] = [
             },
         ],
     },
+    {
+    name: "Meetings",
+    icon: <GrabIcon />,
+    subItems: [
+        {
+            name: "All Meetings",
+            path: "/meetings",
+            pro: false,
+        },
+        {
+            name: "Create Meeting",
+            path: "/meetings/create",
+            pro: false,
+        },
+    ],
+},
+
+{
+    icon: <GridIcon />,
+    name: "Meetings",
+    subItems: [
+        {
+            name: "My Meetings",
+            path: "/my-meetings",
+            pro: false,
+        },
+        {
+            name: "Meeting Minutes",
+            path: "/my-meeting-minutes",
+            pro: false,
+        },
+    ],
+},
 ];
 
 // ======================================================

@@ -241,6 +241,43 @@ import NotificationTriggerExecutionsPage from
 
 import NotificationTriggerExecutionDetailsPage from
   "../pages/NotificationMonitoringPages/NotificationTriggerExecutionDetailsPage";
+import {
+  Outlet,
+} from "react-router-dom";
+
+import {
+  MeetingProvider,
+} from "../context/MeetingContext";
+
+import MeetingAdminGuard
+  from "../components/auth/MeetingAdminGuard";
+
+import MeetingsPage
+  from "../pages/MeetingPages/MeetingsPage";
+
+import CreateMeetingPage
+  from "../pages/MeetingPages/CreateMeetingPage";
+
+import UpdateMeetingPage
+  from "../pages/MeetingPages/UpdateMeetingPage";
+
+import MeetingDetailsPage
+  from "../pages/MeetingPages/MeetingDetailsPage";
+import MeetingMemberGuard
+  from "../components/auth/MeetingMemberGuard";
+
+import MyMeetingsPage
+  from "../pages/MemberMeetingPages/MyMeetingsPage";
+
+import MyMeetingDetailsPage
+  from "../pages/MemberMeetingPages/MyMeetingDetailsPage";
+
+import MemberMinutesPage
+  from "../pages/MemberMeetingPages/MemberMinutesPage";
+
+import MemberMinutesDetailsPage
+  from "../pages/MemberMeetingPages/MemberMinutesDetailsPage";
+
 
 const AppRoutes = () => {
   return (
@@ -824,6 +861,64 @@ const AppRoutes = () => {
                 />
 
               </Route>
+
+              {/* ==================================================
+    MEETING MANAGEMENT
+================================================== */}
+
+              <Route element={<MeetingAdminGuard />}>
+                <Route
+                  element={
+                    <MeetingProvider>
+                      <Outlet />
+                    </MeetingProvider>
+                  }
+                >
+                  <Route
+                    path="/meetings"
+                    element={<MeetingsPage />}
+                  />
+
+                  <Route
+                    path="/meetings/create"
+                    element={<CreateMeetingPage />}
+                  />
+
+                  <Route
+                    path="/meetings/edit/:meetingId"
+                    element={<UpdateMeetingPage />}
+                  />
+
+                  <Route
+                    path="/meetings/:meetingId"
+                    element={<MeetingDetailsPage />}
+                  />
+                </Route>
+              </Route>
+
+               <Route element={<MeetingMemberGuard />}>
+
+            <Route
+              path="/my-meetings"
+              element={<MyMeetingsPage />}
+            />
+
+            <Route
+              path="/my-meetings/:meetingId"
+              element={<MyMeetingDetailsPage />}
+            />
+
+            <Route
+              path="/my-meeting-minutes"
+              element={<MemberMinutesPage />}
+            />
+
+            <Route
+              path="/my-meeting-minutes/:meetingId"
+              element={<MemberMinutesDetailsPage />}
+            />
+
+          </Route>
             </Route>
 
 
@@ -831,6 +926,12 @@ const AppRoutes = () => {
             <Route path="*" element={<NotFound />} />
 
           </Route>
+
+          {/* MEMBER MEETINGS */}
+
+
+
+         
         </Route>
 
         {/* </Route> */}
