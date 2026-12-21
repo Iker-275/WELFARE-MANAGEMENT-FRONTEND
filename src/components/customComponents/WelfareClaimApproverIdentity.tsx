@@ -6,6 +6,10 @@ interface Props {
     user?: WelfareUserReference | null;
 }
 
+// ======================================================
+// RESOLVE APPROVER NAME
+// ======================================================
+
 export function resolveWelfareApproverName(
     user?: WelfareUserReference | null,
 ): string {
@@ -44,12 +48,12 @@ export function resolveWelfareApproverName(
         .map((value) => value.trim())
         .join(" ");
 
-    if (userName) {
-        return userName;
-    }
-
-    return "Assigned approver";
+    return userName || "Assigned approver";
 }
+
+// ======================================================
+// APPROVER IDENTITY
+// ======================================================
 
 export default function WelfareClaimApproverIdentity({
     user,
@@ -71,9 +75,6 @@ export default function WelfareClaimApproverIdentity({
                   )
                   .join("");
 
-    const isAdministrator =
-        user?.userType === "ADMIN";
-
     return (
         <div className="flex min-w-0 items-center gap-3">
             <div
@@ -93,24 +94,23 @@ export default function WelfareClaimApproverIdentity({
             </div>
 
             <div className="min-w-0">
-                <p className="break-words text-sm font-semibold text-gray-800 dark:text-white">
+                <p className="
+                    break-words text-sm
+                    font-semibold text-gray-800
+                    dark:text-white
+                ">
                     {fullName}
                 </p>
 
-                {membershipNumber ? (
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                        Membership No:{" "}
-                        {membershipNumber}
-                    </p>
-                ) : isAdministrator ? (
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                        Administrator
-                    </p>
-                ) : (
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                        Welfare approver
-                    </p>
-                )}
+                <p className="
+                    mt-0.5 text-xs
+                    text-gray-500
+                    dark:text-gray-400
+                ">
+                    {membershipNumber
+                        ? `Membership No: ${membershipNumber}`
+                        : "Welfare approver"}
+                </p>
             </div>
         </div>
     );

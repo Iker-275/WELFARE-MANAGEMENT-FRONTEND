@@ -5068,7 +5068,7 @@ const PaymentProviderTable = ({
   const {
     providers,
     loading,
-    message,
+    
     activatePaymentProvider,
     deactivatePaymentProvider,
   } = usePaymentProviders();
@@ -6046,19 +6046,7 @@ const formatAmountAd = (
   )}`;
 };
 
-const formatDateAd = (date?: string | null) => {
-  if (!date) return "—";
 
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) return "—";
-
-  return parsedDate.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
 
 const getUserName = (
   user?: PenaltyAdjustment["createdBy"],

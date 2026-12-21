@@ -16,9 +16,6 @@ import {
     formatClaimEnum,
 } from "../../utils/welfareClaimUtils";
 
-import {
-    getWelfareUserName,
-} from "../../utils/welfareWorkflowUtils";
 
 import {
     ClaimDetailField,

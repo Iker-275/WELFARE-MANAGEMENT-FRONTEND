@@ -53,22 +53,19 @@ import {
 import {
   WelfareClaimApprovalProvider,
 } from "./context/WelfareClaimApprovalContext";
-import {
-  NotificationProvider,
-} from "./context/NotificationContext";
 
-import {
-  NotificationInboxProvider,
-} from "./context/NotificationInboxContext";
 import {
   NotificationSessionProvider,
 } from "./context/NotificationSessionProvider";
 
-
+import {
+    AuthorizationProvider,
+} from "./context/AuthorizationContext";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <AuthProvider>
+        <AuthorizationProvider>
         <RoleProvider>
           <PermissionProvider>
             <RegionProvider>
@@ -135,7 +132,7 @@ createRoot(document.getElementById("root")!).render(
             </RegionProvider>
           </PermissionProvider>
         </RoleProvider>
-
+</AuthorizationProvider>
       </AuthProvider>
     </ThemeProvider>
   </StrictMode>,

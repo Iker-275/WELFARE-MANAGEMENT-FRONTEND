@@ -44,14 +44,14 @@ const CreateEmployment = () => {
     return success;
   };
 
-  const handleCancel = () => {
-    if (memberId) {
-      navigate(`/members/${memberId}`);
-      return;
-    }
+  // const handleCancel = () => {
+  //   if (memberId) {
+  //     navigate(`/members/${memberId}`);
+  //     return;
+  //   }
 
-    navigate("/members");
-  };
+  //   navigate("/members");
+  // };
 
   if (!memberId) {
     return (

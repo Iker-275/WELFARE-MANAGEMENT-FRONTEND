@@ -89,7 +89,7 @@ const PenaltyAdjustmentDetailsPage = () => {
   const navigate = useNavigate();
 
   const {
-    selectedAdjustment,
+    
     loading,
     message,
     fetchAdjustment,

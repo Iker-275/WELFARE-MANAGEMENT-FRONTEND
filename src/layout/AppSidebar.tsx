@@ -1,4 +1,4 @@
-
+﻿
 import {
     useCallback,
     useEffect,
@@ -22,9 +22,15 @@ import { useAuth } from "../hooks/useAuth";
 
 import SidebarWidget from "./SidebarWidget";
 
+import { useAuthorization } from "../hooks/useAuthorization";
+
 import {
-    canAccessNotificationAdministration,
-} from "../components/auth/NotificationAdminGuard";
+    filterAuthorizedNavigation,
+} from "../utils/sidebarAuthorization";
+
+import {
+    PERSONAL_MODULES,
+} from "../config/modulePermissions";
 import {
     usePendingClaimApprovalCount,
 } from "../hooks/usePendingClaimApprovalCount";
@@ -212,6 +218,12 @@ const navItems: NavItem[] = [
         name: "My Statement",
         path: "/my-statement",
     },
+    {
+        icon: <BoxCubeIcon />,
+        name: "My Claims",
+        path: "/my-claims",
+
+    },
 
     // ==================================================
     // ORGANIZATION MANAGEMENT
@@ -252,11 +264,7 @@ const navItems: NavItem[] = [
                 path: "/welfare-workflows",
                 pro: false,
             },
-            {
-                name: "My Claims",
-                path: "/my-claims",
-                pro: false,
-            },
+
             {
                 name: "My Pending Approvals",
                 path: "/my-claim-approvals",
@@ -332,72 +340,84 @@ const navItems: NavItem[] = [
         ],
     },
     {
-    name: "Meetings",
-    icon: <GrabIcon />,
-    subItems: [
-        {
-            name: "All Meetings",
-            path: "/meetings",
-            pro: false,
-        },
-        {
-            name: "Create Meeting",
-            path: "/meetings/create",
-            pro: false,
-        },
-    ],
-},
+        name: "Meetings",
+        icon: <GrabIcon />,
+        subItems: [
+            {
+                name: "All Meetings",
+                path: "/meetings",
+                pro: false,
+            },
+            {
+                name: "Create Meeting",
+                path: "/meetings/create",
+                pro: false,
+            },
+        ],
+    },
 
-{
-    icon: <GridIcon />,
-    name: "Meetings",
-    subItems: [
-        {
-            name: "My Meetings",
-            path: "/my-meetings",
-            pro: false,
-        },
-        {
-            name: "Meeting Minutes",
-            path: "/my-meeting-minutes",
-            pro: false,
-        },
-    ],
-},
+    {
+        icon: <GridIcon />,
+        name: "Meetings",
+        subItems: [
+            {
+                name: "My Meetings",
+                path: "/my-meetings",
+                pro: false,
+            },
+            {
+                name: "Meeting Minutes",
+                path: "/my-meeting-minutes",
+                pro: false,
+            },
+        ],
+    },
 
-// ==================================================
-// ELECTION MANAGEMENT
-// ==================================================
+    // ==================================================
+    // ELECTION MANAGEMENT
+    // ==================================================
 
-{
-    name: "Elections",
-    icon: <GridIcon />,
-    subItems: [
-        {
-            name: "All Elections",
-            path: "/elections",
-            pro: false,
-        },
-        {
-            name: "Create Election",
-            path: "/elections/create",
-            pro: false,
-        },
-    ],
-},
-{
-    icon: <GridIcon />,
+    {
+        name: "Elections",
+        icon: <GridIcon />,
+        subItems: [
+            {
+                name: "All Elections",
+                path: "/elections",
+                pro: false,
+            },
+            {
+                name: "Create Election",
+                path: "/elections/create",
+                pro: false,
+            },
+        ],
+    },
+    {
+        icon: <GridIcon />,
 
-    name: "Member Elections",
+        name: "Member Elections",
 
-    subItems: [
-        {
-            name: "My Elections",
-            path: "/my-elections",
-            pro: false,
-        },
-    ],
-},
+        subItems: [
+            {
+                name: "My Elections",
+                path: "/my-elections",
+                pro: false,
+            },
+        ],
+    },
+    {
+        icon: <GridIcon />,
+        name: "Dashboard Management",
+
+        subItems: [
+            {
+                name: "Manage Dashboards",
+                path: "/admin/dashboards",
+                pro: false,
+            },
+        ],
+    },
 ];
 
 // ======================================================
@@ -445,13 +465,19 @@ const AppSidebar: React.FC = () => {
 
     const { user } = useAuth();
 
+    const {
+        hasPermission,
+    } = useAuthorization();
+
     const location = useLocation();
 
     const {
         count: pendingApprovalCount,
         hasPendingApprovals,
     } = usePendingClaimApprovalCount(
-        user?.id,
+        hasPermission(PERSONAL_MODULES.APPROVALS)
+            ? user?.id
+            : undefined,
         location.pathname,
     );
 
@@ -471,20 +497,14 @@ const AppSidebar: React.FC = () => {
     // FILTER NAVIGATION BY USER ACCESS
     // ==================================================
 
-    const canManageNotifications =
-        canAccessNotificationAdministration(
-            user?.role?.slug,
-        );
-
-    const visibleNavItems = useMemo(() => {
-        return navItems.filter((item) => {
-            // if (item.name === "Notification Management") {
-            //     return canManageNotifications;
-            // }
-
-            return true;
-        });
-    }, [canManageNotifications]);
+    const visibleNavItems = useMemo(
+        () =>
+            filterAuthorizedNavigation(
+                navItems,
+                hasPermission,
+            ),
+        [hasPermission],
+    );
 
     // ==================================================
     // RESOLVE MOST SPECIFIC ACTIVE ROUTE

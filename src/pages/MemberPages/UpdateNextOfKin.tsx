@@ -96,19 +96,19 @@ const UpdateNextOfKin = () => {
   // CANCEL
   // ============================================================
 
-  const handleCancel = () => {
+  // const handleCancel = () => {
 
-    if (memberId) {
+  //   if (memberId) {
 
-      navigate(
-        `/members/${memberId}`
-      );
+  //     navigate(
+  //       `/members/${memberId}`
+  //     );
 
-      return;
-    }
+  //     return;
+  //   }
 
-    navigate("/members");
-  };
+  //   navigate("/members");
+  // };
 
 
   // ============================================================

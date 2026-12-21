@@ -10,9 +10,7 @@ import {
 import type {
     NotificationSchedulePreview as Preview,
 } from "../../types/NotificationScheduleType";
-import {
-    formatDisplayJson,
-} from "../../utils/displayJsonUtils";
+
 import {
     NotificationField,
     NotificationFeedback,

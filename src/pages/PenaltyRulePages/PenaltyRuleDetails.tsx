@@ -58,7 +58,6 @@ const PenaltyRuleDetails = () => {
 
   const {
     fetchPenaltyRule,
-    selectedPenaltyRule,
     loading,
     message,
     clearMessage,

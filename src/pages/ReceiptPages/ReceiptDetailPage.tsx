@@ -6,7 +6,7 @@ import PageMeta from "../../components/common/PageMeta";
 import PageBreadCrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
 import PdfPreviewModal from "../../components/customComponents/PDFPreview";
-import FinancialDetailItem from "../../components/customComponents/FinancialDetailItem";
+
 
 import {
     getMemberFullName,

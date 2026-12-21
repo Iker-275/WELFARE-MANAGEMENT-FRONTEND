@@ -8,7 +8,6 @@ import type {
     WelfareClaimDecisionDto,
     WelfareClaimExecution,
 } from "../types/WelfareClaimApiType";
-import {  PENDING_APPROVALS_CHANGED_EVENT} from "../utils/welfareApprovalEvents";
 
 import type {
     WelfareClaimRound,

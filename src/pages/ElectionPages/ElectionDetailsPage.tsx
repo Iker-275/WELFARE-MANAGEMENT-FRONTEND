@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import {
     Link,
@@ -155,7 +155,7 @@ export default function ElectionDetailsPage() {
         electionId = "",
     } = useParams();
 
-    const { user } = useAuth();
+    // const { user } = useAuth();
 
     const [activeTab, setActiveTab] =
         useState<ElectionTab>("OVERVIEW");
@@ -174,7 +174,6 @@ export default function ElectionDetailsPage() {
         );
 
     const isAdmin = true
-        // user?.userType === "ADMIN";
 
     if (loading && !election) {
 
@@ -269,7 +268,7 @@ export default function ElectionDetailsPage() {
         },
         {
             label: "Registered Members",
-            value: election._count?.voters ?? "—",
+            value: election._count?.voters ?? "â€”",
         },
         {
             label: "Created At",
@@ -715,7 +714,7 @@ export default function ElectionDetailsPage() {
                                                                 ) : (
 
                                                                     <span className="text-gray-400">
-                                                                        —
+                                                                        â€”
                                                                     </span>
 
                                                                 )}
@@ -733,7 +732,7 @@ export default function ElectionDetailsPage() {
                                                             </td>
 
                                                             <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                                                {record.reason || "—"}
+                                                                {record.reason || "â€”"}
                                                             </td>
 
                                                         </tr>

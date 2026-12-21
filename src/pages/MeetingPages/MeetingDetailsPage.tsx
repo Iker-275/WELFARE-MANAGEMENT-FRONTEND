@@ -34,8 +34,7 @@ import {
     getMeetingTypeLabel,
     getMeetingStatusLabel,
 } from "../../utils/meetingUtils";
-import { useAuth } from "../../hooks/useAuth";
-import { usePermissions } from "../../hooks/usePermission";
+
 import useAuthorization from "../../hooks/useAuthorization";
 
 function Detail({

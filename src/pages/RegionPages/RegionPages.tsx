@@ -20,7 +20,6 @@ export default function RegionsPage() {
 
   const {
     message,
-    loading,
     fetchRegions,
     clearMessage,
   } = useRegion();
