@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useNavigate,
 } from "react-router-dom";
@@ -23,6 +24,7 @@ const CreateMyNextOfKin = () => {
     createMyNextOfKin,
     loading,
     message,
+    messageType,
     clearMessage,
   } = useNextOfKin();
 
@@ -78,7 +80,7 @@ const CreateMyNextOfKin = () => {
             dark:hover:text-gray-200
           "
         >
-          ← Back to Profile
+          â† Back to Profile
         </button>
 
 
@@ -94,11 +96,12 @@ const CreateMyNextOfKin = () => {
       </div>
 
 
-      {message && (
-        <div className="rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-600">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
 
       <NextOfKinForm

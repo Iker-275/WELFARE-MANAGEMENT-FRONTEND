@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useEffect,
     useState,
@@ -103,18 +104,10 @@ export default function MeetingsPage() {
                     </Link>
                 </div>
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-lg bg-red-50
-                            p-4 text-sm text-red-600
-                            dark:bg-red-500/10
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 <ComponentCard title="Meeting Filters">
                     <MeetingFilters
@@ -146,7 +139,7 @@ export default function MeetingsPage() {
                                         pagination.page - 1
                                     ) *
                                     pagination.limit + 1
-                                }–${Math.min(
+                                }â€“${Math.min(
                                     pagination.page *
                                     pagination.limit,
                                     pagination.total,

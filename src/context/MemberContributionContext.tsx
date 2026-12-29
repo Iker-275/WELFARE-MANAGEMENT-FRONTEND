@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
     createContext,
@@ -36,11 +39,12 @@ type MemberContributionContextType = {
     pagination: Pagination | null;
     loading: boolean;
     message: string;
+    messageType: FeedbackType;
 
     totals: ContributionTotals | null;
     statusCounts: ContributionStatusCount[];
 
-    setMessage: (message: string) => void;
+    setMessage: (message: string, type?: FeedbackType) => void;
     clearMessage: () => void;
 
     fetchContributions: (
@@ -150,7 +154,7 @@ export const MemberContributionProvider = ({
 
     const [pagination, setPagination] = useState<Pagination | null>(null);
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState("");
+    const { message, messageType, setMessage } = useOperationMessage("");
 
     const [totals, setTotals] = useState<ContributionTotals | null>(null);
 
@@ -209,16 +213,16 @@ export const MemberContributionProvider = ({
                     await memberContributionService.getAll(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -251,16 +255,16 @@ export const MemberContributionProvider = ({
                     );
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -287,15 +291,15 @@ export const MemberContributionProvider = ({
                     );
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -324,16 +328,16 @@ export const MemberContributionProvider = ({
                     await memberContributionService.getOverdue(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -356,16 +360,16 @@ export const MemberContributionProvider = ({
                     await memberContributionService.getTotals(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setTotals(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -388,16 +392,16 @@ export const MemberContributionProvider = ({
                     await memberContributionService.getStatusCounts(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setStatusCounts(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -430,16 +434,16 @@ export const MemberContributionProvider = ({
                     );
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -472,16 +476,16 @@ export const MemberContributionProvider = ({
                     );
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -580,7 +584,7 @@ export const MemberContributionProvider = ({
                 const response =
                     await memberContributionService.generate(payload);
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 if (!response.success) {
                     return null;
@@ -590,7 +594,7 @@ export const MemberContributionProvider = ({
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -612,7 +616,7 @@ export const MemberContributionProvider = ({
                 const response =
                     await memberContributionService.generateBulk(payload);
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 if (!response.success) {
                     return null;
@@ -622,7 +626,7 @@ export const MemberContributionProvider = ({
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -639,6 +643,7 @@ export const MemberContributionProvider = ({
             action: () => Promise<{
                 success: boolean;
                 message: string;
+    messageType: FeedbackType;
             }>,
         ): Promise<boolean> => {
             setLoading(true);
@@ -646,7 +651,7 @@ export const MemberContributionProvider = ({
             try {
                 const response = await action();
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 if (!response.success) {
                     return false;
@@ -656,7 +661,7 @@ export const MemberContributionProvider = ({
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -732,7 +737,7 @@ export const MemberContributionProvider = ({
                 pagination,
                 loading,
                 message,
-
+                messageType,
                 totals,
                 statusCounts,
 

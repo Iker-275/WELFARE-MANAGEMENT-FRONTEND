@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useEffect, useState } from "react";
 
 import PageMeta from "../../components/common/PageMeta";
@@ -20,6 +21,7 @@ const AdminMemberStatementPage = () => {
     const {
         loading,
         message,
+        messageType,
         fetchMemberStatementPdf,
         clearMessage,
     } = useMemberStatementContext();
@@ -114,11 +116,11 @@ const AdminMemberStatementPage = () => {
                         </div>
 
                         {/* Messages */}
-                        {message && (
-                            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                                {message}
-                            </div>
-                        )}
+                        <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+/>
 
                         {/* Generate Button */}
                         {/* <div className="flex justify-end">

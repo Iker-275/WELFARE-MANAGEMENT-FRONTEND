@@ -196,9 +196,17 @@ export default function AdminNotificationDetailsPage() {
             <PageBreadcrumb pageTitle="Notification Details" />
 
             <div className="space-y-6">
-                <NotificationFeedback
+                {/* <NotificationFeedback
                     message={message}
                     error={error}
+                /> */}
+
+                <NotificationFeedback
+                    message={message}
+                    // messageType={messageType}
+                    error={error}
+                    onDismiss={clearMessage}
+                    onDismissError={clearMessage}
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -330,11 +338,10 @@ export default function AdminNotificationDetailsPage() {
                                     key={value}
                                     type="button"
                                     onClick={() => setTab(value)}
-                                    className={`border-b-2 px-4 py-3 text-sm font-medium ${
-                                        tab === value
+                                    className={`border-b-2 px-4 py-3 text-sm font-medium ${tab === value
                                             ? "border-brand-500 text-brand-500"
                                             : "border-transparent text-gray-500"
-                                    }`}
+                                        }`}
                                 >
                                     {label}
                                 </button>

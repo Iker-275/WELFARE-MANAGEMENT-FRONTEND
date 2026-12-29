@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 import {
     createContext,
     ReactNode,
@@ -32,6 +35,7 @@ interface PenaltyContextType {
     memberOutstanding: MemberOutstandingPenaltiesResponse["data"] | null;
     loading: boolean;
     message: string | null;
+    messageType: FeedbackType;
 
     fetchPenalties: (filters?: PenaltyFilters) => Promise<boolean>;
     fetchPenaltiesByMember: (
@@ -122,7 +126,7 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
         useState<MemberOutstandingPenaltiesResponse["data"] | null>(null);
 
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const { message, messageType, setMessage } = useOperationMessage(null);
 
     const lastListRequest = useRef<LastListRequest | null>(null);
 
@@ -136,7 +140,7 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
         }) => {
             setPenalties(response.data.items ?? []);
             setPagination(response.data.pagination ?? null);
-            if (response.message) setMessage(response.message);
+            
         },
         [],
     );
@@ -226,7 +230,7 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
                         }
 
                         if (!silent) {
-                            setMessage(outstandingResponse.message);
+                            setMessage(outstandingResponse.message, "error");
                         }
                         break;
                     }
@@ -234,7 +238,7 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
 
                 return true;
             } catch (error) {
-                if (!silent) setMessage(getApiError(error).message);
+                if (!silent) setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 if (!silent) setLoading(false);
@@ -347,10 +351,10 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
         try {
             const response = await penaltyApi.getById(id);
             setSelectedPenalty(response.data);
-            setMessage(response.message);
+            setMessage(response.message, response.success === true ? "success" : "error");
             return response.data;
         } catch (error) {
-            setMessage(getApiError(error).message);
+            setMessage(getApiError(error).message, "error");
             return null;
         } finally {
             setLoading(false);
@@ -364,10 +368,10 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
         try {
             const response = await penaltyApi.getBasicById(id);
             setSelectedPenalty(response.data);
-            setMessage(response.message);
+            setMessage(response.message, response.success === true ? "success" : "error");
             return response.data;
         } catch (error) {
-            setMessage(getApiError(error).message);
+            setMessage(getApiError(error).message, "error");
             return null;
         } finally {
             setLoading(false);
@@ -381,10 +385,10 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
         try {
             const response = await penaltyApi.getOutstanding(id);
             setOutstandingAmount(response.data);
-            setMessage(response.message);
+            setMessage(response.message, response.success === true ? "success" : "error");
             return response.data;
         } catch (error) {
-            setMessage(getApiError(error).message);
+            setMessage(getApiError(error).message, "error");
             return null;
         } finally {
             setLoading(false);
@@ -414,10 +418,10 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
 
                 await refreshLastList();
 
-                setMessage(response.message || fallbackMessage);
+                setMessage(response.message || fallbackMessage, response.success === true ? "success" : "error");
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -447,10 +451,10 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
                 setSelectedPenalty(response.data);
                 await refreshLastList();
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -470,11 +474,11 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
                 const response = await penaltyApi.generateBatch(payload);
 
                 await refreshLastList();
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -547,7 +551,7 @@ export const PenaltyProvider = ({ children }: PenaltyProviderProps) => {
                 memberOutstanding,
                 loading,
                 message,
-
+                messageType,
                 fetchPenalties,
                 fetchPenaltiesByMember,
                 fetchMemberOutstanding,

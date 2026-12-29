@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 import PageMeta from "../../../components/common/PageMeta";
 import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import ComponentCard from "../../../components/common/ComponentCard";
@@ -26,16 +26,25 @@ const MyContributionsPage = () => {
     fetchMemberByUserId,
   } = useMember();
 
+  // const {
+  //   pagination,
+  //   loading: contributionLoading,
+  //   fetchMemberContributionHistory,
+  // } = useMemberContributions();
+
   const {
     pagination,
     loading: contributionLoading,
+    // message: contributionMessage,
+    // messageType: contributionMessageType,
+    // clearMessage: clearContributionMessage,
     fetchMemberContributionHistory,
   } = useMemberContributions();
 
   const [filters, setFilters] =
     useState<MemberContributionFiltersType>({
       page: 1,
-    //   limit: 10,
+      //   limit: 10,
     });
 
   // Resolve the authenticated user's member record.
@@ -71,7 +80,7 @@ const MyContributionsPage = () => {
     const newFilters: MemberContributionFiltersType = {
       ...updatedFilters,
       page: 1,
-    //   limit: filters.limit ?? 10,
+      //   limit: filters.limit ?? 10,
     };
 
     setFilters(newFilters);
@@ -88,7 +97,7 @@ const MyContributionsPage = () => {
 
     const resetFilters: MemberContributionFiltersType = {
       page: 1,
-    //   limit: 10,
+      //   limit: 10,
     };
 
     setFilters(resetFilters);
@@ -114,7 +123,7 @@ const MyContributionsPage = () => {
     const newFilters: MemberContributionFiltersType = {
       ...filters,
       page: newPage,
-    //   limit: filters.limit ?? 10,
+      //   limit: filters.limit ?? 10,
     };
 
     setFilters(newFilters);
@@ -167,10 +176,13 @@ const MyContributionsPage = () => {
 
           {/* Member Error */}
           {!memberLoading && !selectedMember && (
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-              {memberMessage ||
-                "No member profile is linked to your account."}
-            </div>
+            <AlertMessage
+              message={
+                memberMessage ||
+                "No member profile is linked to your account."
+              }
+              type="error"
+            />
           )}
 
           {/* Member Contributions */}
@@ -184,6 +196,13 @@ const MyContributionsPage = () => {
                   onReset={handleResetFilters}
                 />
               </div>
+              {/* <AlertMessage
+                message={contributionMessage}
+                type={contributionMessageType}
+                onDismiss={clearContributionMessage}
+                className="mb-4"
+              /> */}
+
 
               {/* Contributions Table */}
               <MemberContributionTable
@@ -231,11 +250,10 @@ const MyContributionsPage = () => {
                       type="button"
                       onClick={() => handlePageChange(page)}
                       disabled={loading || page === currentPage}
-                      className={`min-w-9 rounded-lg border px-3 py-2 text-sm font-medium ${
-                        page === currentPage
-                          ? "border-brand-500 bg-brand-500 text-white"
-                          : "border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]"
-                      } disabled:cursor-not-allowed`}
+                      className={`min-w-9 rounded-lg border px-3 py-2 text-sm font-medium ${page === currentPage
+                        ? "border-brand-500 bg-brand-500 text-white"
+                        : "border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                        } disabled:cursor-not-allowed`}
                     >
                       {page}
                     </button>

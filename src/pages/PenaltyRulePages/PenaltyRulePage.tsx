@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -28,6 +29,7 @@ const PenaltyRulePage = () => {
     pagination,
     loading,
     message,
+    messageType,
     clearMessage,
     fetchPenaltyRules,
     activatePenaltyRule,
@@ -141,27 +143,19 @@ const PenaltyRulePage = () => {
         </ComponentCard>
 
         {/* Status Message */}
-        {message && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300">
-            <p>{message}</p>
-
-            <button
-              type="button"
-              onClick={clearMessage}
-              className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-              aria-label="Dismiss message"
-            >
-              ×
-            </button>
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
         {/* Penalty Rule Table */}
         <ComponentCard title="Penalty Rules">
           <PenaltyRuleTable
             penaltyRules={penaltyRules}
             loading={loading}
-            message={message}
+            message={null}
             onView={(rule) =>
               navigate(`/penalty-rules/${rule.id}`)
             }

@@ -1,4 +1,4 @@
-
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -32,13 +32,13 @@ const formatAmount = (amount: string | number, currency: string) => {
 
 const formatDate = (date?: string | null) => {
   if (!date) {
-    return "—";
+    return "â€”";
   }
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "—";
+    return "â€”";
   }
 
   return parsedDate.toLocaleString();
@@ -54,7 +54,7 @@ const DetailItem = ({
   <div>
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
-      {value ?? "—"}
+      {value ?? "â€”"}
     </p>
   </div>
 );
@@ -67,6 +67,7 @@ const ReceiptDetailPage = () => {
     selectedReceipt,
     loading,
     message,
+    messageType,
     fetchReceipt,
     fetchReceiptPdf,
     voidReceipt,
@@ -217,6 +218,7 @@ const ReceiptDetailPage = () => {
             {/* {message || "The requested receipt could not be found."} */}
             {sanitizeDisplayMessage(
     message,
+    // messageType,
     "The requested receipt could not be found.",
 )}
           </p>
@@ -236,7 +238,7 @@ const ReceiptDetailPage = () => {
   // const member = receipt.payment?.member;
   // const memberName = member?.user
   //   ? `${member.user.firstName} ${member.user.lastName}`
-  //   : "—";
+  //   : "â€”";
   const member = receipt.payment?.member;
 
 const memberName = getMemberFullName(member);
@@ -261,20 +263,12 @@ const memberPhone = getFirstDisplayValue([
       <PageBreadCrumb pageTitle="Receipt Details" />
 
       <div className="space-y-6">
-        {message && (
-          <div className="flex items-center justify-between rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-            {/* <span>{message}</span> */}
-            <span>{sanitizeDisplayMessage(message)}</span>
-
-            <button
-              type="button"
-              onClick={clearMessage}
-              className="font-medium hover:text-gray-900 dark:hover:text-white"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+        <AlertMessage
+    message={message ? sanitizeDisplayMessage(message) : null}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
         <ComponentCard title="Receipt Information">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -356,7 +350,7 @@ const memberPhone = getFirstDisplayValue([
               value={
                 receipt.generatedBy
                   ? `${receipt.generatedBy.firstName} ${receipt.generatedBy.lastName}`
-                  : "—"
+                  : "â€”"
               }
             />
           </div>
@@ -476,7 +470,7 @@ const memberPhone = getFirstDisplayValue([
                 value={
                   receipt.voidedBy
                     ? `${receipt.voidedBy.firstName} ${receipt.voidedBy.lastName}`
-                    : "—"
+                    : "â€”"
                 }
               />
             </div>

@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
     createContext,
@@ -25,6 +28,7 @@ interface PenaltyAdjustmentContextType {
     pagination: PenaltyAdjustmentPagination | null;
     loading: boolean;
     message: string | null;
+    messageType: FeedbackType;
 
     fetchPendingAdjustments: (
         filters?: PenaltyAdjustmentListFilters
@@ -80,7 +84,7 @@ export const PenaltyAdjustmentProvider = ({
         useState<PenaltyAdjustmentPagination | null>(null);
 
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const { message, messageType, setMessage } = useOperationMessage(null);
 
     const handleListResponse = useCallback(
         (data: PenaltyAdjustmentListData) => {
@@ -106,16 +110,16 @@ export const PenaltyAdjustmentProvider = ({
                 const response = await request();
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 handleListResponse(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -186,16 +190,16 @@ export const PenaltyAdjustmentProvider = ({
                     await penaltyAdjustmentService.getById(id);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setSelectedAdjustment(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -215,12 +219,12 @@ export const PenaltyAdjustmentProvider = ({
                     await penaltyAdjustmentService.create(data);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 setSelectedAdjustment(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 // Add the new adjustment to the current list if not already present.
                 setAdjustments((previous) => {
@@ -239,7 +243,7 @@ export const PenaltyAdjustmentProvider = ({
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -259,7 +263,7 @@ export const PenaltyAdjustmentProvider = ({
                     await penaltyAdjustmentService.approve(id);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
@@ -273,13 +277,13 @@ export const PenaltyAdjustmentProvider = ({
                     )
                 );
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
                 // Includes backend business-rule errors, such as
                 // a user attempting to approve their own adjustment.
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -304,7 +308,7 @@ export const PenaltyAdjustmentProvider = ({
                 pagination,
                 loading,
                 message,
-
+                messageType,
                 fetchPendingAdjustments,
                 fetchAdjustmentsByPenalty,
                 fetchAdjustmentsByType,

@@ -3,7 +3,7 @@ import PageMeta
 
 import DashboardFilterBar
     from "../../components/dashboard/runtime/DashboardFilterBar";
-
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import DashboardGrid
     from "../../components/dashboard/runtime/DashboardGrid";
 
@@ -147,39 +147,57 @@ export default function Home() {
                 {/* REQUEST ERROR */}
 
                 {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-xl border border-red-200
-                            bg-red-50 p-4
-                            dark:border-red-900
-                            dark:bg-red-500/10
-                        "
-                    >
-                        <p className="
-                            text-sm text-red-700
-                            dark:text-red-400
-                        ">
-                            {error}
-                        </p>
+    <div className="space-y-3">
 
-                        <button
-                            type="button"
-                            onClick={
-                                dashboard.selectedId
-                                    ? dashboard.refreshConfiguration
-                                    : dashboard.refreshDashboards
-                            }
-                            className="
-                                mt-2 text-sm font-medium
-                                text-red-600 underline
-                                dark:text-red-400
-                            "
-                        >
-                            Reload dashboard
-                        </button>
-                    </div>
-                )}
+        <AlertMessage
+            message={error}
+            type="error"
+        />
+
+        <div className="flex justify-end">
+
+            <button
+                type="button"
+                onClick={
+                    dashboard.selectedId
+                        ? dashboard.refreshConfiguration
+                        : dashboard.refreshDashboards
+                }
+                className="
+                    inline-flex items-center gap-2
+                    rounded-lg border border-gray-300
+                    bg-white px-4 py-2
+                    text-sm font-medium text-gray-700
+                    transition-colors hover:bg-gray-50
+                    dark:border-gray-700
+                    dark:bg-gray-900
+                    dark:text-gray-300
+                    dark:hover:bg-gray-800
+                "
+            >
+                <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M20 11a8 8 0 1 0-2.3 5.7L21 13" />
+
+                    <path d="M21 20v-7h-7" />
+                </svg>
+
+                Retry
+
+            </button>
+
+        </div>
+
+    </div>
+)}
 
                 {/* INITIAL LOADING */}
 

@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useNavigate,
   useParams,
@@ -21,6 +22,7 @@ const CreateNextOfKin = () => {
     createMemberNextOfKin,
     loading,
     message,
+    messageType,
     clearMessage,
   } = useNextOfKin();
 
@@ -75,11 +77,12 @@ const CreateNextOfKin = () => {
         </p>
       </div>
 
-      {message && (
-        <div className="rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-600">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
       <NextOfKinForm
         onSubmit={handleSubmit}

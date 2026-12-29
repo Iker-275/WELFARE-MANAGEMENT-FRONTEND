@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -16,6 +17,7 @@ export default function ForgotPassword() {
     forgotPassword,
     loading,
     message,
+    messageType,
     setMessage,
   } = useAuth();
 
@@ -32,7 +34,7 @@ export default function ForgotPassword() {
       identifier.trim();
 
     if (!trimmedIdentifier) {
-      setMessage("Email is required.");
+      setMessage("Email is required.", "error");
       return;
     }
 
@@ -42,13 +44,11 @@ export default function ForgotPassword() {
     });
 
     if (success) {
-      setMessage(
-        `OTP sent via ${
+      setMessage(`OTP sent via ${
           otpChannel === "EMAIL"
             ? "email"
             : "SMS"
-        }.`
-      );
+        }.`, "success");
 
       nav("/reset-password", {
         state: {
@@ -60,9 +60,7 @@ export default function ForgotPassword() {
       return;
     }
 
-    setMessage(
-      "Failed to send reset OTP. Please try again."
-    );
+    setMessage("Failed to send reset OTP. Please try again.", "error");
   };
 
   return (
@@ -71,11 +69,12 @@ export default function ForgotPassword() {
         Forgot Password
       </h2>
 
-      {message && (
-        <div className="mb-4 text-center text-sm text-gray-700">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={() => setMessage("")}
+    className="mb-4"
+/>
 
       <form
         onSubmit={handleSubmit}

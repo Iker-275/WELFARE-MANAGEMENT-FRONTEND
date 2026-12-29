@@ -1,7 +1,11 @@
 import { useState } from "react";
 
 import type { ReactNode } from "react";
+import AlertMessage from "./AlertMessage";
 
+import type {
+    FeedbackType,
+} from "./AlertMessage";
 import type { Pagination } from "../../types/SharedTypes";
 
 export const organizationInputClass =
@@ -13,36 +17,92 @@ export const organizationButtonClass =
 export const organizationSecondaryButtonClass =
     "rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium dark:border-gray-700 dark:text-gray-300 disabled:opacity-50";
 
+// export function OrganizationFeedback({
+//     message,
+//     error,
+// }: {
+//     message?: string | null;
+//     error?: string | null;
+// }) {
+//     if (!message && !error) {
+//         return null;
+//     }
+
+//     return (
+//         <div className="space-y-3">
+//             {message && (
+//                 <div
+//                     role="status"
+//                     className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-500/10 dark:text-green-400"
+//                 >
+//                     {message}
+//                 </div>
+//             )}
+
+//             {error && (
+//                 <div
+//                     role="alert"
+//                     className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-500/10 dark:text-red-400"
+//                 >
+//                     {error}
+//                 </div>
+//             )}
+//         </div>
+//     );
+// }
+
+export interface OrganizationFeedbackProps {
+    message?: string | null;
+
+    error?: string | null;
+
+    messageType?: FeedbackType;
+
+    onDismiss?: () => void;
+
+    onDismissError?: () => void;
+
+    className?: string;
+}
+
 export function OrganizationFeedback({
     message,
     error,
-}: {
-    message?: string | null;
-    error?: string | null;
-}) {
-    if (!message && !error) {
+    messageType = "success",
+    onDismiss,
+    onDismissError,
+    className = "",
+}: OrganizationFeedbackProps) {
+
+    const hasMessage =
+        Boolean(message?.trim());
+
+    const hasError =
+        Boolean(error?.trim());
+
+    if (!hasMessage && !hasError) {
         return null;
     }
 
     return (
-        <div className="space-y-3">
-            {message && (
-                <div
-                    role="status"
-                    className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-500/10 dark:text-green-400"
-                >
-                    {message}
-                </div>
+        <div className={`space-y-3 ${className}`}>
+
+            {hasMessage && (
+                <AlertMessage
+                    message={message}
+                    type={messageType}
+                    onDismiss={onDismiss}
+                />
             )}
 
-            {error && (
-                <div
-                    role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-500/10 dark:text-red-400"
-                >
-                    {error}
-                </div>
+            {hasError && (
+                <AlertMessage
+                    message={error}
+                    type="error"
+                    onDismiss={onDismissError}
+                />
             )}
+
         </div>
     );
 }

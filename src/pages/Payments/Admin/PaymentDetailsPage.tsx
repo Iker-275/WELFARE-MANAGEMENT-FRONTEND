@@ -1,3 +1,4 @@
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 import {
   getMemberFullName,
 } from "../../../utils/memberIdentityUtils";
@@ -49,11 +50,11 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null): string => {
-  if (!date) return "—";
+  if (!date) return "â€”";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "—";
+  if (Number.isNaN(parsedDate.getTime())) return "â€”";
 
   return parsedDate.toLocaleString("en-KE", {
     dateStyle: "medium",
@@ -73,7 +74,7 @@ const DetailItem = ({
 
     <p className="mt-1 break-words font-medium text-gray-800 dark:text-white">
       {value === null || value === undefined || value === ""
-        ? "—"
+        ? "â€”"
         : value}
     </p>
   </div>
@@ -87,6 +88,7 @@ const AdminPaymentDetailsPage = () => {
     selectedPayment,
     loading,
     message,
+    messageType,
     fetchPayment,
     completeManualPayment,
     clearMessage,
@@ -248,9 +250,11 @@ const AdminPaymentDetailsPage = () => {
         <PageBreadcrumb pageTitle="Payment Details" />
 
         <ComponentCard title="Payment Not Found">
-          {message && (
-            <p className="mb-4 text-sm text-red-500">{message}</p>
-          )}
+          <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
           <p className="text-sm text-gray-500 dark:text-gray-400">
             The requested payment could not be loaded.
@@ -310,11 +314,11 @@ const AdminPaymentDetailsPage = () => {
           </button>
         </div>
 
-        {message && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400">
-            {message}
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
         <ComponentCard title="Payment Overview">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -382,7 +386,7 @@ const AdminPaymentDetailsPage = () => {
               value={
                 payment.member?.status
                   ? formatStatus(payment.member.status)
-                  : "—"
+                  : "â€”"
               }
             />
           </div>
@@ -405,7 +409,7 @@ const AdminPaymentDetailsPage = () => {
               value={
                 payment.provider?.type
                   ? formatStatus(payment.provider.type)
-                  : "—"
+                  : "â€”"
               }
             />
           </div>
@@ -546,7 +550,7 @@ const AdminPaymentDetailsPage = () => {
                       </td>
 
                       <td className="px-4 py-3 text-red-500">
-                        {transaction.errorMessage ?? "—"}
+                        {transaction.errorMessage ?? "â€”"}
                       </td>
 
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
@@ -605,7 +609,7 @@ const AdminPaymentDetailsPage = () => {
                               allocation.currency ??
                               payment.currency,
                             )
-                            : "—"}
+                            : "â€”"}
                         </td>
 
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-400">

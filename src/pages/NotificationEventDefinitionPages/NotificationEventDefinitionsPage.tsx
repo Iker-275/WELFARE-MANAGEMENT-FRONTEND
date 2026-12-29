@@ -140,6 +140,14 @@ export default function NotificationEventDefinitionsPage() {
                 <NotificationFeedback
                     message={detail.message || list.message}
                     error={detail.error || list.error}
+                    onDismiss={() => {
+                        detail.clearMessage();
+                        list.clearMessage();
+                    }}
+                    onDismissError={() => {
+                        detail.clearMessage();
+                        list.clearMessage();
+                    }}
                 />
 
                 <div className="flex justify-end gap-3">

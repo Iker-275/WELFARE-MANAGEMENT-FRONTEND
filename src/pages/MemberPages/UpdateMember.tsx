@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 // import {
 //   useEffect,
@@ -236,7 +237,7 @@
 //             dark:hover:text-gray-200
 //           "
 //         >
-//           ← Back to Profile
+//           â† Back to Profile
 //         </button>
 
 //         <h1
@@ -639,7 +640,7 @@ export default function UpdateMember() {
                             text-gray-500
                         "
                     >
-                        ← Back to Profile
+                        â† Back to Profile
                     </button>
 
                     <h1 className="
@@ -653,7 +654,7 @@ export default function UpdateMember() {
                         mt-1 text-sm text-gray-500
                     ">
                         {getMemberFullName(member)}
-                        {" · "}
+                        {" Â· "}
                         {member.membershipNumber}
                     </p>
 
@@ -666,19 +667,10 @@ export default function UpdateMember() {
                 </div>
 
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-lg border border-red-200
-                            bg-red-50 p-4 text-sm text-red-700
-                            dark:border-red-900/40
-                            dark:bg-red-900/10
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
 
                 <MemberManagementForm

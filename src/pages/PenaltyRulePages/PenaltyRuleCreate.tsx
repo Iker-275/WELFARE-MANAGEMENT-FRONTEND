@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useNavigate } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
@@ -16,6 +17,7 @@ const PenaltyRuleCreate = () => {
   const {
     loading,
     message,
+    messageType,
     clearMessage,
     createPenaltyRule,
   } = usePenaltyRules();
@@ -59,20 +61,12 @@ const PenaltyRuleCreate = () => {
         </div>
 
         {/* Error Message */}
-        {message && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
-            <p>{message}</p>
-
-            <button
-              type="button"
-              onClick={clearMessage}
-              className="text-red-500 hover:text-red-700 dark:hover:text-red-300"
-              aria-label="Dismiss message"
-            >
-              ×
-            </button>
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
         {/* Form */}
         <ComponentCard title="Penalty Rule Details">

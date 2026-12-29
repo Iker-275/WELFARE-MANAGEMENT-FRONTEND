@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useLocation,
   useNavigate,
@@ -32,6 +33,7 @@ export default function ResetPassword() {
     resetPassword,
     loading,
     message,
+    messageType,
     setMessage,
   } = useAuth();
 
@@ -47,30 +49,22 @@ export default function ResetPassword() {
     e.preventDefault();
 
     if (!identifier) {
-      setMessage(
-        "Email is missing. Please restart the password reset process."
-      );
+      setMessage("Email is missing. Please restart the password reset process.", "error");
       return;
     }
 
     if (!otp || otp.length !== 6) {
-      setMessage(
-        "Enter the valid 6-digit OTP."
-      );
+      setMessage("Enter the valid 6-digit OTP.", "error");
       return;
     }
 
     if (!password || !confirmPassword) {
-      setMessage(
-        "Password fields are required."
-      );
+      setMessage("Password fields are required.", "error");
       return;
     }
 
     if (password !== confirmPassword) {
-      setMessage(
-        "Passwords do not match."
-      );
+      setMessage("Passwords do not match.", "error");
       return;
     }
 
@@ -83,9 +77,7 @@ export default function ResetPassword() {
       });
 
     if (success) {
-      setMessage(
-        "Password reset successful. Redirecting..."
-      );
+      setMessage("Password reset successful. Redirecting...", "success");
 
       setTimeout(() => {
         nav("/signin");
@@ -94,9 +86,7 @@ export default function ResetPassword() {
       return;
     }
 
-    setMessage(
-      "Password reset failed. Check the OTP or try again."
-    );
+    setMessage("Password reset failed. Check the OTP or try again.", "error");
   };
 
   if (!identifier) {
@@ -119,11 +109,12 @@ export default function ResetPassword() {
         Reset Password
       </h2>
 
-      {message && (
-        <div className="mb-4 text-center text-sm text-gray-700">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={() => setMessage("")}
+    className="mb-4"
+/>
 
       <div className="mb-4 text-center text-sm text-gray-500">
         Enter the 6-digit OTP sent via{" "}

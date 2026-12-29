@@ -228,9 +228,11 @@ export default function NotificationTriggerDetailsPage() {
 
             <div className="space-y-6">
                 <NotificationFeedback
-                    message={detail.message}
-                    error={detail.error}
-                />
+    message={detail.message}
+    error={detail.error}
+    onDismiss={detail.clearMessage}
+    onDismissError={detail.clearMessage}
+/>
 
                 <div className="flex justify-between gap-3">
                     <Link

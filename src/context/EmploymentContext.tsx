@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
   createContext,
@@ -36,6 +39,7 @@ interface EmploymentContextType {
   loading: boolean;
 
   message: string;
+  messageType: FeedbackType;
 
 
   // ============================================================
@@ -90,7 +94,7 @@ interface EmploymentContextType {
 
   clearSelectedEmployment: () => void;
 
-  setMessage: (message: string) => void;
+  setMessage: (message: string, type?: FeedbackType) => void;
 }
 
 
@@ -149,10 +153,7 @@ export const EmploymentProvider = ({
   ] = useState(false);
 
 
-  const [
-    message,
-    setMessageState,
-  ] = useState("");
+  const { message, messageType, setMessage: setMessageState } = useOperationMessage("");
 
 
   // ============================================================
@@ -172,10 +173,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to retrieve employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to retrieve employment information.", "error");
 
           return false;
         }
@@ -184,17 +183,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -203,7 +198,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -224,10 +219,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to create employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to create employment information.", "error");
 
           return false;
         }
@@ -236,17 +229,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -255,7 +244,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -276,10 +265,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to update employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to update employment information.", "error");
 
           return false;
         }
@@ -288,17 +275,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -307,7 +290,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -324,27 +307,21 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to delete employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to delete employment information.", "error");
 
           return false;
         }
 
         setMyEmployment(null);
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -353,7 +330,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -380,10 +357,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to create employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to create employment information.", "error");
 
           return false;
         }
@@ -396,17 +371,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -415,7 +386,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -436,10 +407,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to retrieve employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to retrieve employment information.", "error");
 
           return false;
         }
@@ -452,17 +421,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -471,7 +436,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -494,10 +459,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to update employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to update employment information.", "error");
 
           return false;
         }
@@ -510,17 +473,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -529,7 +488,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -550,10 +509,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Employment record not found."
-          );
+          setMessageState(response.message ||
+              "Employment record not found.", "error");
 
           return null;
         }
@@ -562,17 +519,13 @@ export const EmploymentProvider = ({
           response.data
         );
 
-        setMessageState(
-          response.message
-        );
+        
 
         return response.data;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return null;
 
@@ -581,7 +534,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -602,10 +555,8 @@ export const EmploymentProvider = ({
 
         if (!response.success) {
 
-          setMessageState(
-            response.message ||
-              "Failed to delete employment information."
-          );
+          setMessageState(response.message ||
+              "Failed to delete employment information.", "error");
 
           return false;
         }
@@ -614,17 +565,13 @@ export const EmploymentProvider = ({
 
         setSelectedEmployment(null);
 
-        setMessageState(
-          response.message
-        );
+        setMessageState(response.message || "Employment information updated successfully.", "success");
 
         return true;
 
       } catch (error) {
 
-        setMessageState(
-          getApiError(error).message
-        );
+        setMessageState(getApiError(error).message, "error");
 
         return false;
 
@@ -633,7 +580,7 @@ export const EmploymentProvider = ({
         setLoading(false);
       }
     },
-    []
+    [setMessageState]
   );
 
 
@@ -645,7 +592,7 @@ export const EmploymentProvider = ({
 
     setMessageState("");
 
-  }, []);
+  }, [setMessageState]);
 
 
   const clearSelectedEmployment = useCallback(() => {
@@ -656,12 +603,12 @@ export const EmploymentProvider = ({
 
 
   const setMessage = useCallback(
-    (value: string) => {
+    (value: string, type: FeedbackType = "info") => {
 
-      setMessageState(value);
+      setMessageState(value, type);
 
     },
-    []
+    [setMessageState]
   );
 
 
@@ -678,7 +625,7 @@ export const EmploymentProvider = ({
         selectedEmployment,
         loading,
         message,
-
+        messageType,
         // SELF-SERVICE
         getMyEmployment,
         createMyEmployment,

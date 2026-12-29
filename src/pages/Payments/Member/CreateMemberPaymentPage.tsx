@@ -1,3 +1,4 @@
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -48,6 +49,7 @@ const CreateMemberPaymentPage = () => {
     fetchPayment,
     loading,
     message,
+    messageType,
     clearMessage,
   } = usePayments();
 
@@ -152,11 +154,11 @@ const CreateMemberPaymentPage = () => {
               loading={loading || isInitiating}
             />
 
-            {message && (
-              <p className="mt-4 text-sm text-red-500">
-                {message}
-              </p>
-            )}
+            <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
           </ComponentCard>
         ) : (
           <>

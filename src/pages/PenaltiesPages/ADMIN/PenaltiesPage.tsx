@@ -30,6 +30,7 @@ const AdminPenaltiesPage = () => {
     pagination,
     loading,
     message,
+    messageType,
     fetchPenaltiesByRule,
     activatePenalty,
     payPenalty,
@@ -202,6 +203,8 @@ const AdminPenaltiesPage = () => {
                 penalties={penalties}
                 loading={loading}
                 message={message}
+                messageType={messageType}
+                onDismissMessage={clearMessage}
                 showMember
                 onView={handleView}
                 onActivate={handleActivate}

@@ -1,44 +1,116 @@
+import {
+    useEffect,
+    useState,
+} from "react";
+
 import { useNavigate } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
+
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+
+import AlertMessage from "../../components/customComponents/AlertMessage";
+
 import ContributionRuleForm from "../../components/customforms/ContributionRuleForm";
-import { useContributionRules } from "../../hooks/useContributionRules";
+
+import {
+    useContributionRules,
+} from "../../hooks/useContributionRules";
 
 const CreateContributionRulePage = () => {
-  const navigate = useNavigate();
 
-  const { createRule } = useContributionRules();
+    const navigate = useNavigate();
 
-  const handleSubmit = async (
-    payload: Parameters<typeof createRule>[0]
-  ) => {
-    const success = await createRule(payload);
+    const {
+        createRule,
+        message,
+        messageType,
+        clearMessage,
+    } = useContributionRules();
 
-    if (success) {
-      navigate("/contribution-rules");
-    }
+    const [submitting, setSubmitting] =
+        useState(false);
 
-    return success;
-  };
+    // ==================================================
+    // INITIALIZATION
+    // ==================================================
 
-  return (
-    <>
-      <PageMeta
-        title="Create Contribution Rule"
-        description="Create a new contribution rule."
-      />
+    useEffect(() => {
 
-      <PageBreadcrumb pageTitle="Create Contribution Rule" />
+        clearMessage();
 
-      <div className="space-y-6">
-        <ContributionRuleForm
-          mode="create"
-          onSubmit={handleSubmit}
-        />
-      </div>
-    </>
-  );
+    }, [clearMessage]);
+
+    // ==================================================
+    // SUBMIT
+    // ==================================================
+
+    const handleSubmit = async (
+        payload: Parameters<typeof createRule>[0],
+    ): Promise<boolean> => {
+
+        if (submitting) {
+            return false;
+        }
+
+        setSubmitting(true);
+
+        clearMessage();
+
+        try {
+
+            const success =
+                await createRule(payload);
+
+            if (success) {
+
+                navigate("/contribution-rules", {
+                    replace: true,
+                });
+            }
+
+            return success;
+
+        } finally {
+
+            setSubmitting(false);
+        }
+    };
+
+    // ==================================================
+    // RENDER
+    // ==================================================
+
+    return (
+        <>
+            <PageMeta
+                title="Create Contribution Rule"
+                description="Create a new contribution rule."
+            />
+
+            <PageBreadcrumb
+                pageTitle="Create Contribution Rule"
+                backTo="/contribution-rules"
+                backLabel="Back to Contribution Rules"
+                hideBack={submitting}
+            />
+
+            <div className="space-y-6">
+
+                <AlertMessage
+                    message={message}
+                    type={messageType}
+                    onDismiss={clearMessage}
+                />
+
+                <ContributionRuleForm
+                    mode="create"
+                    onSubmit={handleSubmit}
+                />
+
+            </div>
+        </>
+    );
 };
 
 export default CreateContributionRulePage;

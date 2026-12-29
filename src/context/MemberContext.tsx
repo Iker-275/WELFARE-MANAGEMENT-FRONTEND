@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
   createContext,
@@ -29,10 +32,9 @@ interface MemberContextType {
 
   loading: boolean;
   message: string;
+  messageType: FeedbackType;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 
   fetchMembers: (
     filters?: MemberFilters
@@ -115,8 +117,7 @@ export const MemberProvider = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
   /**
    * Fetch members
@@ -151,9 +152,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -194,9 +193,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         setSelectedMember(null);
 
@@ -237,9 +234,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         setMemberProfile(null);
 
@@ -282,9 +277,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         setSelectedMember(null);
 
@@ -320,17 +313,13 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -360,9 +349,7 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         /**
          * Refresh selected member only.
@@ -384,9 +371,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -417,9 +402,7 @@ export const MemberProvider = ({
             memberId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         const updatedMember =
           await memberService.getById(
@@ -434,9 +417,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -469,9 +450,7 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         const updatedMember =
           await memberService.getById(
@@ -486,9 +465,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -521,9 +498,7 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         const updatedMember =
           await memberService.getById(
@@ -538,9 +513,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -573,9 +546,7 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         const updatedMember =
           await memberService.getById(
@@ -590,9 +561,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -625,9 +594,7 @@ export const MemberProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         const updatedMember =
           await memberService.getById(
@@ -642,9 +609,7 @@ export const MemberProvider = ({
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -674,7 +639,7 @@ export const MemberProvider = ({
 
         loading,
         message,
-
+        messageType,
         setMessage,
 
         fetchMembers,

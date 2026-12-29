@@ -391,6 +391,7 @@ function ScheduleDetails({
                         validationError ||
                         scheduleResource.error
                     }
+                    onDismiss={scheduleResource.clearMessage}
                 />
 
                 <ComponentCard title="Schedule information">
@@ -904,10 +905,7 @@ function ScheduleDetails({
                     </ComponentCard>
                 )}
 
-                <NotificationFeedback
-                    message={scheduleResource.message}
-                    error={scheduleResource.error}
-                />
+                
             </div>
         </>
     );

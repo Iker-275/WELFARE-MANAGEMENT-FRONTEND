@@ -239,13 +239,18 @@ export default function NotificationTriggerBuilderPage() {
             <PageBreadcrumb pageTitle="Trigger Version Builder" />
 
             <div className="space-y-6">
-                <NotificationFeedback
-                    message={versionResource.message}
-                    error={
-                        versionResource.error ||
-                        triggerResource.error
-                    }
-                />
+               <NotificationFeedback
+    message={versionResource.message}
+    error={
+        versionResource.error ||
+        triggerResource.error
+    }
+    onDismiss={versionResource.clearMessage}
+    onDismissError={() => {
+        versionResource.clearMessage();
+        triggerResource.clearMessage();
+    }}
+/>
 
                 <div className="flex flex-wrap justify-between gap-3">
                     <Link

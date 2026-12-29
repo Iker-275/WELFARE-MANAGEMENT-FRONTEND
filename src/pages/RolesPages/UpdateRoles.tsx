@@ -1,141 +1,131 @@
-
 import {
-  useEffect,
-  useState,
+    useEffect,
+    useState,
 } from "react";
 
-import {
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useParams } from "react-router-dom";
 
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import RoleForm from "../../components/customforms/RolesForm";
 
 import { useRoles } from "../../hooks/useRoles";
 
-import {
-  Role,
-  UpdateRolePayload,
+import type {
+    Role,
+    UpdateRolePayload,
 } from "../../types/RoleType";
 
 export default function UpdateRole() {
-  const { id } =
-    useParams<{
-      id: string;
-    }>();
+    const { id } = useParams<{ id: string }>();
 
-  const navigate =
-    useNavigate();
+    const {
+        fetchRole,
+        updateRole,
+        loading,
+        message,
+        messageType,
+        clearMessage,
+    } = useRoles();
 
-  const {
-    fetchRole,
-    updateRole,
-    loading,
-    message,
-    clearMessage,
-  } = useRoles();
+    const [role, setRole] =
+        useState<Role | null>(null);
 
-  const [role, setRole] =
-    useState<Role | null>(null);
+    const [pageLoading, setPageLoading] =
+        useState(true);
 
-  const [pageLoading, setPageLoading] =
-    useState(true);
+    useEffect(() => {
+        let active = true;
 
-  useEffect(() => {
-    if (!id) {
-      navigate("/roles");
-      return;
-    }
+        clearMessage();
+        setRole(null);
+        setPageLoading(true);
 
-    let mounted = true;
+        const loadRole = async () => {
+            if (!id) {
+                setPageLoading(false);
+                return;
+            }
 
-    const loadRole = async () => {
-      setPageLoading(true);
+            const result = await fetchRole(id);
 
-      const result =
-        await fetchRole(id);
+            if (active) {
+                setRole(result);
+                setPageLoading(false);
+            }
+        };
 
-      if (mounted) {
-        setRole(result);
-        setPageLoading(false);
-      }
+        void loadRole();
+
+        return () => {
+            active = false;
+            clearMessage();
+        };
+    }, [id, fetchRole, clearMessage]);
+
+    const handleUpdate = async (
+        data: UpdateRolePayload,
+    ) => {
+        if (!id) {
+            return;
+        }
+
+        clearMessage();
+
+        await updateRole(id, data);
     };
 
-    void loadRole();
-
-    return () => {
-      mounted = false;
-    };
-  }, [
-    id,
-    fetchRole,
-    navigate,
-  ]);
-
-  const handleUpdate = async (
-    data: UpdateRolePayload
-  ) => {
-    if (!id) {
-      return;
-    }
-
-    clearMessage();
-
-    const success =
-      await updateRole(
-        id,
-        data
-      );
-
-    if (success) {
-      navigate("/roles");
-    }
-  };
-
-  if (pageLoading) {
     return (
-      <div className="py-10 text-center">
-        Loading role...
-      </div>
+        <>
+            <PageMeta
+                title="Update Role"
+                description="Update an existing system role."
+            />
+
+            <PageBreadcrumb
+                pageTitle="Update Role"
+                backTo="/roles"
+                backLabel="Back to Roles"
+            />
+
+            <div className="space-y-6">
+                <AlertMessage
+                    message={message}
+                    type={messageType}
+                    onDismiss={clearMessage}
+                />
+
+                {pageLoading ? (
+                    <div
+                        role="status"
+                        className="py-10 text-center text-sm text-gray-500 dark:text-gray-400"
+                    >
+                        Loading role...
+                    </div>
+                ) : !role ? (
+                    <AlertMessage
+                        message={
+                            message
+                                ? undefined
+                                : "Role not found."
+                        }
+                        type="error"
+                    />
+                ) : (
+                    <RoleForm
+                        mode="edit"
+                        loading={loading}
+                        initialData={{
+                            name: role.name,
+                            isSystem: role.isSystem,
+                            description:
+                                role.description ?? "",
+                        }}
+                        onSubmit={handleUpdate}
+                    />
+                )}
+            </div>
+        </>
     );
-  }
-
-  if (!role) {
-    return (
-      <div className="py-10 text-center">
-        <p className="text-sm text-red-500">
-          Role not found.
-        </p>
-
-        {message && (
-          <p className="mt-2 text-sm text-gray-600">
-            {message}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <RoleForm
-        mode="edit"
-        loading={loading}
-        initialData={{
-          name: role.name,
-          isSystem: role.isSystem,
-          description:
-            role.description ?? "",
-        }}
-        onSubmit={handleUpdate}
-      />
-
-      {message && (
-        <div className="mt-4 text-sm">
-          {message}
-        </div>
-      )}
-    </>
-  );
 }
-

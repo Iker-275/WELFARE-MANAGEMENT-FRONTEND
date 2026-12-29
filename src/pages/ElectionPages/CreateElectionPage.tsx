@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -65,14 +66,10 @@ export default function CreateElectionPage() {
             <PageBreadcrumb pageTitle="Create Election" />
 
             <div className="space-y-6">
-                {error && (
-                    <div
-                        role="alert"
-                        className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 <ComponentCard title="Election Information">
                     <ElectionForm

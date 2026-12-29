@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useEffect,
 } from "react";
@@ -58,7 +59,7 @@ function Detail({
                 font-medium text-gray-800
                 dark:text-white/90
             ">
-                {value ?? "—"}
+                {value ?? "â€”"}
             </p>
         </div>
     );
@@ -155,34 +156,18 @@ export default function MeetingDetailsPage() {
                         text-brand-500
                     "
                 >
-                    ← Back to Meetings
+                    â† Back to Meetings
                 </Link>
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-lg bg-red-50
-                            p-4 text-sm text-red-600
-                            dark:bg-red-500/10
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
-                {message && (
-                    <div
-                        role="status"
-                        className="
-                            rounded-lg bg-green-50
-                            p-4 text-sm text-green-700
-                            dark:bg-green-500/10
-                        "
-                    >
-                        {message}
-                    </div>
-                )}
+                <AlertMessage
+    message={message}
+    type="success"
+/>
 
                 <ComponentCard title="Meeting Overview">
                     <div className="
@@ -292,7 +277,7 @@ export default function MeetingDetailsPage() {
                                     ]
                                         .filter(Boolean)
                                         .join(" ")
-                                    : "—"
+                                    : "â€”"
                             }
                         />
                     </div>
@@ -464,7 +449,7 @@ export default function MeetingDetailsPage() {
                                         {item.previousStatus
                                             ? `${getMeetingStatusLabel(
                                                 item.previousStatus,
-                                            )} → `
+                                            )} â†’ `
                                             : ""}
 
                                         {getMeetingStatusLabel(

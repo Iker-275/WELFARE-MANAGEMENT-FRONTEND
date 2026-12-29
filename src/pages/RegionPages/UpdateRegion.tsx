@@ -1,123 +1,162 @@
 import {
-  useEffect,
-  useState,
+    useEffect,
+    useState,
 } from "react";
 
 import {
-  useNavigate,
-  useParams,
+    useNavigate,
+    useParams,
 } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 import RegionForm from "../../components/customforms/RegionForm";
 
 import { useRegion } from "../../hooks/useRegion";
 
-import {
-  Region,
-  UpdateRegionDto,
+import type {
+    Region,
+    UpdateRegionDto,
 } from "../../types/RegionType";
 
 export default function UpdateRegion() {
-  const { id } =
-    useParams<{ id: string }>();
 
-  const navigate =
-    useNavigate();
+    const { id } =
+        useParams<{ id: string }>();
 
-  const {
-    fetchRegion,
-    updateRegion,
-    loading,
-    message,
-    clearMessage,
-  } = useRegion();
+    const navigate = useNavigate();
 
-  const [region, setRegion] =
-    useState<Region | null>(null);
+    const {
+        fetchRegion,
+        updateRegion,
+        loading,
+        message,
+        messageType,
+        clearMessage,
+    } = useRegion();
 
-  const [loadingRegion, setLoadingRegion] =
-    useState(true);
+    const [region, setRegion] =
+        useState<Region | null>(null);
 
-  useEffect(() => {
-    if (!id) {
-      return;
-    }
+    const [loadingRegion, setLoadingRegion] =
+        useState(true);
 
-    let mounted = true;
+    useEffect(() => {
 
-    const loadRegion =
-      async () => {
-        setLoadingRegion(true);
+        let mounted = true;
 
-        const result =
-          await fetchRegion(id);
+        clearMessage();
+        setRegion(null);
 
-        if (mounted) {
-          setRegion(result);
-          setLoadingRegion(false);
+        if (!id) {
+
+            setLoadingRegion(false);
+
+            return;
         }
-      };
 
-    loadRegion();
+        const loadRegion = async () => {
 
-    return () => {
-      mounted = false;
-    };
-  }, [
-    id,
-    fetchRegion,
-  ]);
+            setLoadingRegion(true);
 
-  const handleUpdate = async (
-    data: UpdateRegionDto
-  ) => {
-    if (!id) {
-      return;
-    }
+            const result =
+                await fetchRegion(id);
 
-    clearMessage();
+            if (mounted) {
 
-    const success =
-      await updateRegion(
+                setRegion(result);
+                setLoadingRegion(false);
+            }
+        };
+
+        void loadRegion();
+
+        return () => {
+            mounted = false;
+        };
+
+    }, [
         id,
-        data
-      );
+        fetchRegion,
+        clearMessage,
+    ]);
 
-    if (success) {
-      navigate("/regions");
-    }
-  };
+    const handleUpdate = async (
+        data: UpdateRegionDto,
+    ) => {
 
-  if (
-    loadingRegion ||
-    !region
-  ) {
+        if (!id) {
+            return;
+        }
+
+        clearMessage();
+
+        const success =
+            await updateRegion(id, data);
+
+        if (success) {
+            navigate("/regions");
+        }
+    };
+
     return (
-      <div className="p-6">
-        Loading region...
-      </div>
+        <>
+            <PageMeta
+                title="Update Region"
+                description="Update an existing organization region."
+            />
+
+            <PageBreadcrumb
+                pageTitle="Update Region"
+                backTo="/regions"
+                backLabel="Back to Regions"
+            />
+
+            <div className="space-y-5">
+
+                <AlertMessage
+                    message={message}
+                    type={messageType}
+                    onDismiss={clearMessage}
+                />
+
+                {loadingRegion ? (
+
+                    <div
+                        role="status"
+                        className="py-10 text-center text-sm text-gray-500 dark:text-gray-400"
+                    >
+                        Loading region...
+                    </div>
+
+                ) : !region ? (
+
+                    !message && (
+                        <AlertMessage
+                            message="Region not found."
+                            type="error"
+                        />
+                    )
+
+                ) : (
+
+                    <RegionForm
+                        mode="edit"
+                        loading={loading}
+                        initialData={{
+                            name: region.name,
+                            code: region.code ?? "",
+                            description:
+                                region.description ?? "",
+                        }}
+                        onSubmit={handleUpdate}
+                    />
+
+                )}
+
+            </div>
+        </>
     );
-  }
-
-  return (
-    <>
-      <RegionForm
-        mode="edit"
-        loading={loading}
-        initialData={{
-          name: region.name,
-          code: region.code ?? "",
-          description:
-            region.description ?? "",
-        }}
-        onSubmit={handleUpdate}
-      />
-
-      {message && (
-        <div className="mt-4 text-sm">
-          {message}
-        </div>
-      )}
-    </>
-  );
 }

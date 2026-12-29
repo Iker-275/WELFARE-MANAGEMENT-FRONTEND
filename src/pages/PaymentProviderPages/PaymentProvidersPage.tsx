@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -19,6 +20,7 @@ const PaymentProvidersPage = () => {
     pagination,
     loading,
     message,
+    messageType,
     fetchProviders,
   } = usePaymentProviders();
 
@@ -96,11 +98,11 @@ const PaymentProvidersPage = () => {
           </div>
 
           {/* API Message */}
-          {message && (
-            <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300">
-              {message}
-            </div>
-          )}
+          {/* <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/> */}
 
           {/* Providers Table */}
           <PaymentProviderTable onEdit={handleEdit} />
@@ -110,7 +112,7 @@ const PaymentProvidersPage = () => {
             <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-800 sm:flex-row">
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Page {pagination.page} of {pagination.totalPages}
-                {" · "}
+                {" Â· "}
                 {pagination.total} records
               </p>
 

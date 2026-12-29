@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 // import {
 //   createContext,
@@ -695,10 +698,9 @@ interface UserContextType {
   loading: boolean;
 
   message: string;
+  messageType: FeedbackType;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 
   fetchUsers: (
     filters?: UserFilters
@@ -769,8 +771,7 @@ export const UserProvider = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
   /*
    * ============================================================
@@ -795,9 +796,7 @@ export const UserProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message
-          );
+          setMessage(response.message, response.success === true ? "success" : "error");
 
           return false;
         }
@@ -818,9 +817,7 @@ export const UserProvider = ({
             1,
         });
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
@@ -829,9 +826,7 @@ export const UserProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -866,9 +861,7 @@ export const UserProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message
-          );
+          setMessage(response.message, response.success === true ? "success" : "error");
 
           return null;
         }
@@ -877,9 +870,7 @@ export const UserProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return response.data;
 
@@ -888,9 +879,7 @@ export const UserProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         setSelectedUser(null);
 
@@ -931,9 +920,7 @@ export const UserProvider = ({
 
           if (!response.success) {
 
-            setMessage(
-              response.message
-            );
+            setMessage(response.message, response.success === true ? "success" : "error");
 
             return null;
           }
@@ -942,9 +929,7 @@ export const UserProvider = ({
             response.data
           );
 
-          setMessage(
-            response.message
-          );
+          setMessage(response.message, response.success === true ? "success" : "error");
 
           return response.data;
 
@@ -953,9 +938,7 @@ export const UserProvider = ({
           const apiError =
             getApiError(error);
 
-          setMessage(
-            apiError.message
-          );
+          setMessage(apiError.message, "error");
 
           return null;
 
@@ -988,9 +971,7 @@ export const UserProvider = ({
 
           if (!response.success) {
 
-            setMessage(
-              response.message
-            );
+            setMessage(response.message, response.success === true ? "success" : "error");
 
             return false;
           }
@@ -999,9 +980,7 @@ export const UserProvider = ({
             response.data
           );
 
-          setMessage(
-            response.message
-          );
+          setMessage(response.message, response.success === true ? "success" : "error");
 
           return true;
 
@@ -1010,9 +989,7 @@ export const UserProvider = ({
           const apiError =
             getApiError(error);
 
-          setMessage(
-            apiError.message
-          );
+          setMessage(apiError.message, "error");
 
           return false;
 
@@ -1047,9 +1024,7 @@ export const UserProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -1066,9 +1041,7 @@ export const UserProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -1101,9 +1074,7 @@ export const UserProvider = ({
             userId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -1120,9 +1091,7 @@ export const UserProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -1155,9 +1124,7 @@ export const UserProvider = ({
             userId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -1172,9 +1139,7 @@ export const UserProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -1213,7 +1178,7 @@ export const UserProvider = ({
         loading,
 
         message,
-
+        messageType,
         setMessage,
 
         fetchUsers,

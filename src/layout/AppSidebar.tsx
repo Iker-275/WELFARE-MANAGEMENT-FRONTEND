@@ -8,14 +8,12 @@ import {
 } from "react";
 
 import { Link, useLocation } from "react-router-dom";
-
 import {
     ChevronDownIcon,
-    GridIcon,
     HorizontaLDots,
-    BoxCubeIcon,
-    UserCircleIcon,
 } from "../icons";
+
+import { ModuleIcon } from "../icons/ModuleIcons";
 
 import { useSidebar } from "../context/SidebarContext";
 import { useAuth } from "../hooks/useAuth";
@@ -34,7 +32,7 @@ import {
 import {
     usePendingClaimApprovalCount,
 } from "../hooks/usePendingClaimApprovalCount";
-import { GrabIcon } from "lucide-react";
+
 // ======================================================
 // TYPES
 // ======================================================
@@ -64,44 +62,404 @@ type OpenSubmenu = {
 // MAIN NAVIGATION
 // ======================================================
 
+// const navItems: NavItem[] = [
+//     {
+//         icon: <GridIcon />,
+//         name: "Dashboard",
+//         path: "/",
+//     },
+//     {
+//         icon: <UserCircleIcon />,
+//         name: "My Profile",
+//         path: "/profile",
+//     },
+//     {
+//         icon: <GridIcon />,
+//         name: "Users",
+//         path: "/users",
+//     },
+//     {
+//         icon: <GridIcon />,
+//         name: "Imports",
+//         path: "/imports",
+//     },
+//     {
+//         icon: <UserCircleIcon />,
+//         name: "Members",
+//         path: "/members",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "Roles",
+//         path: "/roles",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "Permissions",
+//         path: "/permissions",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "Regions",
+//         path: "/regions",
+//     },
+
+//     // ==================================================
+//     // CONTRIBUTIONS
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Contributions",
+//         subItems: [
+//             {
+//                 name: "Contribution Plans",
+//                 path: "/contribution-plans",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Contribution Rules",
+//                 path: "/contribution-rules",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Contribution Periods",
+//                 path: "/contribution-periods",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Member Contributions",
+//                 path: "/member-contributions",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // PAYMENTS
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Payments",
+//         subItems: [
+//             {
+//                 name: "Payment Providers",
+//                 path: "/payment-providers",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Payments",
+//                 path: "/payments",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // PENALTIES
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Penalty",
+//         subItems: [
+//             {
+//                 name: "Penalty Rules",
+//                 path: "/penalty-rules",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Penalties",
+//                 path: "/penalties",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Penalty Adjustments",
+//                 path: "/penalty-adjustments",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // PERSONAL FINANCIAL MANAGEMENT
+//     // ==================================================
+
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "My Contributions",
+//         path: "/my-contributions",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "My Payments",
+//         path: "/member-payments",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "My Penalties",
+//         path: "/my-penalties",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "Receipts",
+//         path: "/receipts",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "Member Statements",
+//         path: "/member-statements",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "My Statement",
+//         path: "/my-statement",
+//     },
+//     {
+//         icon: <BoxCubeIcon />,
+//         name: "My Claims",
+//         path: "/my-claims",
+
+//     },
+
+//     // ==================================================
+//     // ORGANIZATION MANAGEMENT
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Organization Management",
+//         subItems: [
+//             {
+//                 name: "Organization Positions",
+//                 path: "/organization-positions",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Organization Assignments",
+//                 path: "/organization-assignments",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Resolve Approvers",
+//                 path: "/organization-assignments/resolve",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // WELFARE MANAGEMENT
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Welfare Management",
+//         subItems: [
+//             {
+//                 name: "Approval Workflows",
+//                 path: "/welfare-workflows",
+//                 pro: false,
+//             },
+
+//             {
+//                 name: "My Pending Approvals",
+//                 path: "/my-claim-approvals",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Manage Claims",
+//                 path: "/admin-claims",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Claim Disbursements",
+//                 path: "/welfare-disbursements",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // PERSONAL NOTIFICATIONS
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "My Notifications",
+//         path: "/my-notifications",
+//     },
+
+//     // ==================================================
+//     // NOTIFICATION MANAGEMENT
+//     // ==================================================
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Notification Management",
+//         subItems: [
+//             {
+//                 name: "All Notifications",
+//                 path: "/admin-notifications",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Create Notification",
+//                 path: "/admin-notifications/create",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Notification Templates",
+//                 path: "/notification-templates",
+//                 pro: false,
+//             },
+
+//             {
+//                 name: "Event Definitions",
+//                 path: "/notification-event-definitions",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Notification Triggers",
+//                 path: "/notification-triggers",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Notification Schedules",
+//                 path: "/notification-schedules",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Event Monitoring",
+//                 path: "/notification-events",
+//                 pro: false,
+//             },
+//         ],
+//     },
+//     {
+//         name: "Meetings",
+//         icon: <GrabIcon />,
+//         subItems: [
+//             {
+//                 name: "All Meetings",
+//                 path: "/meetings",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Create Meeting",
+//                 path: "/meetings/create",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     {
+//         icon: <GridIcon />,
+//         name: "Meetings",
+//         subItems: [
+//             {
+//                 name: "My Meetings",
+//                 path: "/my-meetings",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Meeting Minutes",
+//                 path: "/my-meeting-minutes",
+//                 pro: false,
+//             },
+//         ],
+//     },
+
+//     // ==================================================
+//     // ELECTION MANAGEMENT
+//     // ==================================================
+
+//     {
+//         name: "Elections",
+//         icon: <GridIcon />,
+//         subItems: [
+//             {
+//                 name: "All Elections",
+//                 path: "/elections",
+//                 pro: false,
+//             },
+//             {
+//                 name: "Create Election",
+//                 path: "/elections/create",
+//                 pro: false,
+//             },
+//         ],
+//     },
+//     {
+//         icon: <GridIcon />,
+
+//         name: "Member Elections",
+
+//         subItems: [
+//             {
+//                 name: "My Elections",
+//                 path: "/my-elections",
+//                 pro: false,
+//             },
+//         ],
+//     },
+//     {
+//         icon: <GridIcon />,
+//         name: "Dashboard Management",
+
+//         subItems: [
+//             {
+//                 name: "Manage Dashboards",
+//                 path: "/admin/dashboards",
+//                 pro: false,
+//             },
+//         ],
+//     },
+// ];
+
 const navItems: NavItem[] = [
+    // ==================================================
+    // GENERAL MANAGEMENT
+    // ==================================================
+
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="dashboard" />,
         name: "Dashboard",
         path: "/",
     },
     {
-        icon: <UserCircleIcon />,
+        icon: <ModuleIcon name="profile" />,
         name: "My Profile",
         path: "/profile",
     },
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="users" />,
         name: "Users",
         path: "/users",
     },
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="imports" />,
         name: "Imports",
         path: "/imports",
     },
     {
-        icon: <UserCircleIcon />,
+        icon: <ModuleIcon name="members" />,
         name: "Members",
         path: "/members",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="roles" />,
         name: "Roles",
         path: "/roles",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="permissions" />,
         name: "Permissions",
         path: "/permissions",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="regions" />,
         name: "Regions",
         path: "/regions",
     },
@@ -111,7 +469,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="contributions" />,
         name: "Contributions",
         subItems: [
             {
@@ -142,7 +500,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="payments" />,
         name: "Payments",
         subItems: [
             {
@@ -163,8 +521,8 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
-        name: "Penalty",
+        icon: <ModuleIcon name="penalties" />,
+        name: "Penalties",
         subItems: [
             {
                 name: "Penalty Rules",
@@ -189,40 +547,39 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="myContributions" />,
         name: "My Contributions",
         path: "/my-contributions",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="myPayments" />,
         name: "My Payments",
         path: "/member-payments",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="myPenalties" />,
         name: "My Penalties",
         path: "/my-penalties",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="receipts" />,
         name: "Receipts",
         path: "/receipts",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="memberStatements" />,
         name: "Member Statements",
         path: "/member-statements",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="myStatement" />,
         name: "My Statement",
         path: "/my-statement",
     },
     {
-        icon: <BoxCubeIcon />,
+        icon: <ModuleIcon name="myClaims" />,
         name: "My Claims",
         path: "/my-claims",
-
     },
 
     // ==================================================
@@ -230,7 +587,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="organization" />,
         name: "Organization Management",
         subItems: [
             {
@@ -256,7 +613,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="welfare" />,
         name: "Welfare Management",
         subItems: [
             {
@@ -264,7 +621,6 @@ const navItems: NavItem[] = [
                 path: "/welfare-workflows",
                 pro: false,
             },
-
             {
                 name: "My Pending Approvals",
                 path: "/my-claim-approvals",
@@ -288,7 +644,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="myNotifications" />,
         name: "My Notifications",
         path: "/my-notifications",
     },
@@ -298,7 +654,7 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="notifications" />,
         name: "Notification Management",
         subItems: [
             {
@@ -316,7 +672,6 @@ const navItems: NavItem[] = [
                 path: "/notification-templates",
                 pro: false,
             },
-
             {
                 name: "Event Definitions",
                 path: "/notification-event-definitions",
@@ -339,9 +694,14 @@ const navItems: NavItem[] = [
             },
         ],
     },
+
+    // ==================================================
+    // MEETING MANAGEMENT
+    // ==================================================
+
     {
-        name: "Meetings",
-        icon: <GrabIcon />,
+        icon: <ModuleIcon name="meetings" />,
+        name: "Meeting Management",
         subItems: [
             {
                 name: "All Meetings",
@@ -356,9 +716,13 @@ const navItems: NavItem[] = [
         ],
     },
 
+    // ==================================================
+    // MEMBER MEETINGS
+    // ==================================================
+
     {
-        icon: <GridIcon />,
-        name: "Meetings",
+        icon: <ModuleIcon name="memberMeetings" />,
+        name: "Member Meetings",
         subItems: [
             {
                 name: "My Meetings",
@@ -378,8 +742,8 @@ const navItems: NavItem[] = [
     // ==================================================
 
     {
-        name: "Elections",
-        icon: <GridIcon />,
+        icon: <ModuleIcon name="elections" />,
+        name: "Election Management",
         subItems: [
             {
                 name: "All Elections",
@@ -393,11 +757,14 @@ const navItems: NavItem[] = [
             },
         ],
     },
+
+    // ==================================================
+    // MEMBER ELECTIONS
+    // ==================================================
+
     {
-        icon: <GridIcon />,
-
+        icon: <ModuleIcon name="memberElections" />,
         name: "Member Elections",
-
         subItems: [
             {
                 name: "My Elections",
@@ -406,10 +773,14 @@ const navItems: NavItem[] = [
             },
         ],
     },
-    {
-        icon: <GridIcon />,
-        name: "Dashboard Management",
 
+    // ==================================================
+    // DASHBOARD MANAGEMENT
+    // ==================================================
+
+    {
+        icon: <ModuleIcon name="dashboardManagement" />,
+        name: "Dashboard Management",
         subItems: [
             {
                 name: "Manage Dashboards",

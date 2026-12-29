@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -36,11 +37,11 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null) => {
-  if (!date) return "—";
+  if (!date) return "â€”";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "—";
+  if (Number.isNaN(parsedDate.getTime())) return "â€”";
 
   return parsedDate.toLocaleString();
 };
@@ -48,7 +49,7 @@ const formatDate = (date?: string | null) => {
 const getUserName = (
   user?: PenaltyAdjustment["createdBy"],
 ) => {
-  if (!user) return "—";
+  if (!user) return "â€”";
 
   return `${user.firstName} ${user.lastName}`.trim();
 };
@@ -79,7 +80,7 @@ const DetailItem = ({
     </p>
 
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white/90">
-      {value || "—"}
+      {value || "â€”"}
     </p>
   </div>
 );
@@ -92,6 +93,7 @@ const PenaltyAdjustmentDetailsPage = () => {
     
     loading,
     message,
+    messageType,
     fetchAdjustment,
     approveAdjustment,
     clearMessage,
@@ -277,7 +279,7 @@ const PenaltyAdjustmentDetailsPage = () => {
 
             <DetailItem
               label="Requester Email"
-              value={adjustment.createdBy?.email || "—"}
+              value={adjustment.createdBy?.email || "â€”"}
             />
           </div>
 
@@ -308,12 +310,12 @@ const PenaltyAdjustmentDetailsPage = () => {
 
               <DetailItem
                 label="Contribution ID"
-                value={penalty.memberContributionId || "—"}
+                value={penalty.memberContributionId || "â€”"}
               />
 
               <DetailItem
                 label="Penalty Rule ID"
-                value={penalty.penaltyRuleId || "—"}
+                value={penalty.penaltyRuleId || "â€”"}
               /> */}
 
               <DetailItem
@@ -372,7 +374,7 @@ const PenaltyAdjustmentDetailsPage = () => {
                 value={
                   penalty.percentage !== null
                     ? `${penalty.percentage}%`
-                    : "—"
+                    : "â€”"
                 }
               />
 
@@ -383,7 +385,7 @@ const PenaltyAdjustmentDetailsPage = () => {
 
               <DetailItem
                 label="Penalty Reason"
-                value={penalty.reason || "—"}
+                value={penalty.reason || "â€”"}
               />
             </div>
           ) : (
@@ -408,22 +410,23 @@ const PenaltyAdjustmentDetailsPage = () => {
 
             <DetailItem
               label="Approver Email"
-              value={adjustment.approvedBy?.email || "—"}
+              value={adjustment.approvedBy?.email || "â€”"}
             />
 
             <DetailItem
               label="Approver ID"
-              value={adjustment.approvedById || "—"}
+              value={adjustment.approvedById || "â€”"}
             />
           </div>
         </ComponentCard>
 
         {/* API message */}
-        {message && (
-          <div className="rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-            {message}
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
         {/* Actions */}
         <div className="flex flex-wrap justify-end gap-3">

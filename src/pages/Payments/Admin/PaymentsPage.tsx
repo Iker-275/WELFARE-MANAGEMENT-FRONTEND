@@ -32,6 +32,7 @@ const AdminPaymentsPage = () => {
     pagination,
     loading,
     message,
+    messageType,
     fetchPayments,
     clearMessage,
   } = usePayments();
@@ -155,6 +156,9 @@ const AdminPaymentsPage = () => {
             payments={payments}
             loading={loading}
             message={message}
+            
+messageType={messageType}
+onDismissMessage={clearMessage}
             showMember
             onView={(payment) =>
               navigate(`/payments/${payment.id}`)

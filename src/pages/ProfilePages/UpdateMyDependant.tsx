@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useEffect,
 } from "react";
@@ -36,6 +37,7 @@ const UpdateMyDependant = () => {
     selectedDependant,
     loading,
     message,
+    messageType,
     getMyDependants,
     getDependant,
     updateDependant,
@@ -205,7 +207,7 @@ const UpdateMyDependant = () => {
             dark:hover:text-gray-200
           "
         >
-          ← Back to Profile
+          â† Back to Profile
         </button>
 
 
@@ -221,11 +223,12 @@ const UpdateMyDependant = () => {
       </div>
 
 
-      {message && (
-        <div className="rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-600">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
 
       <DependantForm

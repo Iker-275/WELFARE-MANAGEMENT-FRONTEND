@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useEffect,
 } from "react";
@@ -98,17 +99,10 @@ export default function UpdateMeetingPage() {
                 pageTitle="Update Meeting"
             />
 
-            {error && (
-                <p
-                    role="alert"
-                    className="
-                        mb-4 rounded-lg bg-red-50
-                        p-4 text-sm text-red-600
-                    "
-                >
-                    {error}
-                </p>
-            )}
+            <AlertMessage
+    message={error}
+    type="error"
+/>
 
             {detailsLoading ? (
                 <p className="

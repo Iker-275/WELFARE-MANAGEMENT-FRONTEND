@@ -1,5 +1,5 @@
 
-
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 import {
   useCallback,
   useEffect,
@@ -49,6 +49,7 @@ const MemberPaymentsPage = () => {
     pagination,
     loading: paymentLoading,
     message: paymentMessage,
+    messageType: paymentMessageType,
     fetchMemberPayments,
     clearMessage,
   } = usePayments();
@@ -216,10 +217,13 @@ const MemberPaymentsPage = () => {
         <PageBreadcrumb pageTitle="Member Payments" />
 
         <ComponentCard title="Member Profile Not Found">
-          <p className="text-sm text-red-500">
-            {displayMessage ||
-              "Your member profile could not be found."}
-          </p>
+          <AlertMessage
+            message={
+              displayMessage ||
+              "Your member profile could not be found."
+            }
+            type="error"
+          />
         </ComponentCard>
       </>
     );
@@ -279,6 +283,23 @@ const MemberPaymentsPage = () => {
         {/* PAYMENT TABLE */}
 
         <ComponentCard title="Payment Records">
+
+
+
+          <AlertMessage
+            message={error}
+            type="error"
+            className="mb-4"
+          />
+
+          {/* <AlertMessage
+            message={paymentMessage}
+            type={paymentMessageType}
+            onDismiss={clearMessage}
+            className="mb-4"
+          /> */}
+
+
           <PaymentTable
             payments={payments}
             loading={paymentLoading}

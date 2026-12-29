@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
     createContext,
@@ -23,6 +26,7 @@ interface ReceiptContextType {
     pagination: ReceiptPagination | null;
     loading: boolean;
     message: string | null;
+    messageType: FeedbackType;
 
     fetchReceipts: (filters?: ReceiptFilters) => Promise<boolean>;
     fetchReceipt: (id: string) => Promise<Receipt | null>;
@@ -64,7 +68,7 @@ export const ReceiptProvider = ({
         useState<ReceiptPagination | null>(null);
 
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const { message, messageType, setMessage } = useOperationMessage(null);
 
     // Keep the selected receipt and the list synchronized.
     const updateReceiptInList = useCallback((receipt: Receipt) => {
@@ -97,17 +101,17 @@ export const ReceiptProvider = ({
                 const response = await receiptService.getAll(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 setReceipts(response.data.data ?? []);
                 setPagination(response.data.pagination ?? null);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -132,16 +136,16 @@ export const ReceiptProvider = ({
                 const response = await request();
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setSelectedReceipt(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -185,17 +189,17 @@ export const ReceiptProvider = ({
                 const response = await receiptService.issue(paymentId);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 setSelectedReceipt(response.data);
                 updateReceiptInList(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -217,17 +221,17 @@ export const ReceiptProvider = ({
                 const response = await receiptService.void(id, data);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 setSelectedReceipt(response.data);
                 updateReceiptInList(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -245,11 +249,11 @@ export const ReceiptProvider = ({
             try {
                 const blob = await receiptService.getPdf(id);
 
-                setMessage("Receipt PDF retrieved successfully.");
+                setMessage("Receipt PDF retrieved successfully.", "success");
 
                 return blob;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -274,7 +278,7 @@ export const ReceiptProvider = ({
                 pagination,
                 loading,
                 message,
-
+                messageType,
                 fetchReceipts,
                 fetchReceipt,
                 fetchReceiptByNumber,

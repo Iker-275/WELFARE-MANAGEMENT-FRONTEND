@@ -1,6 +1,13 @@
 import {
     ADMIN_MODULES as A,
+
     PERSONAL_MODULES as P,
+
+    SUBMODULE_PERMISSIONS as S,
+
+    getModuleRequirements,
+
+    type ModulePermission,
 } from "./modulePermissions";
 
 // ======================================================
@@ -9,46 +16,48 @@ import {
 
 export interface RouteAccessPolicy {
     prefix: string;
+
     permissions: readonly string[];
+
     mode: "ALL" | "ANY";
 }
 
 // ======================================================
-// POLICY HELPERS
+// HIERARCHICAL POLICY BUILDER
 // ======================================================
 
 function access(
     prefix: string,
-    ...permissions: string[]
+
+    modulePermission: ModulePermission,
+
+    ...operationPermissions: string[]
 ): RouteAccessPolicy {
     return {
         prefix,
-        permissions,
+
+        permissions: [
+            ...new Set([
+                ...getModuleRequirements(
+                    modulePermission,
+                ),
+
+                ...operationPermissions,
+            ]),
+        ],
+
         mode: "ALL",
     };
 }
 
-function accessAny(
-    prefix: string,
-    ...permissions: string[]
-): RouteAccessPolicy {
-    return {
-        prefix,
-        permissions,
-        mode: "ANY",
-    };
-}
-
 // ======================================================
-// ROUTE ACCESS POLICIES
+// ROUTE POLICIES
 // ======================================================
 
 export const ROUTE_ACCESS_POLICIES:
     readonly RouteAccessPolicy[] = [
 
-    // ==================================================
-    // IDENTITY AND MEMBERSHIP
-    // ==================================================
+    // IDENTITY
 
     access("/users", A.USERS),
 
@@ -56,97 +65,78 @@ export const ROUTE_ACCESS_POLICIES:
 
     access("/members", A.MEMBERSHIP),
 
-    access("/roles", A.ACCESS_CONTROL),
-
-    access("/permissions", A.ACCESS_CONTROL),
-
     access("/regions", A.REGIONS),
 
-    // ==================================================
-    // CONTRIBUTION MANAGEMENT
-    // ==================================================
+    // ACCESS CONTROL
 
-    accessAny(
+    access("/roles", S.ROLES),
+
+    access("/permissions", S.PERMISSIONS),
+
+    // CONTRIBUTIONS
+
+    access(
         "/contribution-plans",
-        A.FINANCE,
-        A.CONTRIBUTIONS,
+        S.CONTRIBUTION_PLANS,
     ),
 
-    accessAny(
+    access(
         "/contribution-rules",
-        A.FINANCE,
-        A.CONTRIBUTIONS,
+        S.CONTRIBUTION_RULES,
     ),
 
-    accessAny(
+    access(
         "/contribution-periods",
-        A.FINANCE,
-        A.CONTRIBUTIONS,
+        S.CONTRIBUTION_PERIODS,
     ),
 
-    accessAny(
+    access(
         "/member-contributions",
-        A.FINANCE,
-        A.CONTRIBUTIONS,
+        S.MEMBER_CONTRIBUTIONS,
     ),
 
-    // ==================================================
-    // PAYMENT MANAGEMENT
-    // ==================================================
+    // PAYMENTS
 
-    accessAny(
+    access(
         "/payment-providers",
-        A.FINANCE,
-        A.PAYMENTS,
+        S.PAYMENT_PROVIDERS,
     ),
 
-    accessAny(
+    access(
         "/payments",
-        A.FINANCE,
-        A.PAYMENTS,
+        S.PAYMENT_RECORDS,
     ),
 
-    // ==================================================
-    // PENALTY MANAGEMENT
-    // ==================================================
+    // PENALTIES
 
-    accessAny(
+    access(
         "/penalty-rules",
-        A.FINANCE,
-        A.PENALTIES,
+        S.PENALTY_RULES,
     ),
 
-    accessAny(
+    access(
         "/penalties",
-        A.FINANCE,
-        A.PENALTIES,
+        S.PENALTY_RECORDS,
     ),
 
-    accessAny(
+    access(
         "/penalty-adjustments",
-        A.FINANCE,
-        A.PENALTIES,
+        S.PENALTY_ADJUSTMENTS,
     ),
 
-    // ==================================================
     // RECEIPTS AND STATEMENTS
-    // ==================================================
 
-    accessAny(
+    access(
         "/receipts",
-        A.FINANCE,
         A.RECEIPTS,
     ),
 
-    accessAny(
+    access(
         "/member-statements",
-        A.FINANCE,
         A.STATEMENTS,
     ),
 
-    // ==================================================
-    // PERSONAL FINANCIAL WORKSPACE
-    // ==================================================
+    // PERSONAL FINANCE
 
     access(
         "/my-contributions",
@@ -168,51 +158,46 @@ export const ROUTE_ACCESS_POLICIES:
         P.STATEMENT,
     ),
 
-    // ==================================================
-    // ORGANIZATION MANAGEMENT
-    // ==================================================
+    // ORGANIZATION
 
     access(
         "/organization-positions",
-        A.ORGANIZATION,
+        S.ORGANIZATION_POSITIONS,
     ),
 
     access(
         "/organization-assignments",
-        A.ORGANIZATION,
+        S.ORGANIZATION_ASSIGNMENTS,
     ),
 
-    // ==================================================
-    // WELFARE MANAGEMENT
-    // ==================================================
+    access(
+        "/organization-assignments/resolve",
+        S.RESOLVE_APPROVERS,
+    ),
 
-    accessAny(
+    // WELFARE
+
+    access(
         "/welfare-workflows",
-        A.WELFARE,
         A.WORKFLOWS,
     ),
 
-    accessAny(
+    access(
         "/welfare-workflow-versions",
-        A.WELFARE,
         A.WORKFLOWS,
     ),
 
-    accessAny(
+    access(
         "/admin-claims",
-        A.WELFARE,
         A.CLAIMS,
     ),
 
-    accessAny(
+    access(
         "/welfare-disbursements",
-        A.WELFARE,
         A.DISBURSEMENTS,
     ),
 
-    // ==================================================
-    // PERSONAL WELFARE WORKSPACE
-    // ==================================================
+    // PERSONAL WELFARE
 
     access(
         "/my-claims",
@@ -224,57 +209,51 @@ export const ROUTE_ACCESS_POLICIES:
         P.APPROVALS,
     ),
 
-    // ==================================================
     // PERSONAL NOTIFICATIONS
-    // ==================================================
 
     access(
         "/my-notifications",
         P.NOTIFICATIONS,
     ),
 
-    // ==================================================
-    // NOTIFICATION ADMINISTRATION
-    // ==================================================
+    // NOTIFICATION MANAGEMENT
 
     access(
         "/admin-notifications",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_RECORDS,
     ),
 
     access(
         "/notification-templates",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_TEMPLATES,
     ),
 
     access(
         "/notification-event-definitions",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_EVENT_DEFINITIONS,
     ),
 
     access(
         "/notification-triggers",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_TRIGGERS,
     ),
 
     access(
         "/notification-schedules",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_SCHEDULES,
     ),
 
     access(
         "/notification-operations",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_OPERATIONS,
     ),
 
     access(
         "/notification-events",
-        A.NOTIFICATIONS,
+        S.NOTIFICATION_EVENTS,
     ),
 
-    // ==================================================
     // MEETINGS
-    // ==================================================
 
     access(
         "/meetings",
@@ -291,9 +270,7 @@ export const ROUTE_ACCESS_POLICIES:
         P.MINUTES,
     ),
 
-    // ==================================================
     // ELECTIONS
-    // ==================================================
 
     access(
         "/elections",
@@ -305,13 +282,12 @@ export const ROUTE_ACCESS_POLICIES:
         P.ELECTIONS,
     ),
 
-    // ==================================================
-    // DASHBOARD ADMINISTRATION
-    // ==================================================
+    // DASHBOARDS
 
     access(
         "/admin/dashboards",
         A.DASHBOARDS,
+
         "view-dashboards",
     ),
 ];
@@ -319,9 +295,6 @@ export const ROUTE_ACCESS_POLICIES:
 // ======================================================
 // AUTHENTICATED BASE ROUTES
 // ======================================================
-
-// Do not lock users out of their account profile
-// or dashboard because of missing module permissions.
 
 export const AUTHENTICATED_BASE_ROUTES = [
     "/",
@@ -335,36 +308,46 @@ export const AUTHENTICATED_BASE_ROUTES = [
 export function normalizeRoutePath(
     pathname: string,
 ): string {
-    const path =
-        pathname.split(/[?#]/)[0]
-            .replace(/\/+$/, "");
+    const normalized = pathname
+        .split(/[?#]/)[0]
+        .replace(/\/+$/, "")
+        .toLowerCase();
 
-    return path || "/";
+    return normalized || "/";
 }
 
 // ======================================================
-// MATCH ROUTE PREFIX
+// PREFIX MATCHING
 // ======================================================
 
 export function matchesRoutePrefix(
     pathname: string,
+
     prefix: string,
 ): boolean {
-    const normalized =
-        normalizeRoutePath(pathname);
+    const normalized = normalizeRoutePath(
+        pathname,
+    );
 
-    if (prefix === "/") {
+    const normalizedPrefix = normalizeRoutePath(
+        prefix,
+    );
+
+    if (normalizedPrefix === "/") {
         return normalized === "/";
     }
 
     return (
-        normalized === prefix ||
-        normalized.startsWith(`${prefix}/`)
+        normalized === normalizedPrefix ||
+
+        normalized.startsWith(
+            `${normalizedPrefix}/`,
+        )
     );
 }
 
 // ======================================================
-// AUTHENTICATED BASE ROUTE CHECK
+// BASE ROUTE CHECK
 // ======================================================
 
 export function isAuthenticatedBaseRoute(
@@ -380,7 +363,7 @@ export function isAuthenticatedBaseRoute(
 }
 
 // ======================================================
-// RESOLVE MOST SPECIFIC POLICY
+// MOST SPECIFIC ROUTE POLICY
 // ======================================================
 
 const SORTED_POLICIES = [
@@ -404,7 +387,7 @@ export function resolveRouteAccessPolicy(
 }
 
 // ======================================================
-// CHECK ROUTE ACCESS
+// EFFECTIVE ROUTE ACCESS
 // ======================================================
 
 export function canAccessRoute(
@@ -420,11 +403,9 @@ export function canAccessRoute(
         return true;
     }
 
-    const policy =
-        resolveRouteAccessPolicy(pathname);
-
-    // Newly introduced routes must have an
-    // explicit policy before becoming accessible.
+    const policy = resolveRouteAccessPolicy(
+        pathname,
+    );
 
     if (
         !policy ||

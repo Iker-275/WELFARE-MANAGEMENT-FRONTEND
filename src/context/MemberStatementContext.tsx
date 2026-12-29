@@ -1,18 +1,24 @@
-
 import {
     createContext,
-    ReactNode,
+    type ReactNode,
     useCallback,
-
     useState,
 } from "react";
 
 import { memberStatementService } from "../api/MemberStatementApi";
 
-import {
+import type {
     MemberStatement,
     MemberStatementFilters,
 } from "../types/MemberStatementType";
+
+import type {
+    FeedbackType,
+} from "../components/customComponents/AlertMessage";
+
+import {
+    useOperationMessage,
+} from "../hooks/useOperationMessage";
 
 import { getApiError } from "../utils/apiError";
 
@@ -20,6 +26,7 @@ interface MemberStatementContextType {
     statement: MemberStatement | null;
     loading: boolean;
     message: string | null;
+    messageType: FeedbackType;
 
     fetchMyStatement: (
         filters?: MemberStatementFilters
@@ -44,7 +51,9 @@ interface MemberStatementContextType {
 }
 
 export const MemberStatementContext =
-    createContext<MemberStatementContextType | undefined>(undefined);
+    createContext<
+        MemberStatementContextType | undefined
+    >(undefined);
 
 interface MemberStatementProviderProps {
     children: ReactNode;
@@ -53,13 +62,25 @@ interface MemberStatementProviderProps {
 export const MemberStatementProvider = ({
     children,
 }: MemberStatementProviderProps) => {
+
     const [statement, setStatement] =
         useState<MemberStatement | null>(null);
 
-    const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const [loading, setLoading] =
+        useState(false);
 
-    // Shared handler for retrieving statement data
+    const {
+        message,
+        messageType,
+        setErrorMessage,
+        setSuccessMessage,
+        clearMessage,
+    } = useOperationMessage(null);
+
+    // ==================================================
+    // RETRIEVE STATEMENT
+    // ==================================================
+
     const fetchStatement = useCallback(
         async (
             request: () => Promise<{
@@ -68,43 +89,65 @@ export const MemberStatementProvider = ({
                 data: MemberStatement;
             }>
         ): Promise<MemberStatement | null> => {
+
             setLoading(true);
-            setMessage(null);
+            clearMessage();
+            setStatement(null);
 
             try {
                 const response = await request();
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setErrorMessage(
+                        response.message ||
+                        "Unable to retrieve member statement."
+                    );
+
                     return null;
                 }
 
                 setStatement(response.data);
-                setMessage(response.message);
 
                 return response.data;
+
             } catch (error) {
-                setMessage(getApiError(error).message);
+
+                setErrorMessage(
+                    getApiError(error).message
+                );
+
                 return null;
+
             } finally {
                 setLoading(false);
             }
         },
-        []
+        [clearMessage, setErrorMessage]
     );
 
-    // Get authenticated member's statement
+    // ==================================================
+    // MY STATEMENT
+    // ==================================================
+
     const fetchMyStatement = useCallback(
         (filters?: MemberStatementFilters) =>
             fetchStatement(() =>
-                memberStatementService.getMyStatement(filters)
+                memberStatementService.getMyStatement(
+                    filters
+                )
             ),
         [fetchStatement]
     );
 
-    // Get another member's statement
+    // ==================================================
+    // ADMIN MEMBER STATEMENT
+    // ==================================================
+
     const fetchMemberStatement = useCallback(
-        (memberId: string, filters?: MemberStatementFilters) =>
+        (
+            memberId: string,
+            filters?: MemberStatementFilters
+        ) =>
             fetchStatement(() =>
                 memberStatementService.getMemberStatement(
                     memberId,
@@ -114,42 +157,77 @@ export const MemberStatementProvider = ({
         [fetchStatement]
     );
 
-    // Shared PDF retrieval handler
+    // ==================================================
+    // RETRIEVE STATEMENT PDF
+    // ==================================================
+
     const fetchStatementPdf = useCallback(
         async (
             request: () => Promise<Blob>
         ): Promise<Blob | null> => {
+
             setLoading(true);
-            setMessage(null);
+            clearMessage();
 
             try {
                 const blob = await request();
 
-                setMessage("Member statement PDF retrieved successfully.");
+                if (!(blob instanceof Blob) || blob.size === 0) {
+                    setErrorMessage(
+                        "The generated statement PDF is empty or invalid."
+                    );
+
+                    return null;
+                }
+
+                setSuccessMessage(
+                    "Member statement PDF retrieved successfully."
+                );
 
                 return blob;
+
             } catch (error) {
-                setMessage(getApiError(error).message);
+
+                setErrorMessage(
+                    getApiError(error).message
+                );
+
                 return null;
+
             } finally {
                 setLoading(false);
             }
         },
-        []
+        [
+            clearMessage,
+            setErrorMessage,
+            setSuccessMessage,
+        ]
     );
 
-    // Get authenticated member's statement PDF
+    // ==================================================
+    // MY STATEMENT PDF
+    // ==================================================
+
     const fetchMyStatementPdf = useCallback(
         (filters?: MemberStatementFilters) =>
             fetchStatementPdf(() =>
-                memberStatementService.getMyStatementPdf(filters)
+                memberStatementService.getMyStatementPdf(
+                    filters
+                )
             ),
         [fetchStatementPdf]
     );
 
-    // Get another member's statement PDF
+    // ==================================================
+    // ADMIN MEMBER STATEMENT PDF
+    // ==================================================
+
     const fetchMemberStatementPdf = useCallback(
-        (memberId: string, filters?: MemberStatementFilters) =>
+        (
+            memberId: string,
+            filters?: MemberStatementFilters
+        ) =>
             fetchStatementPdf(() =>
                 memberStatementService.getMemberStatementPdf(
                     memberId,
@@ -163,16 +241,13 @@ export const MemberStatementProvider = ({
         setStatement(null);
     }, []);
 
-    const clearMessage = useCallback(() => {
-        setMessage(null);
-    }, []);
-
     return (
         <MemberStatementContext.Provider
             value={{
                 statement,
                 loading,
                 message,
+                messageType,
 
                 fetchMyStatement,
                 fetchMemberStatement,
@@ -188,5 +263,3 @@ export const MemberStatementProvider = ({
         </MemberStatementContext.Provider>
     );
 };
-
-

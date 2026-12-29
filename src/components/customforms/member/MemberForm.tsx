@@ -1,3 +1,4 @@
+import AlertMessage from "../../customComponents/AlertMessage";
 import {
     FormEvent,
     useState,
@@ -171,25 +172,10 @@ const MemberForm = ({
             className="space-y-6"
         >
 
-            {error && (
-                <div
-                    className="
-            rounded-lg
-            border
-            border-red-200
-            bg-red-50
-            px-4
-            py-3
-            text-sm
-            text-red-600
-            dark:border-red-900/40
-            dark:bg-red-900/20
-            dark:text-red-400
-          "
-                >
-                    {error}
-                </div>
-            )}
+            <AlertMessage
+    message={error}
+    type="error"
+/>
 
             {/* Member Assignment */}
 

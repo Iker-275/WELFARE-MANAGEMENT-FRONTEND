@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -31,6 +32,7 @@ const ReceiptsPage = () => {
     pagination,
     loading,
     message,
+    messageType,
     fetchReceipts,
     fetchReceiptPdf,
     voidReceipt,
@@ -177,19 +179,12 @@ const ReceiptsPage = () => {
 
       <div className="space-y-6">
         <ComponentCard title="Receipt Management">
-          {message && (
-            <div className="mb-4 flex items-center justify-between rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-              <span>{message}</span>
-
-              <button
-                type="button"
-                onClick={clearMessage}
-                className="font-medium hover:text-gray-900 dark:hover:text-white"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
+          <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
           <ReceiptFilters
             filters={filters}

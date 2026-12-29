@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 import {
   createContext,
   ReactNode,
@@ -30,6 +33,7 @@ interface NextOfKinContextType {
   loading: boolean;
 
   message: string;
+  messageType: FeedbackType;
 
   // =========================================================
   // SELF SERVICE
@@ -79,9 +83,7 @@ interface NextOfKinContextType {
 
   clearSelectedNextOfKin: () => void;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 }
 
 export const NextOfKinContext =
@@ -106,8 +108,7 @@ export const NextOfKinProvider = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
   // =========================================================
   // SELF SERVICE
@@ -129,10 +130,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve your Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve your Next of Kin.", "error");
 
           return false;
         }
@@ -141,17 +140,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -183,10 +178,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to create your Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to create your Next of Kin.", "error");
 
           return false;
         }
@@ -195,17 +188,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -237,10 +226,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to update your Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to update your Next of Kin.", "error");
 
           return false;
         }
@@ -249,17 +236,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -291,27 +274,21 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to delete your Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to delete your Next of Kin.", "error");
 
           return false;
         }
 
         setMyNextOfKin(null);
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -347,10 +324,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve Next of Kin.", "error");
 
           return null;
         }
@@ -359,17 +334,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return response.data;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return null;
 
@@ -401,10 +372,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve Next of Kin.", "error");
 
           return null;
         }
@@ -413,17 +382,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return response.data;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return null;
 
@@ -457,10 +422,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to create Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to create Next of Kin.", "error");
 
           return false;
         }
@@ -469,17 +432,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -513,10 +472,8 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to update Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to update Next of Kin.", "error");
 
           return false;
         }
@@ -525,17 +482,13 @@ export const NextOfKinProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -567,27 +520,21 @@ export const NextOfKinProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to delete Next of Kin."
-          );
+          setMessage(response.message ||
+              "Failed to delete Next of Kin.", "error");
 
           return false;
         }
 
         setSelectedNextOfKin(null);
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -624,7 +571,7 @@ export const NextOfKinProvider = ({
 
         loading,
         message,
-
+        messageType,
         getMyNextOfKin,
         createMyNextOfKin,
         updateMyNextOfKin,

@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
   createContext,
@@ -30,10 +33,9 @@ interface ContributionPlanContextType {
   loading: boolean;
 
   message: string;
+    messageType: FeedbackType;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 
   fetchPlans: (
     filters?: ContributionPlanFilters
@@ -101,8 +103,7 @@ export const ContributionPlanProvider = ({
     useState(false);
 
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
 
   /*
@@ -192,9 +193,12 @@ export const ContributionPlanProvider = ({
             appliedFilters
           );
 
-        setMessage(
-          response.message
-        );
+        if (!response.success) {
+          setMessage(
+            response.message || "Unable to retrieve records.",
+            "error"
+          );
+        }
 
         if (!response.success) {
           return false;
@@ -230,9 +234,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -268,9 +270,12 @@ export const ContributionPlanProvider = ({
             planId
           );
 
-        setMessage(
-          response.message
-        );
+        if (!response.success) {
+          setMessage(
+            response.message || "Unable to retrieve records.",
+            "error"
+          );
+        }
 
         if (!response.success) {
           return null;
@@ -283,9 +288,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return null;
 
@@ -321,9 +324,12 @@ export const ContributionPlanProvider = ({
             code
           );
 
-        setMessage(
-          response.message
-        );
+        if (!response.success) {
+          setMessage(
+            response.message || "Unable to retrieve records.",
+            "error"
+          );
+        }
 
         if (!response.success) {
           return null;
@@ -336,9 +342,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return null;
 
@@ -397,9 +401,7 @@ export const ContributionPlanProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -414,9 +416,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -456,9 +456,7 @@ export const ContributionPlanProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -473,9 +471,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -513,9 +509,7 @@ export const ContributionPlanProvider = ({
             planId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -530,9 +524,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -570,9 +562,7 @@ export const ContributionPlanProvider = ({
             planId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -587,9 +577,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -627,9 +615,7 @@ export const ContributionPlanProvider = ({
             planId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -644,9 +630,7 @@ export const ContributionPlanProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -692,7 +676,7 @@ export const ContributionPlanProvider = ({
         loading,
 
         message,
-
+        messageType,
         setMessage,
 
         fetchPlans,

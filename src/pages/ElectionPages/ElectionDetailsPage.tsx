@@ -4,7 +4,7 @@ import {
     Link,
     useParams,
 } from "react-router-dom";
-
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import PageMeta
     from "../../components/common/PageMeta";
 
@@ -477,19 +477,14 @@ export default function ElectionDetailsPage() {
 
                         {error && (
 
-                            <div
-                                role="alert"
-                                className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400"
-                            >
-
-                                {error}
-
-                                <p className="mt-1 text-xs">
-                                    Refresh the election before
-                                    making further changes.
-                                </p>
-
-                            </div>
+                            <AlertMessage
+    message={
+        error
+            ? `${error} Refresh the election before making further changes.`
+            : null
+    }
+    type="error"
+/>
 
                         )}
 

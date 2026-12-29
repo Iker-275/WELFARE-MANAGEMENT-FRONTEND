@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useCallback,
     useEffect,
@@ -1256,11 +1257,11 @@ export default function DashboardDetailsPage() {
                         ">
                             {dashboard.code}
 
-                            {" · "}
+                            {" Â· "}
 
                             {dashboard.status}
 
-                            {" · "}
+                            {" Â· "}
 
                             {dashboard.isSystem
                                 ? "System dashboard"
@@ -1344,33 +1345,17 @@ export default function DashboardDetailsPage() {
 
                 {/* ERROR MESSAGE */}
 
-                {error && (
-                    <p
-                        role="alert"
-                        className="
-                            rounded-lg bg-red-50 p-3
-                            text-sm text-red-600
-                            dark:bg-red-500/10
-                        "
-                    >
-                        {error}
-                    </p>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 {/* SUCCESS MESSAGE */}
 
-                {success && (
-                    <p
-                        role="status"
-                        className="
-                            rounded-lg bg-green-50 p-3
-                            text-sm text-green-700
-                            dark:bg-green-500/10
-                        "
-                    >
-                        {success}
-                    </p>
-                )}
+                <AlertMessage
+    message={success}
+    type="success"
+/>
 
                 {/* UNSAVED CHANGE SUMMARY */}
 
@@ -1652,7 +1637,7 @@ export default function DashboardDetailsPage() {
                                                 Version{" "}
                                                 {item.versionNumber}
 
-                                                {" — "}
+                                                {" â€” "}
 
                                                 {item.status}
                                             </option>
@@ -1864,11 +1849,11 @@ export default function DashboardDetailsPage() {
                                             ">
                                                 {widget.providerCode}
 
-                                                {" · "}
+                                                {" Â· "}
 
                                                 {widget.widgetType}
 
-                                                {" · "}
+                                                {" Â· "}
 
                                                 {widget.dataScope}
                                             </p>

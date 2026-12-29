@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 import {
   createContext,
   ReactNode,
@@ -37,6 +40,7 @@ interface DependantContextType {
   loading: boolean;
 
   message: string;
+  messageType: FeedbackType;
 
 
   // =========================================================
@@ -94,9 +98,7 @@ interface DependantContextType {
 
   clearSelectedDependant: () => void;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 }
 
 export const DependantContext =
@@ -124,8 +126,7 @@ export const DependantProvider = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
 
   // =========================================================
@@ -148,10 +149,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve your dependants."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve your dependants.", "error");
 
           return false;
         }
@@ -160,17 +159,13 @@ export const DependantProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -203,10 +198,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to create dependant."
-          );
+          setMessage(response.message ||
+              "Failed to create dependant.", "error");
 
           return false;
         }
@@ -221,17 +214,13 @@ export const DependantProvider = ({
           );
         }
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -266,10 +255,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to update dependant."
-          );
+          setMessage(response.message ||
+              "Failed to update dependant.", "error");
 
           return false;
         }
@@ -287,17 +274,13 @@ export const DependantProvider = ({
           );
         }
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -330,10 +313,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to delete dependant."
-          );
+          setMessage(response.message ||
+              "Failed to delete dependant.", "error");
 
           return false;
         }
@@ -346,17 +327,13 @@ export const DependantProvider = ({
             )
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -393,10 +370,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve member dependants."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve member dependants.", "error");
 
           return false;
         }
@@ -405,17 +380,13 @@ export const DependantProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -448,10 +419,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to retrieve dependant."
-          );
+          setMessage(response.message ||
+              "Failed to retrieve dependant.", "error");
 
           return null;
         }
@@ -460,17 +429,13 @@ export const DependantProvider = ({
           response.data
         );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return response.data;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return null;
 
@@ -505,10 +470,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to create dependant."
-          );
+          setMessage(response.message ||
+              "Failed to create dependant.", "error");
 
           return false;
         }
@@ -523,17 +486,13 @@ export const DependantProvider = ({
           );
         }
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -568,10 +527,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to update dependant."
-          );
+          setMessage(response.message ||
+              "Failed to update dependant.", "error");
 
           return false;
         }
@@ -593,17 +550,13 @@ export const DependantProvider = ({
           );
         }
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -636,10 +589,8 @@ export const DependantProvider = ({
 
         if (!response.success) {
 
-          setMessage(
-            response.message ||
-              "Failed to delete dependant."
-          );
+          setMessage(response.message ||
+              "Failed to delete dependant.", "error");
 
           return false;
         }
@@ -654,17 +605,13 @@ export const DependantProvider = ({
 
         setSelectedDependant(null);
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         return true;
 
       } catch (error) {
 
-        setMessage(
-          getApiError(error).message
-        );
+        setMessage(getApiError(error).message, "error");
 
         return false;
 
@@ -704,7 +651,7 @@ export const DependantProvider = ({
 
         loading,
         message,
-
+        messageType,
         getMyDependants,
         createMyDependant,
         updateMyDependant,

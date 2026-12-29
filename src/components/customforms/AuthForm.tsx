@@ -1,3 +1,4 @@
+import AlertMessage from "../customComponents/AlertMessage";
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -32,6 +33,7 @@ export default function AuthForm({ mode }: Props) {
     register,
     loading,
     message,
+    messageType,
     setMessage,
   } = useAuth();
 
@@ -99,7 +101,7 @@ export default function AuthForm({ mode }: Props) {
     setPasswordError("");
 
     if (!email.trim()) {
-      setMessage("Email is required.");
+      setMessage("Email is required.", "error");
       return;
     }
 
@@ -114,22 +116,22 @@ export default function AuthForm({ mode }: Props) {
 
     if (isSignup) {
       if (!firstName.trim()) {
-        setMessage("First name is required.");
+        setMessage("First name is required.", "error");
         return;
       }
 
       if (!lastName.trim()) {
-        setMessage("Last name is required.");
+        setMessage("Last name is required.", "error");
         return;
       }
 
       if (!phoneNumber.trim()) {
-        setMessage("Phone number is required.");
+        setMessage("Phone number is required.", "error");
         return;
       }
 
       if (!gender) {
-        setMessage("Please select your gender.");
+        setMessage("Please select your gender.", "error");
         return;
       }
 
@@ -144,9 +146,7 @@ export default function AuthForm({ mode }: Props) {
       }
 
       if (!isChecked) {
-        setMessage(
-          "Please agree to the Terms & Privacy Policy."
-        );
+        setMessage("Please agree to the Terms & Privacy Policy.", "error");
         return;
       }
 
@@ -202,14 +202,12 @@ export default function AuthForm({ mode }: Props) {
     <div className="flex flex-col flex-1 w-full overflow-y-auto lg:w-1/2">
 
       {/* GLOBAL MESSAGE */}
-      {message && (
-        <div
-          role="alert"
-          className="mb-4 rounded bg-brand-50 p-2 text-center text-sm text-brand-600"
-        >
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={() => setMessage("")}
+    className="mb-4"
+/>
 
       {/* LOADING */}
       {loading && (

@@ -1,3 +1,4 @@
+import AlertMessage from "../customComponents/AlertMessage";
 import {
   ChangeEvent,
   useState,
@@ -165,11 +166,10 @@ export default function ImportUploadForm({
 
         </div>
 
-        {error && (
-          <div className="rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400">
-            {error}
-          </div>
-        )}
+        <AlertMessage
+    message={error}
+    type="error"
+/>
 
         <div className="flex justify-end">
 

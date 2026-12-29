@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useEffect,
     useState,
@@ -212,18 +213,10 @@ export default function DashboardsPage() {
                     )}
                 </div>
 
-                {error && (
-                    <p
-                        role="alert"
-                        className="
-                            rounded-lg bg-red-50 p-3
-                            text-sm text-red-600
-                            dark:bg-red-500/10
-                        "
-                    >
-                        {error}
-                    </p>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 {showForm && (
                     <form
@@ -517,7 +510,7 @@ export default function DashboardsPage() {
                     ">
                         <p className="text-sm text-gray-500">
                             {result?.total ?? 0} dashboards
-                            {" · "}
+                            {" Â· "}
                             Page {result?.page ?? page}
                         </p>
 

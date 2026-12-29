@@ -7,14 +7,20 @@ import {
     type ReactNode,
 } from "react";
 
+import { useAuth } from "../hooks/useAuth";
+
+import authorizationService, {
+    type CurrentUserAuthorization,
+    type PositionAuthorizationGrant,
+} from "../api/AuthorizationApi";
+
+import type {
+    ModulePermission,
+} from "../config/modulePermissions";
+
 import {
-    useAuth,
-} from "../hooks/useAuth";
-
-import authorizationService
-    from "../api/AuthorizationApi";
-
-import type { ModulePermission } from "../config/modulePermissions";
+    createEffectiveAuthorizationPolicy,
+} from "../config/effectiveAuthorizationPolicy";
 
 import {
     getApiError,
@@ -24,8 +30,9 @@ import {
 // CONFIGURATION
 // ======================================================
 
-const PERMISSION_REFRESH_INTERVAL =
-    60_000;
+const PERMISSION_REFRESH_INTERVAL = 60_000;
+
+const APPOINTMENT_CLOCK_INTERVAL = 1_000;
 
 const EMPTY_PERMISSIONS: ReadonlySet<string> =
     new Set<string>();
@@ -37,7 +44,7 @@ const EMPTY_PERMISSIONS: ReadonlySet<string> =
 interface AuthorizationState {
     identity: string;
 
-    permissions: ReadonlySet<string>;
+    authorization: CurrentUserAuthorization | null;
 
     loading: boolean;
 
@@ -45,7 +52,16 @@ interface AuthorizationState {
 }
 
 export interface AuthorizationContextValue {
+
+    // Existing role-only permission collection.
     permissions: ReadonlySet<string>;
+
+    rolePermissions: ReadonlySet<string>;
+
+    workspacePermissions: ReadonlySet<string>;
+
+    positionGrants:
+        readonly PositionAuthorizationGrant[];
 
     loading: boolean;
 
@@ -54,6 +70,18 @@ export interface AuthorizationContextValue {
     ready: boolean;
 
     hasPermission: (
+        permission: string,
+    ) => boolean;
+
+    hasRolePermission: (
+        permission: string,
+    ) => boolean;
+
+    hasWorkspacePermission: (
+        permission: string,
+    ) => boolean;
+
+    hasNavigationPermission: (
         permission: string,
     ) => boolean;
 
@@ -68,6 +96,10 @@ export interface AuthorizationContextValue {
     canAccessModule: (
         permission: ModulePermission,
     ) => boolean;
+
+    getPositionGrantsForPermission: (
+        permission: string,
+    ) => PositionAuthorizationGrant[];
 
     refreshPermissions: () => void;
 }
@@ -85,19 +117,12 @@ export const AuthorizationContext =
         AuthorizationContextValue | null
     >(null);
 
-// ======================================================
-// INITIAL STATE
-// ======================================================
-
 function initialState(): AuthorizationState {
+
     return {
         identity: "",
-
-        permissions:
-            EMPTY_PERMISSIONS,
-
+        authorization: null,
         loading: false,
-
         error: "",
     };
 }
@@ -109,19 +134,18 @@ function initialState(): AuthorizationState {
 export function AuthorizationProvider({
     children,
 }: Props) {
+
     const {
         user,
         authReady,
     } = useAuth();
 
-    const userId =
-        user?.id ?? "";
+    const userId = user?.id ?? "";
 
-    const roleId =
-        user?.roleId ?? "";
+    const roleId = user?.roleId ?? "";
 
     const identity =
-        userId
+        userId && roleId
             ? `${userId}:${roleId}`
             : "";
 
@@ -133,46 +157,49 @@ export function AuthorizationProvider({
     const [revision, setRevision] =
         useState(0);
 
+    const [clock, setClock] =
+        useState(Date.now);
+
     // ==================================================
     // MANUAL REFRESH
     // ==================================================
 
-    const refreshPermissions =
-        useCallback(() => {
-            setRevision(
-                (previous) =>
-                    previous + 1,
-            );
-        }, []);
+    const refreshPermissions = useCallback(() => {
+
+        setRevision(
+            (previous) => previous + 1,
+        );
+
+    }, []);
 
     // ==================================================
-    // LOAD EFFECTIVE USER PERMISSIONS
+    // LOAD AUTHORIZATION
     // ==================================================
 
     useEffect(() => {
+
         if (
             !authReady ||
             !userId ||
+            !roleId ||
             !identity
         ) {
-            setState(
-                initialState(),
-            );
+
+            setState(initialState());
 
             return;
         }
 
-        const controller =
-            new AbortController();
+        const controller = new AbortController();
 
         let active = true;
 
-        let requestInProgress =
-            false;
+        let requestInProgress = false;
 
-        async function loadPermissions(
+        async function loadAuthorization(
             background = false,
         ) {
+
             if (
                 !active ||
                 requestInProgress
@@ -183,22 +210,20 @@ export function AuthorizationProvider({
             requestInProgress = true;
 
             if (!background) {
+
                 setState({
                     identity,
-
-                    permissions:
-                        EMPTY_PERMISSIONS,
-
+                    authorization: null,
                     loading: true,
-
                     error: "",
                 });
             }
 
             try {
+
                 const response =
                     await authorizationService
-                        .getMyPermissions(
+                        .getMyAuthorization(
                             controller.signal,
                         );
 
@@ -209,38 +234,26 @@ export function AuthorizationProvider({
                     return;
                 }
 
-                // Never accept permissions belonging
-                // to a different authenticated account.
-
                 if (
-                    response.userId !== userId
+                    response.userId !== userId ||
+                    response.roleId !== roleId
                 ) {
                     throw new Error(
                         "Authorization identity mismatch.",
                     );
                 }
 
-                const permissions =
-                    new Set<string>(
-                        response.permissions
-                            .map(
-                                (permission) =>
-                                    permission.trim(),
-                            )
-                            .filter(Boolean),
-                    );
+                setClock(Date.now());
 
                 setState({
                     identity,
-
-                    permissions,
-
+                    authorization: response,
                     loading: false,
-
                     error: "",
                 });
 
             } catch (error) {
+
                 if (
                     !active ||
                     controller.signal.aborted
@@ -248,48 +261,40 @@ export function AuthorizationProvider({
                     return;
                 }
 
-                // Fail closed. Do not retain stale
-                // authorization after a failed refresh.
+                // Fail closed on authorization errors.
 
                 setState({
                     identity,
-
-                    permissions:
-                        EMPTY_PERMISSIONS,
-
+                    authorization: null,
                     loading: false,
 
                     error:
-                        getApiError(error)
-                            .message ||
-                        "Unable to load permissions.",
+                        getApiError(error).message ||
+                        "Unable to load authorization.",
                 });
 
             } finally {
+
                 requestInProgress = false;
             }
         }
 
-        // ==============================================
-        // INITIAL REQUEST
-        // ==============================================
-
-        void loadPermissions();
-
-        // ==============================================
-        // REFRESH WHEN APPLICATION REGAINS FOCUS
-        // ==============================================
+        void loadAuthorization();
 
         function handleFocus() {
-            void loadPermissions(true);
+
+            setClock(Date.now());
+
+            void loadAuthorization(true);
         }
 
         function handleVisibilityChange() {
+
             if (
                 document.visibilityState ===
                 "visible"
             ) {
-                void loadPermissions(true);
+                handleFocus();
             }
         }
 
@@ -303,36 +308,27 @@ export function AuthorizationProvider({
             handleVisibilityChange,
         );
 
-        // ==============================================
-        // PERIODIC REFRESH
-        // ==============================================
+        const interval = window.setInterval(
+            () => {
 
-        const interval =
-            window.setInterval(
-                () => {
-                    if (
-                        document.visibilityState ===
-                        "visible"
-                    ) {
-                        void loadPermissions(true);
-                    }
-                },
+                if (
+                    document.visibilityState ===
+                    "visible"
+                ) {
+                    void loadAuthorization(true);
+                }
+            },
 
-                PERMISSION_REFRESH_INTERVAL,
-            );
-
-        // ==============================================
-        // CLEANUP
-        // ==============================================
+            PERMISSION_REFRESH_INTERVAL,
+        );
 
         return () => {
+
             active = false;
 
             controller.abort();
 
-            window.clearInterval(
-                interval,
-            );
+            window.clearInterval(interval);
 
             window.removeEventListener(
                 "focus",
@@ -348,133 +344,147 @@ export function AuthorizationProvider({
     }, [
         authReady,
         userId,
+        roleId,
         identity,
         revision,
     ]);
 
     // ==================================================
-    // RESOLVED STATE
+    // APPOINTMENT EXPIRATION CLOCK
     // ==================================================
 
-    const loading =
-        !authReady ||
+    const hasAppointments =
         Boolean(
-            identity &&
-            (
-                state.identity !== identity ||
-                state.loading
-            ),
+            state.authorization?.positionGrants.length,
         );
 
-    const error =
-        state.identity === identity
+    useEffect(() => {
 
-            ? state.error
+        if (!hasAppointments) {
+            return;
+        }
 
-            : "";
+        setClock(Date.now());
+
+        const interval = window.setInterval(
+            () => setClock(Date.now()),
+
+            APPOINTMENT_CLOCK_INTERVAL,
+        );
+
+        return () => {
+
+            window.clearInterval(interval);
+        };
+
+    }, [hasAppointments]);
+
+    // ==================================================
+    // EFFECTIVE AUTHORIZATION
+    // ==================================================
+
+    const currentIdentity =
+        state.identity === identity;
 
     const ready =
-        Boolean(
-            authReady &&
-            identity &&
-            state.identity === identity &&
-            !loading &&
-            !error,
+        authReady &&
+        Boolean(identity) &&
+        currentIdentity &&
+        !state.loading &&
+        !state.error &&
+        state.authorization !== null;
+
+    const loading =
+        Boolean(identity) &&
+        (
+            !authReady ||
+            !currentIdentity ||
+            state.loading
         );
 
-    const permissions =
-        ready
+    const policy = useMemo(
+        () =>
+            createEffectiveAuthorizationPolicy(
+                ready
+                    ? state.authorization
+                    : null,
 
-            ? state.permissions
+                clock,
+            ),
 
-            : EMPTY_PERMISSIONS;
+        [
+            ready,
+            state.authorization,
+            clock,
+        ],
+    );
 
     // ==================================================
-    // PERMISSION CHECKS
+    // ROLE-ONLY OPERATION CHECKS
     // ==================================================
 
-    const hasPermission =
+    const hasPermission = useCallback(
+        (permission: string) =>
+            ready &&
+            policy.hasRolePermission(permission),
+
+        [ready, policy],
+    );
+
+    const hasAnyPermission = useCallback(
+        (permissions: readonly string[]) =>
+            ready &&
+            permissions.some(hasPermission),
+
+        [ready, hasPermission],
+    );
+
+    const hasAllPermissions = useCallback(
+        (permissions: readonly string[]) =>
+            ready &&
+            permissions.every(hasPermission),
+
+        [ready, hasPermission],
+    );
+
+    // ==================================================
+    // WORKSPACE AND NAVIGATION CHECKS
+    // ==================================================
+
+    const hasWorkspacePermission = useCallback(
+        (permission: string) =>
+            ready &&
+            policy.hasWorkspacePermission(permission),
+
+        [ready, policy],
+    );
+
+    const hasNavigationPermission = useCallback(
+        (permission: string) =>
+            ready &&
+            policy.hasNavigationPermission(permission),
+
+        [ready, policy],
+    );
+
+    const canAccessModule = useCallback(
+        (permission: ModulePermission) =>
+            ready &&
+            policy.canAccessModule(permission),
+
+        [ready, policy],
+    );
+
+    const getPositionGrantsForPermission =
         useCallback(
-            (permission: string): boolean => {
-                if (
-                    !ready ||
-                    !permission
-                ) {
-                    return false;
-                }
+            (permission: string) =>
+                ready
+                    ? policy.getPositionGrantsForPermission(
+                        permission,
+                    )
+                    : [],
 
-                return permissions.has(
-                    permission,
-                );
-            },
-
-            [
-                ready,
-                permissions,
-            ],
-        );
-
-    const hasAnyPermission =
-        useCallback(
-            (
-                required:
-                    readonly string[],
-            ): boolean => {
-                if (
-                    !ready ||
-                    required.length === 0
-                ) {
-                    return false;
-                }
-
-                return required.some(
-                    hasPermission,
-                );
-            },
-
-            [
-                ready,
-                hasPermission,
-            ],
-        );
-
-    const hasAllPermissions =
-        useCallback(
-            (
-                required:
-                    readonly string[],
-            ): boolean => {
-                if (
-                    !ready ||
-                    required.length === 0
-                ) {
-                    return false;
-                }
-
-                return required.every(
-                    hasPermission,
-                );
-            },
-
-            [
-                ready,
-                hasPermission,
-            ],
-        );
-
-    const canAccessModule =
-        useCallback(
-            (
-                permission:
-                    ModulePermission,
-            ): boolean =>
-                hasPermission(
-                    permission,
-                ),
-
-            [
-                hasPermission,
-            ],
+            [ready, policy],
         );
 
     // ==================================================
@@ -484,42 +494,74 @@ export function AuthorizationProvider({
     const value =
         useMemo<AuthorizationContextValue>(
             () => ({
-                permissions,
+
+                permissions:
+                    ready
+                        ? policy.rolePermissions
+                        : EMPTY_PERMISSIONS,
+
+                rolePermissions:
+                    ready
+                        ? policy.rolePermissions
+                        : EMPTY_PERMISSIONS,
+
+                workspacePermissions:
+                    ready
+                        ? policy.workspacePermissions
+                        : EMPTY_PERMISSIONS,
+
+                positionGrants:
+                    ready
+                        ? policy.activePositionGrants
+                        : [],
 
                 loading,
 
-                error,
+                error:
+                    currentIdentity
+                        ? state.error
+                        : "",
 
                 ready,
 
                 hasPermission,
+
+                hasRolePermission: hasPermission,
+
+                hasWorkspacePermission,
+
+                hasNavigationPermission,
 
                 hasAnyPermission,
 
                 hasAllPermissions,
 
                 canAccessModule,
+
+                getPositionGrantsForPermission,
 
                 refreshPermissions,
             }),
 
             [
-                permissions,
-                loading,
-                error,
                 ready,
+                policy,
+                loading,
+                currentIdentity,
+                state.error,
                 hasPermission,
+                hasWorkspacePermission,
+                hasNavigationPermission,
                 hasAnyPermission,
                 hasAllPermissions,
                 canAccessModule,
+                getPositionGrantsForPermission,
                 refreshPermissions,
             ],
         );
 
     return (
-        <AuthorizationContext.Provider
-            value={value}
-        >
+        <AuthorizationContext.Provider value={value}>
             {children}
         </AuthorizationContext.Provider>
     );

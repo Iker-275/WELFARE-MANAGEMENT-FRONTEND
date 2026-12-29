@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useEffect,
 } from "react";
@@ -32,6 +33,7 @@ export default function ImportErrors() {
     errors,
     loading,
     message,
+    messageType,
     fetchImportErrors,
     clearMessage,
   } = useImports();
@@ -101,11 +103,11 @@ export default function ImportErrors() {
 
         </div>
 
-        {message && (
-          <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03]">
-            {message}
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
         <ComponentCard
           title={`Errors (${errors.length})`}

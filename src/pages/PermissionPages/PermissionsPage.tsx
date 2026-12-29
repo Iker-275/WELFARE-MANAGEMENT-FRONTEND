@@ -3,35 +3,48 @@ import { useEffect } from "react";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
+import AlertMessage from "../../components/customComponents/AlertMessage";
+
 import {
-  PermissionsTable,
+    PermissionsTable,
 } from "../../components/tables/BasicTables/BasicTableOne";
 
 import { usePermissions } from "../../hooks/usePermission";
 
 export default function PermissionsPage() {
-  const {
-    fetchPermissions,
-  } = usePermissions();
+    const {
+        fetchPermissions,
+        message,
+        messageType,
+        clearMessage,
+    } = usePermissions();
 
-  useEffect(() => {
-    fetchPermissions();
-  }, [fetchPermissions]);
+    useEffect(() => {
+        void fetchPermissions();
 
-  return (
-    <>
-      <PageMeta
-        title="Permissions"
-        description="System permissions"
-      />
+        return clearMessage;
+    }, [fetchPermissions, clearMessage]);
 
-      <PageBreadcrumb
-        pageTitle="Permissions"
-      />
+    return (
+        <>
+            <PageMeta
+                title="Permissions"
+                description="System permissions"
+            />
 
-      <ComponentCard title="Permissions">
-        <PermissionsTable />
-      </ComponentCard>
-    </>
-  );
+            <PageBreadcrumb pageTitle="Permissions" />
+
+            <div className="space-y-6">
+                <AlertMessage
+                    message={message}
+                    type={messageType}
+                    onDismiss={clearMessage}
+                />
+
+                <ComponentCard title="Permissions">
+                    <PermissionsTable />
+                </ComponentCard>
+            </div>
+        </>
+    );
 }

@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 
 import {
     createContext,
@@ -29,8 +32,9 @@ interface PaymentProviderContextType {
     pagination: Pagination | null;
     loading: boolean;
     message: string;
+    messageType: FeedbackType;
 
-    setMessage: (message: string) => void;
+    setMessage: (message: string, type?: FeedbackType) => void;
     clearMessage: () => void;
 
     fetchProviders: (
@@ -103,7 +107,7 @@ export const PaymentProviderProvider = ({
 
     const [pagination, setPagination] = useState<Pagination | null>(null);
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState("");
+    const { message, messageType, setMessage } = useOperationMessage("");
 
     const lastFetchRef = useRef<LastFetchState>(
         initialLastFetchState,
@@ -155,16 +159,16 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getAll(filters);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return false;
                 }
 
                 updateListState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -185,16 +189,16 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getActive();
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setActiveProviders(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -217,16 +221,16 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getActiveByType(type);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setActiveProvidersByType(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -249,16 +253,16 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getByType(type);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
                 setProvidersByType(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -281,15 +285,15 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getById(providerId);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -312,15 +316,15 @@ export const PaymentProviderProvider = ({
                     await paymentProviderService.getByCode(code);
 
                 if (!response.success) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                     return null;
                 }
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -400,7 +404,7 @@ export const PaymentProviderProvider = ({
                 const response =
                     await paymentProviderService.create(payload);
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 if (!response.success) {
                     return null;
@@ -410,7 +414,7 @@ export const PaymentProviderProvider = ({
 
                 return response.data;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return null;
             } finally {
                 setLoading(false);
@@ -427,6 +431,7 @@ export const PaymentProviderProvider = ({
             action: () => Promise<{
                 success: boolean;
                 message: string;
+    messageType: FeedbackType;
                 data: PaymentProvider;
             }>,
         ): Promise<boolean> => {
@@ -435,7 +440,7 @@ export const PaymentProviderProvider = ({
             try {
                 const response = await action();
 
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 if (!response.success) {
                     return false;
@@ -447,7 +452,7 @@ export const PaymentProviderProvider = ({
 
                 return true;
             } catch (error) {
-                setMessage(getApiError(error).message);
+                setMessage(getApiError(error).message, "error");
                 return false;
             } finally {
                 setLoading(false);
@@ -489,7 +494,7 @@ export const PaymentProviderProvider = ({
                 pagination,
                 loading,
                 message,
-
+                messageType,
                 setMessage,
                 clearMessage,
 

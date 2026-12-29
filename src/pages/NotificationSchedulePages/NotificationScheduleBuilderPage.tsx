@@ -286,6 +286,7 @@ function ScheduleBuilder({
                         versionResource.error ||
                         scheduleResource.error
                     }
+                    onDismiss={versionResource.clearMessage}
                 />
 
                 <ComponentCard title="Version information">
@@ -432,10 +433,7 @@ function ScheduleBuilder({
                         </ComponentCard>
                     )}
 
-                <NotificationFeedback
-                    message={versionResource.message}
-                    error={versionResource.error}
-                />
+                
 
                 {confirmation && (
                     <NotificationConfirmation

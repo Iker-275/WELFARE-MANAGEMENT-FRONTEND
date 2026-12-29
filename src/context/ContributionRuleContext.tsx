@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 import {
   createContext,
   ReactNode,
@@ -26,10 +29,9 @@ interface ContributionRuleContextType {
   loading: boolean;
 
   message: string;
+    messageType: FeedbackType;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setMessage: (message: string, type?: FeedbackType) => void;
 
   fetchRules: (
     filters?: ContributionRuleFilters
@@ -87,8 +89,7 @@ export const ContributionRuleProvider = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const { message, messageType, setMessage } = useOperationMessage("");
 
   /**
    * Preserve the latest filters so that
@@ -173,9 +174,12 @@ export const ContributionRuleProvider = ({
             filters
           );
 
-        setMessage(
-          response.message
-        );
+        if (!response.success) {
+          setMessage(
+            response.message || "Unable to retrieve records.",
+            "error"
+          );
+        }
 
         if (!response.success) {
           return false;
@@ -206,9 +210,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -261,9 +263,12 @@ export const ContributionRuleProvider = ({
             ruleId
           );
 
-        setMessage(
-          response.message
-        );
+        if (!response.success) {
+          setMessage(
+            response.message || "Unable to retrieve records.",
+            "error"
+          );
+        }
 
         if (!response.success) {
           return null;
@@ -276,9 +281,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return null;
 
@@ -310,9 +313,7 @@ export const ContributionRuleProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -331,9 +332,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -369,9 +368,7 @@ export const ContributionRuleProvider = ({
             payload
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -386,9 +383,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -422,9 +417,7 @@ export const ContributionRuleProvider = ({
             ruleId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -439,9 +432,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -475,9 +466,7 @@ export const ContributionRuleProvider = ({
             ruleId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -492,9 +481,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -528,9 +515,7 @@ export const ContributionRuleProvider = ({
             ruleId
           );
 
-        setMessage(
-          response.message
-        );
+        setMessage(response.message, response.success === true ? "success" : "error");
 
         if (!response.success) {
           return false;
@@ -551,9 +536,7 @@ export const ContributionRuleProvider = ({
         const apiError =
           getApiError(error);
 
-        setMessage(
-          apiError.message
-        );
+        setMessage(apiError.message, "error");
 
         return false;
 
@@ -589,6 +572,7 @@ export const ContributionRuleProvider = ({
 
         loading,
         message,
+        messageType,
         setMessage,
 
         fetchRules,

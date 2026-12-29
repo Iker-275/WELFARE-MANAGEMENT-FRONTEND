@@ -1,4 +1,4 @@
-
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 import { useCallback, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -94,6 +94,7 @@ const PenaltyDetailsPage = () => {
     selectedPenalty,
     loading,
     message,
+    messageType,
     fetchPenalty,
     activatePenalty,
     payPenalty,
@@ -226,6 +227,7 @@ const PenaltyDetailsPage = () => {
                 {/* {message || "The requested penalty could not be found."} */}
                 {sanitizeDisplayMessage(
     message,
+    // messageType,
     "The requested penalty could not be found."
 )}
               </p>
@@ -502,12 +504,12 @@ const PenaltyDetailsPage = () => {
                   )}
               </div>
 
-              {message && (
-                <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                  {/* {message} */}
-                  {sanitizeDisplayMessage(message)}
-                </p>
-              )}
+              <AlertMessage
+    message={message ? sanitizeDisplayMessage(message) : null}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
             </ComponentCard>
           </>
         )}

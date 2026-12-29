@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { Link } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
@@ -51,14 +52,10 @@ export default function ElectionsPage() {
                     </Link>
                 </div>
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="rounded-lg bg-red-50 p-4 text-sm text-red-600 dark:bg-red-500/10"
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 <ComponentCard title="Election Filters">
                     <ElectionFilters

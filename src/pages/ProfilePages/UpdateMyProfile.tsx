@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useEffect,
   useState,
@@ -294,7 +295,7 @@ const UpdateMyProfile = () => {
             dark:hover:text-gray-200
           "
         >
-          ← Back to Profile
+          â† Back to Profile
         </button>
 
 
@@ -324,25 +325,10 @@ const UpdateMyProfile = () => {
       </div>
 
 
-      {error && (
-        <div
-          className="
-            rounded-lg
-            border
-            border-red-200
-            bg-red-50
-            px-4
-            py-3
-            text-sm
-            text-red-700
-            dark:border-red-900/40
-            dark:bg-red-900/10
-            dark:text-red-400
-          "
-        >
-          {error}
-        </div>
-      )}
+      <AlertMessage
+    message={error}
+    type="error"
+/>
 
 
       <MemberProfileForm

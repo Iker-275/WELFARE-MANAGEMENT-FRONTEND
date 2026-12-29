@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useCallback,
   useEffect,
@@ -33,7 +34,7 @@ export default function Imports() {
     loading,
 
     message,
-
+    messageType,
     previewImport,
     executeImport,
     fetchImports,
@@ -159,11 +160,11 @@ export default function Imports() {
         </div>
 
         {/* Message */}
-        {message && (
-          <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300">
-            {message}
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
         {/* Upload / Preview */}
         {preview ? (

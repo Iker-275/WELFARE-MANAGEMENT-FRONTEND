@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
     useEffect,
 } from "react";
@@ -68,18 +69,10 @@ export default function CreateMeetingPage() {
             />
 
             <div className="space-y-5">
-                {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-lg bg-red-50
-                            p-4 text-sm text-red-600
-                            dark:bg-red-500/10
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
                 <ComponentCard title="Meeting Information">
                     <p className="

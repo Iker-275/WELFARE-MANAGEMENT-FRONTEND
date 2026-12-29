@@ -1,4 +1,4 @@
-
+import AlertMessage from "../customComponents/AlertMessage";
 import { FormEvent, useState } from "react";
 
 import PenaltyRuleDropdown from "../customDropdowns/PenaltyRuleDropdown";
@@ -216,11 +216,12 @@ const AdjustmentsForm = ({ onSuccess }: AdjustmentsFormProps) => {
       </div>
 
       {/* API message */}
-      {message && (
-        <div className="rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    // type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
       {/* Actions */}
       <div className="flex justify-end">

@@ -1,90 +1,111 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+    useEffect,
+    useState,
+} from "react";
+
+import { useParams } from "react-router-dom";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import AlertMessage from "../../components/customComponents/AlertMessage";
 
 import PermissionForm from "../../components/customforms/PermissionForm";
 
 import { usePermissions } from "../../hooks/usePermission";
-import { Permission } from "../../types/PermissionType";
+
+import type {
+    Permission,
+} from "../../types/PermissionType";
 
 export default function UpdatePermission() {
-  const { id } = useParams<{
-    id: string;
-  }>();
+    const { id } = useParams<{ id: string }>();
 
-  const navigate = useNavigate();
+    const {
+        fetchPermission,
+        message,
+        messageType,
+        clearMessage,
+    } = usePermissions();
 
-  const {
-    fetchPermission,
-    clearMessage,
-  } = usePermissions();
+    const [permission, setPermission] =
+        useState<Permission | null>(null);
 
-  const [permission, setPermission] =
-    useState<Permission | null>(null);
+    const [loadingPermission, setLoadingPermission] =
+        useState(true);
 
-  const [loadingPermission, setLoadingPermission] =
-    useState(true);
+    useEffect(() => {
+        let active = true;
 
-  useEffect(() => {
-    const loadPermission = async () => {
-      if (!id) {
-        navigate("/permissions", {
-          replace: true,
-        });
+        clearMessage();
+        setPermission(null);
+        setLoadingPermission(true);
 
-        return;
-      }
+        const loadPermission = async () => {
+            if (!id) {
+                setLoadingPermission(false);
+                return;
+            }
 
-      clearMessage();
-      setLoadingPermission(true);
+            const result =
+                await fetchPermission(id);
 
-      const result =
-        await fetchPermission(id);
+            if (active) {
+                setPermission(result);
+                setLoadingPermission(false);
+            }
+        };
 
-      if (!result) {
-        navigate("/permissions", {
-          replace: true,
-        });
+        void loadPermission();
 
-        return;
-      }
+        return () => {
+            active = false;
+        };
+    }, [
+        id,
+        fetchPermission,
+        clearMessage,
+    ]);
 
-      setPermission(result);
-      setLoadingPermission(false);
-    };
-
-    loadPermission();
-  }, [
-    id,
-    fetchPermission,
-    clearMessage,
-    navigate,
-  ]);
-
-  if (loadingPermission) {
     return (
-      <div className="flex justify-center py-10">
-        <div
-          className="
-            h-8
-            w-8
-            animate-spin
-            rounded-full
-            border-b-2
-            border-brand-500
-          "
-        />
-      </div>
+        <>
+            <PageMeta
+                title="Update Permission"
+                description="Update a system permission."
+            />
+
+            <PageBreadcrumb
+                pageTitle="Update Permission"
+                backTo="/permissions"
+                backLabel="Back to Permissions"
+            />
+
+            {loadingPermission ? (
+                <div
+                    role="status"
+                    aria-label="Loading permission"
+                    className="flex justify-center py-10"
+                >
+                    <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-brand-500" />
+                </div>
+            ) : !permission ? (
+                <AlertMessage
+                    message={
+                        message ||
+                        "Permission not found."
+                    }
+                    type={
+                        message
+                            ? messageType
+                            : "error"
+                    }
+                    onDismiss={clearMessage}
+                />
+            ) : (
+                <PermissionForm
+                    mode="edit"
+                    initialData={permission}
+                />
+            )}
+        </>
     );
-  }
-
-  if (!permission) {
-    return null;
-  }
-
-  return (
-    <PermissionForm
-      mode="edit"
-      initialData={permission}
-    />
-  );
 }

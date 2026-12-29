@@ -1,3 +1,4 @@
+import AlertMessage from "../customComponents/AlertMessage";
 
 // import {
 //   useEffect,
@@ -810,23 +811,16 @@ export default function UserForm({
                                 hover:underline
                             "
                         >
-                            Manage membership information →
+                            Manage membership information â†’
                         </Link>
                     </div>
                 )}
 
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="
-                            rounded-lg border border-red-200
-                            bg-red-50 p-3 text-sm text-red-600
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
+                <AlertMessage
+    message={error}
+    type="error"
+/>
 
 
                 {/* Actions */}

@@ -62,6 +62,7 @@ export default function CreateNotificationSchedulePage() {
                 <NotificationFeedback
                     message={resource.message}
                     error={validationError || resource.error}
+                    onDismiss={resource.clearMessage}
                 />
 
                 <ComponentCard title="Schedule information">
@@ -121,10 +122,7 @@ export default function CreateNotificationSchedulePage() {
                     />
                 </ComponentCard>
 
-                <NotificationFeedback
-                    message={resource.message}
-                    error={validationError || resource.error}
-                />
+                
             </div>
         </>
     );

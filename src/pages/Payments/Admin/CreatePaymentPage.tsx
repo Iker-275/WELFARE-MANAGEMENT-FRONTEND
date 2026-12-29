@@ -1,4 +1,4 @@
-
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -52,6 +52,7 @@ const CreateAdminPaymentPage = () => {
     fetchPayment,
     loading,
     message,
+    messageType,
     clearMessage,
   } = usePayments();
 
@@ -167,9 +168,11 @@ const CreateAdminPaymentPage = () => {
                 </p>
               )}
 
-              {message && (
-                <p className="mt-4 text-sm text-red-500">{message}</p>
-              )}
+              <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
               {workflowMessage && (
                 <p className="mt-4 text-sm text-red-500">

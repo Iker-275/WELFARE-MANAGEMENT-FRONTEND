@@ -1,4 +1,8 @@
+import AlertMessage from "../customComponents/AlertMessage";
 
+import type {
+    FeedbackType,
+} from "../customComponents/AlertMessage";
 import { FormEvent, useEffect, useState } from "react";
 
 import ComponentCard from "../common/ComponentCard";
@@ -28,10 +32,21 @@ export interface ContributionPlanFormData {
 
 interface ContributionPlanFormProps {
     mode: ContributionPlanFormMode;
+
     initialData?: ContributionPlan | null;
+
     loading?: boolean;
+
     message?: string;
-    onSubmit: (data: CreateContributionPlanDto) => Promise<boolean>;
+
+    messageType?: FeedbackType;
+
+    onDismissMessage?: () => void;
+
+    onSubmit: (
+        data: CreateContributionPlanDto
+    ) => Promise<boolean>;
+
     onCancel?: () => void;
 }
 
@@ -66,6 +81,8 @@ const ContributionPlanForm = ({
     initialData,
     loading = false,
     message = "",
+    messageType = "info",
+    onDismissMessage,
     onSubmit,
     onCancel,
 }: ContributionPlanFormProps) => {
@@ -182,12 +199,12 @@ const ContributionPlanForm = ({
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Backend message */}
                 {message && (
-                    <div
-                        role="alert"
-                        className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300"
-                    >
-                        {message}
-                    </div>
+                    
+<AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={onDismissMessage}
+/>
                 )}
 
                 {/* Basic Information */}

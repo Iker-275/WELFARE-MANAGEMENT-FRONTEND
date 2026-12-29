@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useRef, useState } from "react";
 
 import {
@@ -120,14 +121,10 @@ export default function UpdateElectionPage() {
                     </div>
                 ) : (
                     <>
-                        {error && (
-                            <div
-                                role="alert"
-                                className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
-                            >
-                                {error}
-                            </div>
-                        )}
+                        <AlertMessage
+    message={error}
+    type="error"
+/>
 
                         <ComponentCard title="Update Election Information">
                             <ElectionForm

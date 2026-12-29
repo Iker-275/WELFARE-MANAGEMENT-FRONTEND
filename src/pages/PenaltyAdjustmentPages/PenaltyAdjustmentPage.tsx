@@ -1,4 +1,4 @@
-
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -31,6 +31,7 @@ const PenaltyAdjustmentPage = () => {
     pagination,
     loading,
     message,
+    messageType,
     fetchPendingAdjustments,
     fetchAdjustmentsByType,
     approveAdjustment,
@@ -167,11 +168,12 @@ const PenaltyAdjustmentPage = () => {
             </div>
 
             {/* API message */}
-            {message && (
-              <div className="rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                {message}
-              </div>
-            )}
+            <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={clearMessage}
+    className="mb-4"
+/>
 
             {/* Table */}
             <PenaltyAdjustmentTable

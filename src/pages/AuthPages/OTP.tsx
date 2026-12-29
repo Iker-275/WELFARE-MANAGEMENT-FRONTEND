@@ -1,3 +1,4 @@
+import AlertMessage from "../../components/customComponents/AlertMessage";
 import {
   useEffect,
   useState,
@@ -36,6 +37,7 @@ export default function VerifyOtp() {
     verifyLogin,
     loading,
     message,
+    messageType,
     setMessage,
   } = useAuth();
 
@@ -84,9 +86,7 @@ export default function VerifyOtp() {
 
   useEffect(() => {
     if (!flow) {
-      setMessage(
-        "Authentication session not found. Please try again."
-      );
+      setMessage("Authentication session not found. Please try again.", "error");
     }
   }, [
     flow,
@@ -106,16 +106,12 @@ export default function VerifyOtp() {
 
     if (flow === "signup") {
       if (!email) {
-        setMessage(
-          "Email not found. Please register again."
-        );
+        setMessage("Email not found. Please register again.", "error");
         return;
       }
 
       if (otp.length !== 6) {
-        setMessage(
-          "Please enter the 6-digit OTP code."
-        );
+        setMessage("Please enter the 6-digit OTP code.", "error");
         return;
       }
 
@@ -140,16 +136,12 @@ export default function VerifyOtp() {
 
     if (flow === "signin") {
       if (!identifier) {
-        setMessage(
-          "Login identifier not found. Please sign in again."
-        );
+        setMessage("Login identifier not found. Please sign in again.", "error");
         return;
       }
 
       if (otp.length !== 6) {
-        setMessage(
-          "Please enter the 6-digit OTP code."
-        );
+        setMessage("Please enter the 6-digit OTP code.", "error");
         return;
       }
 
@@ -168,9 +160,7 @@ export default function VerifyOtp() {
       return;
     }
 
-    setMessage(
-      "Invalid authentication flow. Please try again."
-    );
+    setMessage("Invalid authentication flow. Please try again.", "error");
   };
 
   /*
@@ -258,11 +248,12 @@ export default function VerifyOtp() {
 
       {/* MESSAGE */}
 
-      {message && (
-        <div className="w-full max-w-md rounded bg-gray-50 p-3 text-center text-sm text-gray-700">
-          {message}
-        </div>
-      )}
+      <AlertMessage
+    message={message}
+    type={messageType}
+    onDismiss={() => setMessage("")}
+    className="mb-4"
+/>
 
       {/* OTP */}
 

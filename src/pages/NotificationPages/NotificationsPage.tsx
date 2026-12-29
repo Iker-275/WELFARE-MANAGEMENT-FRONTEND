@@ -40,6 +40,8 @@ export default function NotificationsPage() {
         statisticsError,
         message,
         error,
+
+        clearMessage,
         fetchNotifications,
         fetchStatistics,
     } = useNotification();
@@ -72,9 +74,21 @@ export default function NotificationsPage() {
             <PageBreadcrumb pageTitle="Notification Management" />
 
             <div className="space-y-6">
-                <NotificationFeedback
+                {/* <NotificationFeedback
                     message={message}
                     error={notifications.error || error}
+                /> */}
+
+                <NotificationFeedback
+                    message={message}
+                    // messageType={messageType}
+                    error={error}
+                    onDismiss={clearMessage}
+                    onDismissError={clearMessage}
+                />
+
+                <NotificationFeedback
+                    error={notifications.error}
                 />
 
                 <NotificationStatistics

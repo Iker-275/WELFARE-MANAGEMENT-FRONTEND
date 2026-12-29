@@ -1,3 +1,4 @@
+import AlertMessage from "../../../components/customComponents/AlertMessage";
 
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -42,12 +43,12 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null): string => {
-  if (!date) return "—";
+  if (!date) return "â€”";
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "—";
+    return "â€”";
   }
 
   return parsedDate.toLocaleString("en-KE", {
@@ -67,7 +68,7 @@ const DetailItem = ({
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
 
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
-      {value ?? "—"}
+      {value ?? "â€”"}
     </p>
   </div>
 );
@@ -84,6 +85,7 @@ const MemberPaymentDetailsPage = () => {
     selectedPayment,
     loading,
     message,
+    messageType,
     fetchPayment,
     clearMessage,
   } = usePayments();
@@ -273,11 +275,11 @@ const MemberPaymentDetailsPage = () => {
           </button>
         </div>
 
-        {message && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400">
-            {message}
-          </div>
-        )}
+        <AlertMessage
+    message={message}
+    type={messageType}
+    className="mb-4"
+/>
 
         <ComponentCard title="Payment Summary">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -403,7 +405,7 @@ const MemberPaymentDetailsPage = () => {
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                         {transaction.externalReference ??
                           transaction.externalTransactionId ??
-                          "—"}
+                          "â€”"}
                       </td>
 
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
@@ -454,7 +456,7 @@ const MemberPaymentDetailsPage = () => {
                               allocation.amount,
                               allocation.currency ?? currentPayment.currency,
                             )
-                          : "—"}
+                          : "â€”"}
                       </td>
 
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
@@ -464,7 +466,7 @@ const MemberPaymentDetailsPage = () => {
                       {/* <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                         {allocation.memberContributionId ??
                           allocation.contributionId ??
-                          "—"}
+                          "â€”"}
                       </td> */}
                     </tr>
                   ))}

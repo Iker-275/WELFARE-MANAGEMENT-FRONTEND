@@ -1,478 +1,448 @@
-
 import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useState,
+    createContext,
+    type ReactNode,
+    useCallback,
+    useState,
 } from "react";
 
-import {
-  Role,
-  RolePermission,
-  CreateRolePayload,
-  UpdateRolePayload,
+import type {
+    Role,
+    RolePermission,
+    CreateRolePayload,
+    UpdateRolePayload,
 } from "../types/RoleType";
+
+import type {
+    FeedbackType,
+} from "../components/customComponents/AlertMessage";
 
 import roleService from "../api/RoleApi";
 
 import { getApiError } from "../utils/apiError";
 
+import {
+    useOperationMessage,
+} from "../hooks/useOperationMessage";
+
 interface RoleContextType {
-  roles: Role[];
+    roles: Role[];
 
-  permissions: RolePermission[];
+    permissions: RolePermission[];
 
-  loading: boolean;
+    loading: boolean;
 
-  message: string;
+    message: string;
 
-  setMessage: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+    messageType: FeedbackType;
 
-  fetchRoles: () => Promise<boolean>;
+    setMessage: (
+        message: string,
+        type?: FeedbackType,
+    ) => void;
 
-  fetchRole: (
-    id: string
-  ) => Promise<Role | null>;
+    fetchRoles: () => Promise<boolean>;
 
-  fetchRolePermissions: (
-    roleId: string
-  ) => Promise<boolean>;
+    fetchRole: (
+        id: string,
+    ) => Promise<Role | null>;
 
-  createRole: (
-    payload: CreateRolePayload
-  ) => Promise<boolean>;
+    fetchRolePermissions: (
+        roleId: string,
+    ) => Promise<boolean>;
 
-  updateRole: (
-    id: string,
-    payload: UpdateRolePayload
-  ) => Promise<boolean>;
+    createRole: (
+        payload: CreateRolePayload,
+    ) => Promise<boolean>;
 
-  deleteRole: (
-    id: string
-  ) => Promise<boolean>;
+    updateRole: (
+        id: string,
+        payload: UpdateRolePayload,
+    ) => Promise<boolean>;
 
-  syncPermissions: (
-    roleId: string,
-    permissionIds: string[]
-  ) => Promise<boolean>;
+    deleteRole: (
+        id: string,
+    ) => Promise<boolean>;
 
-  addPermissions: (
-    roleId: string,
-    permissionIds: string[]
-  ) => Promise<boolean>;
+    syncPermissions: (
+        roleId: string,
+        permissionIds: string[],
+    ) => Promise<boolean>;
 
-  removePermissions: (
-    roleId: string,
-    permissionIds: string[]
-  ) => Promise<boolean>;
+    addPermissions: (
+        roleId: string,
+        permissionIds: string[],
+    ) => Promise<boolean>;
 
-  clearMessage: () => void;
+    removePermissions: (
+        roleId: string,
+        permissionIds: string[],
+    ) => Promise<boolean>;
+
+    clearMessage: () => void;
+}
+
+interface OperationResponse {
+    success: boolean;
+    message: string;
 }
 
 export const RoleContext =
-  createContext<RoleContextType | null>(null);
+    createContext<RoleContextType | null>(null);
 
 interface RoleProviderProps {
-  children: ReactNode;
+    children: ReactNode;
 }
 
 export const RoleProvider = ({
-  children,
+    children,
 }: RoleProviderProps) => {
-  const [roles, setRoles] = useState<Role[]>([]);
+    const [roles, setRoles] =
+        useState<Role[]>([]);
 
-  const [permissions, setPermissions] =
-    useState<RolePermission[]>([]);
+    const [permissions, setPermissions] =
+        useState<RolePermission[]>([]);
 
-  const [loading, setLoading] =
-    useState(false);
+    const [loading, setLoading] =
+        useState(false);
 
-  const [message, setMessage] =
-    useState("");
-
-  // ======================================================
-  // FETCH ALL ROLES
-  // ======================================================
-
-  const fetchRoles = useCallback(
-    async (): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.getRoles();
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        setRoles(response.data);
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  // ======================================================
-  // FETCH SINGLE ROLE
-  // ======================================================
-
-  const fetchRole = useCallback(
-    async (
-      id: string
-    ): Promise<Role | null> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.getRole(id);
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return null;
-        }
-
-        return response.data;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return null;
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  // ======================================================
-  // FETCH ROLE PERMISSIONS
-  // ======================================================
-
-  const fetchRolePermissions = useCallback(
-    async (
-      roleId: string
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.getRolePermissions(
-            roleId
-          );
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        setPermissions(response.data);
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  // ======================================================
-  // CREATE ROLE
-  // ======================================================
-
-  const createRole = useCallback(
-    async (
-      payload: CreateRolePayload
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.create(payload);
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        await fetchRoles();
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchRoles]
-  );
-
-  // ======================================================
-  // UPDATE ROLE
-  // ======================================================
-
-  const updateRole = useCallback(
-    async (
-      id: string,
-      payload: UpdateRolePayload
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.update(
-            id,
-            payload
-          );
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        await fetchRoles();
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchRoles]
-  );
-
-  // ======================================================
-  // DELETE ROLE
-  // ======================================================
-
-  const deleteRole = useCallback(
-    async (
-      id: string
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.delete(id);
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        setRoles((currentRoles) =>
-          currentRoles.filter(
-            (role) => role.id !== id
-          )
-        );
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
-  // ======================================================
-  // SYNC PERMISSIONS
-  // ======================================================
-
-  const syncPermissions = useCallback(
-    async (
-      roleId: string,
-      permissionIds: string[]
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.syncPermissions(
-            roleId,
-            {
-              permissionIds,
-            }
-          );
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        await fetchRolePermissions(roleId);
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchRolePermissions]
-  );
-
-  // ======================================================
-  // ADD PERMISSIONS
-  // ======================================================
-
-  const addPermissions = useCallback(
-    async (
-      roleId: string,
-      permissionIds: string[]
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.addPermissions(
-            roleId,
-            {
-              permissionIds,
-            }
-          );
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        await fetchRolePermissions(roleId);
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchRolePermissions]
-  );
-
-  // ======================================================
-  // REMOVE PERMISSIONS
-  // ======================================================
-
-  const removePermissions = useCallback(
-    async (
-      roleId: string,
-      permissionIds: string[]
-    ): Promise<boolean> => {
-      try {
-        setLoading(true);
-
-        const response =
-          await roleService.removePermissions(
-            roleId,
-            {
-              permissionIds,
-            }
-          );
-
-        setMessage(response.message);
-
-        if (!response.success) {
-          return false;
-        }
-
-        await fetchRolePermissions(roleId);
-
-        return true;
-      } catch (error) {
-        setMessage(
-          getApiError(error).message
-        );
-
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [fetchRolePermissions]
-  );
-
-  // ======================================================
-  // CLEAR MESSAGE
-  // ======================================================
-
-  const clearMessage = useCallback(() => {
-    setMessage("");
-  }, []);
-
-  return (
-    <RoleContext.Provider
-      value={{
-        roles,
-        permissions,
-        loading,
+    const {
         message,
+        messageType,
         setMessage,
-
-        fetchRoles,
-        fetchRole,
-        fetchRolePermissions,
-
-        createRole,
-        updateRole,
-        deleteRole,
-
-        syncPermissions,
-        addPermissions,
-        removePermissions,
-
+        setErrorMessage,
+        setResponseMessage,
         clearMessage,
-      }}
-    >
-      {children}
-    </RoleContext.Provider>
-  );
+    } = useOperationMessage("");
+
+    // ==================================================
+    // INTERNAL DATA LOADERS
+    // ==================================================
+
+    const loadRoles = useCallback(
+        async (): Promise<void> => {
+            const response =
+                await roleService.getRoles();
+
+            if (!response.success) {
+                throw new Error(
+                    response.message ||
+                    "Unable to retrieve roles.",
+                );
+            }
+
+            setRoles(response.data);
+        },
+        [],
+    );
+
+    const loadRolePermissions = useCallback(
+        async (
+            roleId: string,
+        ): Promise<void> => {
+            const response =
+                await roleService.getRolePermissions(
+                    roleId,
+                );
+
+            if (!response.success) {
+                throw new Error(
+                    response.message ||
+                    "Unable to retrieve role permissions.",
+                );
+            }
+
+            setPermissions(response.data);
+        },
+        [],
+    );
+
+    // ==================================================
+    // FETCH ROLES
+    // ==================================================
+
+    const fetchRoles = useCallback(
+        async (): Promise<boolean> => {
+            setLoading(true);
+            clearMessage();
+
+            try {
+                await loadRoles();
+
+                return true;
+            } catch (error) {
+                setErrorMessage(
+                    getApiError(error).message,
+                );
+
+                return false;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [
+            loadRoles,
+            clearMessage,
+            setErrorMessage,
+        ],
+    );
+
+    // ==================================================
+    // FETCH SINGLE ROLE
+    // ==================================================
+
+    const fetchRole = useCallback(
+        async (
+            id: string,
+        ): Promise<Role | null> => {
+            setLoading(true);
+            clearMessage();
+
+            try {
+                const response =
+                    await roleService.getRole(id);
+
+                if (!response.success) {
+                    setResponseMessage(response);
+
+                    return null;
+                }
+
+                return response.data;
+            } catch (error) {
+                setErrorMessage(
+                    getApiError(error).message,
+                );
+
+                return null;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [
+            clearMessage,
+            setResponseMessage,
+            setErrorMessage,
+        ],
+    );
+
+    // ==================================================
+    // FETCH ROLE PERMISSIONS
+    // ==================================================
+
+    const fetchRolePermissions = useCallback(
+        async (
+            roleId: string,
+        ): Promise<boolean> => {
+            setLoading(true);
+            clearMessage();
+
+            try {
+                await loadRolePermissions(roleId);
+
+                return true;
+            } catch (error) {
+                setErrorMessage(
+                    getApiError(error).message,
+                );
+
+                return false;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [
+            loadRolePermissions,
+            clearMessage,
+            setErrorMessage,
+        ],
+    );
+
+    // ==================================================
+    // SHARED MUTATION HANDLER
+    // ==================================================
+
+    const executeAction = useCallback(
+        async (
+            action: () => Promise<OperationResponse>,
+            afterSuccess?: () => Promise<void> | void,
+        ): Promise<boolean> => {
+            setLoading(true);
+            clearMessage();
+
+            try {
+                const response = await action();
+
+                setResponseMessage(
+                    response,
+                    response.success
+                        ? "Operation completed successfully."
+                        : "Operation failed.",
+                );
+
+                if (!response.success) {
+                    return false;
+                }
+
+                if (afterSuccess) {
+                    try {
+                        await afterSuccess();
+                    } catch {
+                        // The mutation succeeded, but the
+                        // refreshed collection is unavailable.
+                        setMessage(
+                            `${response.message || "Operation completed successfully."} ` +
+                            "Unable to refresh the list. Please reload the page.",
+                            "warning",
+                        );
+                    }
+                }
+
+                return true;
+            } catch (error) {
+                setErrorMessage(
+                    getApiError(error).message,
+                );
+
+                return false;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [
+            clearMessage,
+            setResponseMessage,
+            setErrorMessage,
+            setMessage,
+        ],
+    );
+
+    // ==================================================
+    // ROLE MUTATIONS
+    // ==================================================
+
+    const createRole = useCallback(
+        (payload: CreateRolePayload) =>
+            executeAction(
+                () => roleService.create(payload),
+                loadRoles,
+            ),
+        [executeAction, loadRoles],
+    );
+
+    const updateRole = useCallback(
+        (
+            id: string,
+            payload: UpdateRolePayload,
+        ) =>
+            executeAction(
+                () => roleService.update(id, payload),
+                loadRoles,
+            ),
+        [executeAction, loadRoles],
+    );
+
+    const deleteRole = useCallback(
+        (id: string) =>
+            executeAction(
+                () => roleService.delete(id),
+                () => {
+                    setRoles((currentRoles) =>
+                        currentRoles.filter(
+                            (role) => role.id !== id,
+                        ),
+                    );
+                },
+            ),
+        [executeAction],
+    );
+
+    // ==================================================
+    // ROLE PERMISSION MUTATIONS
+    // ==================================================
+
+    const syncPermissions = useCallback(
+        (
+            roleId: string,
+            permissionIds: string[],
+        ) =>
+            executeAction(
+                () =>
+                    roleService.syncPermissions(
+                        roleId,
+                        { permissionIds },
+                    ),
+                () => loadRolePermissions(roleId),
+            ),
+        [
+            executeAction,
+            loadRolePermissions,
+        ],
+    );
+
+    const addPermissions = useCallback(
+        (
+            roleId: string,
+            permissionIds: string[],
+        ) =>
+            executeAction(
+                () =>
+                    roleService.addPermissions(
+                        roleId,
+                        { permissionIds },
+                    ),
+                () => loadRolePermissions(roleId),
+            ),
+        [
+            executeAction,
+            loadRolePermissions,
+        ],
+    );
+
+    const removePermissions = useCallback(
+        (
+            roleId: string,
+            permissionIds: string[],
+        ) =>
+            executeAction(
+                () =>
+                    roleService.removePermissions(
+                        roleId,
+                        { permissionIds },
+                    ),
+                () => loadRolePermissions(roleId),
+            ),
+        [
+            executeAction,
+            loadRolePermissions,
+        ],
+    );
+
+    return (
+        <RoleContext.Provider
+            value={{
+                roles,
+                permissions,
+                loading,
+
+                message,
+                messageType,
+                setMessage,
+                clearMessage,
+
+                fetchRoles,
+                fetchRole,
+                fetchRolePermissions,
+
+                createRole,
+                updateRole,
+                deleteRole,
+
+                syncPermissions,
+                addPermissions,
+                removePermissions,
+            }}
+        >
+            {children}
+        </RoleContext.Provider>
+    );
 };

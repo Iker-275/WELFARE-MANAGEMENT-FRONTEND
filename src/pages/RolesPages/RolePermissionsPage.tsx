@@ -11,8 +11,17 @@ import {
 import ComponentCard
     from "../../components/common/ComponentCard";
 
+import PageMeta
+    from "../../components/common/PageMeta";
+
 import Button
     from "../../components/ui/button/Button";
+
+import AlertMessage
+    from "../../components/customComponents/AlertMessage";
+
+import RolePermissionGrid
+    from "../../components/customComponents/RolePermissionGrid";
 
 import {
     usePermissions,
@@ -26,14 +35,12 @@ import {
     useAuthorization,
 } from "../../hooks/useAuthorization";
 
-import RolePermissionGrid
-    from "../../components/customComponents/RolePermissionGrid";
-
 // ======================================================
 // PAGE
 // ======================================================
 
 export default function RolePermissionsPage() {
+
     const { id } =
         useParams<{ id: string }>();
 
@@ -55,6 +62,8 @@ export default function RolePermissionsPage() {
         loading,
 
         message,
+        messageType,
+        clearMessage,
     } = useRoles();
 
     const {
@@ -83,9 +92,7 @@ export default function RolePermissionsPage() {
     const [
         loadedRoleId,
         setLoadedRoleId,
-    ] = useState<string | null>(
-        null,
-    );
+    ] = useState<string | null>(null);
 
     const [
         saving,
@@ -107,7 +114,9 @@ export default function RolePermissionsPage() {
     // ==================================================
 
     useEffect(() => {
+
         if (!id) {
+
             navigate("/roles");
 
             return;
@@ -118,6 +127,7 @@ export default function RolePermissionsPage() {
         const roleId = id;
 
         async function loadData() {
+
             setPageLoading(true);
 
             setLoadedRoleId(null);
@@ -128,7 +138,10 @@ export default function RolePermissionsPage() {
 
             setError("");
 
+            clearMessage();
+
             try {
+
                 const [
                     catalogueLoaded,
                     roleLoaded,
@@ -148,30 +161,29 @@ export default function RolePermissionsPage() {
                     !catalogueLoaded ||
                     !roleLoaded
                 ) {
+
                     throw new Error(
                         "Unable to load the complete " +
                         "permission configuration.",
                     );
                 }
 
-                setLoadedRoleId(
-                    roleId,
-                );
+                setLoadedRoleId(roleId);
 
             } catch (error) {
+
                 if (!active) {
                     return;
                 }
 
                 setError(
                     error instanceof Error
-
                         ? error.message
-
                         : "Unable to load permissions.",
                 );
 
             } finally {
+
                 if (active) {
                     setPageLoading(false);
                 }
@@ -189,6 +201,7 @@ export default function RolePermissionsPage() {
         revision,
         fetchPermissions,
         fetchRolePermissions,
+        clearMessage,
         navigate,
     ]);
 
@@ -197,6 +210,7 @@ export default function RolePermissionsPage() {
     // ==================================================
 
     useEffect(() => {
+
         if (
             pageLoading ||
             !id ||
@@ -234,14 +248,10 @@ export default function RolePermissionsPage() {
     // ==================================================
 
     const originalSet =
-        new Set(
-            originalPermissions,
-        );
+        new Set(originalPermissions);
 
     const selectedSet =
-        new Set(
-            selectedPermissions,
-        );
+        new Set(selectedPermissions);
 
     const addedCount =
         [...selectedSet].filter(
@@ -275,13 +285,15 @@ export default function RolePermissionsPage() {
     // ==================================================
 
     useEffect(() => {
-        if (!dirty || saving) {
+
+        if (!dirty && !saving) {
             return;
         }
 
         function beforeUnload(
             event: BeforeUnloadEvent,
         ) {
+
             event.preventDefault();
 
             event.returnValue = "";
@@ -293,6 +305,7 @@ export default function RolePermissionsPage() {
         );
 
         return () => {
+
             window.removeEventListener(
                 "beforeunload",
                 beforeUnload,
@@ -305,10 +318,41 @@ export default function RolePermissionsPage() {
     ]);
 
     // ==================================================
+    // CLEAR FEEDBACK
+    // ==================================================
+
+    function clearFeedback() {
+
+        setError("");
+
+        clearMessage();
+    }
+
+    // ==================================================
+    // PERMISSION SELECTION
+    // ==================================================
+
+    function handlePermissionChange(
+        permissionIds: string[],
+    ) {
+
+        if (saving || loading || !ready) {
+            return;
+        }
+
+        clearFeedback();
+
+        setSelectedPermissions(
+            [...new Set(permissionIds)],
+        );
+    }
+
+    // ==================================================
     // SAVE
     // ==================================================
 
     async function handleSync() {
+
         if (
             !id ||
             !ready ||
@@ -330,19 +374,23 @@ export default function RolePermissionsPage() {
             return;
         }
 
+        const permissionIds =
+            [...selectedSet];
+
         setSaving(true);
 
-        setError("");
+        clearFeedback();
 
         try {
+
             const success =
                 await syncPermissions(
                     id,
-
-                    [...selectedSet],
+                    permissionIds,
                 );
 
             if (!success) {
+
                 setError(
                     "Permission synchronization failed. " +
                     "Your changes have not been confirmed.",
@@ -352,7 +400,11 @@ export default function RolePermissionsPage() {
             }
 
             setOriginalPermissions(
-                [...selectedSet],
+                permissionIds,
+            );
+
+            setSelectedPermissions(
+                permissionIds,
             );
 
             // Refresh shared effective permissions.
@@ -360,18 +412,21 @@ export default function RolePermissionsPage() {
 
             refreshPermissions();
 
+            // Preserve the successful context message.
+            // RolesTable will display the operation feedback.
+
             navigate("/roles");
 
         } catch (error) {
+
             setError(
                 error instanceof Error
-
                     ? error.message
-
                     : "Unable to save permissions.",
             );
 
         } finally {
+
             setSaving(false);
         }
     }
@@ -381,9 +436,11 @@ export default function RolePermissionsPage() {
     // ==================================================
 
     function discardChanges() {
+
         if (
             !dirty ||
-            saving
+            saving ||
+            loading
         ) {
             return;
         }
@@ -400,14 +457,15 @@ export default function RolePermissionsPage() {
             ...originalPermissions,
         ]);
 
-        setError("");
+        clearFeedback();
     }
 
     // ==================================================
-    // CANCEL
+    // CANCEL / BACK NAVIGATION
     // ==================================================
 
     function handleCancel() {
+
         if (saving) {
             return;
         }
@@ -421,270 +479,415 @@ export default function RolePermissionsPage() {
             return;
         }
 
+        clearFeedback();
+
         navigate("/roles");
     }
 
     // ==================================================
-    // LOADING
+    // RETRY
     // ==================================================
 
-    if (pageLoading) {
-        return (
-            <div className="
-                flex min-h-[40vh]
-                items-center justify-center
-                text-sm text-gray-500
-                dark:text-gray-400
-            ">
-                Loading permissions...
+    function handleRetry() {
+
+        if (pageLoading || saving) {
+            return;
+        }
+
+        clearFeedback();
+
+        setRevision(
+            (previous) => previous + 1,
+        );
+    }
+
+    // ==================================================
+    // PAGE HEADER
+    // ==================================================
+
+    const pageHeader = (
+
+        <div className="
+            flex flex-wrap items-center
+            justify-between gap-3
+        ">
+
+            <div>
+
+                <h1 className="
+                    text-xl font-semibold
+                    text-gray-800
+                    dark:text-white/90
+                ">
+                    Role Permissions
+                </h1>
+
+                <p className="
+                    mt-1 text-sm
+                    text-gray-500
+                    dark:text-gray-400
+                ">
+                    Manage access permissions assigned
+                    to this role.
+                </p>
+
             </div>
-        );
-    }
 
-    // ==================================================
-    // FAILED INITIALIZATION
-    // ==================================================
+            <button
+                type="button"
 
-    if (!ready) {
-        return (
-            <ComponentCard
-                title="Role Permissions"
+                disabled={saving}
+
+                onClick={handleCancel}
+
+                className="
+                    inline-flex items-center
+                    justify-center gap-2
+                    rounded-lg border
+                    border-gray-300
+                    bg-white px-4 py-2.5
+                    text-sm font-medium
+                    text-gray-700
+                    transition-colors
+                    hover:bg-gray-50
+                    disabled:cursor-not-allowed
+                    disabled:opacity-50
+                    dark:border-gray-700
+                    dark:bg-gray-900
+                    dark:text-gray-300
+                    dark:hover:bg-gray-800
+                "
             >
-                <div className="space-y-4">
-                    <div
-                        role="alert"
 
-                        className="
-                            rounded-lg bg-red-50
-                            p-4 text-sm text-red-600
-                            dark:bg-red-500/10
-                            dark:text-red-400
-                        "
-                    >
-                        {error ||
-                            "Unable to load role permissions."}
-                    </div>
+                <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M19 12H5" />
 
-                    <div className="
-                        flex flex-wrap gap-3
-                    ">
-                        <Button
-                            onClick={() =>
-                                setRevision(
-                                    (previous) =>
-                                        previous + 1,
-                                )
-                            }
-                        >
-                            Retry
-                        </Button>
+                    <path d="m12 19-7-7 7-7" />
+                </svg>
 
-                        <button
-                            type="button"
+                Back to Roles
 
-                            onClick={handleCancel}
+            </button>
 
-                            className="
-                                rounded-lg border
-                                border-gray-300
-                                px-4 py-2 text-sm
-                                dark:border-gray-700
-                                dark:text-gray-200
-                            "
-                        >
-                            Back to roles
-                        </button>
-                    </div>
-                </div>
-            </ComponentCard>
-        );
-    }
+        </div>
+    );
 
     // ==================================================
     // RENDER
     // ==================================================
 
     return (
-        <ComponentCard
-            title="Role Permissions"
-        >
+
+        <>
+
+            <PageMeta
+                title="Role Permissions"
+                description="Manage role permissions and workspace access."
+            />
+
             <div className="space-y-6">
 
-                {/* INFORMATION */}
+                {pageHeader}
 
-                <div className="
-                    rounded-xl border
-                    border-gray-200 p-4
-                    dark:border-gray-800
-                ">
-                    <h3 className="
-                        text-sm font-semibold
-                        text-gray-800
-                        dark:text-white
-                    ">
-                        Configure role access
-                    </h3>
+                {/* =====================================
+                    LOADING
+                ====================================== */}
 
-                    <p className="
-                        mt-2 text-sm leading-6
-                        text-gray-500
-                        dark:text-gray-400
-                    ">
-                        Module permissions determine
-                        which workspaces are available.
-                        Operation permissions determine
-                        which actions users can perform
-                        within those workspaces.
-                    </p>
-                </div>
+                {pageLoading ? (
 
-                {/* ERROR */}
+                    <ComponentCard title="Permissions">
 
-                {error && (
-                    <div
-                        role="alert"
-
-                        className="
-                            rounded-lg bg-red-50
-                            p-3 text-sm text-red-600
-                            dark:bg-red-500/10
-                            dark:text-red-400
-                        "
-                    >
-                        {error}
-                    </div>
-                )}
-
-                {/* API FEEDBACK */}
-
-                {message && !error && (
-                    <p className="
-                        text-sm text-gray-500
-                        dark:text-gray-400
-                    ">
-                        {message}
-                    </p>
-                )}
-
-                {/* UNSAVED CHANGES */}
-
-                {dirty && (
-                    <div className="
-                        flex flex-wrap
-                        items-center
-                        justify-between gap-3
-                        rounded-lg
-                        border border-amber-200
-                        bg-amber-50 p-3
-                        dark:border-amber-500/20
-                        dark:bg-amber-500/10
-                    ">
-                        <div className="
-                            text-sm
-                            text-amber-700
-                            dark:text-amber-400
-                        ">
-                            Unsaved changes:
-
-                            <span className="
-                                ml-2 font-medium
-                            ">
-                                +{addedCount} granted
-                            </span>
-
-                            <span className="
-                                ml-2 font-medium
-                            ">
-                                -{removedCount} revoked
-                            </span>
-                        </div>
-
-                        <button
-                            type="button"
-
-                            disabled={saving}
-
-                            onClick={discardChanges}
+                        <div
+                            role="status"
+                            aria-live="polite"
 
                             className="
-                                text-xs font-medium
-                                text-amber-700
-                                hover:underline
-                                disabled:opacity-50
-                                dark:text-amber-400
+                                flex min-h-[30vh]
+                                items-center
+                                justify-center
+                                text-sm text-gray-500
+                                dark:text-gray-400
                             "
                         >
-                            Discard changes
-                        </button>
-                    </div>
+                            Loading permissions...
+                        </div>
+
+                    </ComponentCard>
+
+                ) : !ready ? (
+
+                    /* =================================
+                       FAILED INITIALIZATION
+                    ================================== */
+
+                    <ComponentCard
+                        title="Unable to Load Permissions"
+                    >
+
+                        <div className="space-y-4">
+
+                            <AlertMessage
+                                message={
+                                    error ||
+                                    (
+                                        messageType === "error"
+                                            ? message
+                                            : ""
+                                    ) ||
+                                    "Unable to load role permissions."
+                                }
+
+                                type="error"
+                            />
+
+                            <div className="
+                                flex flex-wrap gap-3
+                            ">
+
+                                <Button
+                                    onClick={handleRetry}
+
+                                    disabled={
+                                        pageLoading ||
+                                        saving
+                                    }
+                                >
+                                    Retry
+                                </Button>
+
+                            </div>
+
+                        </div>
+
+                    </ComponentCard>
+
+                ) : (
+
+                    /* =================================
+                       PERMISSION CONFIGURATION
+                    ================================== */
+
+                    <ComponentCard
+                        title="Configure Permissions"
+                    >
+
+                        <div className="space-y-6">
+
+                            {/* INFORMATION */}
+
+                            <div className="
+                                rounded-xl border
+                                border-gray-200 p-4
+                                dark:border-gray-800
+                            ">
+
+                                <h3 className="
+                                    text-sm font-semibold
+                                    text-gray-800
+                                    dark:text-white
+                                ">
+                                    Configure role access
+                                </h3>
+
+                                <p className="
+                                    mt-2 text-sm leading-6
+                                    text-gray-500
+                                    dark:text-gray-400
+                                ">
+                                    Module permissions determine
+                                    which workspaces are available.
+
+                                    Operation permissions determine
+                                    which actions users can perform
+                                    within those workspaces.
+                                </p>
+
+                            </div>
+
+                            {/* =========================
+                                OPERATION FEEDBACK
+                            ========================== */}
+
+                            {error ? (
+
+                                <AlertMessage
+
+                                    message={
+                                        messageType === "error" &&
+                                        message
+                                            ? message
+                                            : error
+                                    }
+
+                                    type="error"
+
+                                    onDismiss={clearFeedback}
+                                />
+
+                            ) : (
+
+                                <AlertMessage
+                                    message={message}
+
+                                    type={messageType}
+
+                                    onDismiss={clearMessage}
+                                />
+
+                            )}
+
+                            {/* =========================
+                                UNSAVED CHANGES
+                            ========================== */}
+
+                            {dirty && (
+
+                                <div className="space-y-2">
+
+                                    <AlertMessage
+
+                                        message={
+                                            `Unsaved changes: ` +
+                                            `${addedCount} permission(s) to grant ` +
+                                            `and ${removedCount} permission(s) to revoke.`
+                                        }
+
+                                        type="warning"
+                                    />
+
+                                    <div className="
+                                        flex justify-end
+                                    ">
+
+                                        <button
+                                            type="button"
+
+                                            disabled={
+                                                saving ||
+                                                loading
+                                            }
+
+                                            onClick={
+                                                discardChanges
+                                            }
+
+                                            className="
+                                                text-sm
+                                                font-medium
+                                                text-amber-700
+                                                hover:underline
+                                                disabled:cursor-not-allowed
+                                                disabled:opacity-50
+                                                dark:text-amber-400
+                                            "
+                                        >
+                                            Discard changes
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            )}
+
+                            {/* =========================
+                                PERMISSION GRID
+                            ========================== */}
+
+                            <RolePermissionGrid
+
+                                permissions={
+                                    permissions
+                                }
+
+                                selectedPermissions={
+                                    selectedPermissions
+                                }
+
+                                onChange={
+                                    handlePermissionChange
+                                }
+
+                                disabled={
+                                    saving ||
+                                    loading
+                                }
+                            />
+
+                            {/* =========================
+                                ACTIONS
+                            ========================== */}
+
+                            <div className="
+                                flex flex-wrap
+                                justify-end gap-3
+                                border-t
+                                border-gray-200
+                                pt-6
+                                dark:border-gray-800
+                            ">
+
+                                <button
+                                    type="button"
+
+                                    disabled={saving}
+
+                                    onClick={handleCancel}
+
+                                    className="
+                                        rounded-lg border
+                                        border-gray-300
+                                        px-4 py-2
+                                        text-sm font-medium
+                                        text-gray-700
+                                        transition-colors
+                                        hover:bg-gray-50
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-50
+                                        dark:border-gray-700
+                                        dark:text-gray-200
+                                        dark:hover:bg-gray-800
+                                    "
+                                >
+                                    Cancel
+                                </button>
+
+                                <Button
+
+                                    onClick={handleSync}
+
+                                    disabled={
+                                        saving ||
+                                        loading ||
+                                        !ready ||
+                                        !dirty
+                                    }
+                                >
+                                    {saving
+                                        ? "Saving..."
+                                        : "Save Permissions"}
+                                </Button>
+
+                            </div>
+
+                        </div>
+
+                    </ComponentCard>
+
                 )}
 
-                {/* PERMISSION GRID */}
-
-                <RolePermissionGrid
-                    permissions={
-                        permissions
-                    }
-
-                    selectedPermissions={
-                        selectedPermissions
-                    }
-
-                    onChange={
-                        setSelectedPermissions
-                    }
-
-                    disabled={
-                        saving || loading
-                    }
-                />
-
-                {/* ACTIONS */}
-
-                <div className="
-                    flex flex-wrap
-                    justify-end gap-3
-                    border-t border-gray-200
-                    pt-6
-                    dark:border-gray-800
-                ">
-                    <button
-                        type="button"
-
-                        disabled={saving}
-
-                        onClick={handleCancel}
-
-                        className="
-                            rounded-lg border
-                            border-gray-300
-                            px-4 py-2 text-sm
-                            font-medium
-                            text-gray-700
-                            disabled:opacity-50
-                            dark:border-gray-700
-                            dark:text-gray-200
-                        "
-                    >
-                        Cancel
-                    </button>
-
-                    <Button
-                        onClick={handleSync}
-
-                        disabled={
-                            saving ||
-                            loading ||
-                            !ready ||
-                            !dirty
-                        }
-                    >
-                        {saving
-                            ? "Saving..."
-                            : "Save Permissions"}
-                    </Button>
-                </div>
             </div>
-        </ComponentCard>
+
+        </>
+
     );
 }

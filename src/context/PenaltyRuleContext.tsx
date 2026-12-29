@@ -1,3 +1,6 @@
+import { useOperationMessage } from "../hooks/useOperationMessage";
+import type { FeedbackType } from "../components/customComponents/AlertMessage";
+
 import {
     createContext,
     ReactNode,
@@ -29,8 +32,9 @@ interface PenaltyRuleContextType {
 
     loading: boolean;
     message: string | null;
+    messageType: FeedbackType;
 
-    setMessage: (message: string | null) => void;
+    setMessage: (message: string | null, type?: FeedbackType) => void;
     clearMessage: () => void;
 
     fetchPenaltyRules: (
@@ -106,7 +110,7 @@ export const PenaltyRuleProvider = ({
         useState<Pagination | null>(null);
 
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const { message, messageType, setMessage } = useOperationMessage(null);
 
     const lastListRequest =
         useRef<PenaltyRuleListRequest | null>(null);
@@ -185,18 +189,16 @@ export const PenaltyRuleProvider = ({
                 }
 
                 if (!silent) {
-                    setMessage(response.message);
+                    setMessage(response.message, response.success === true ? "success" : "error");
                 }
 
                 return true;
             } catch (error) {
                 if (!silent) {
-                    setMessage(
-                        getApiError(
+                    setMessage(getApiError(
                             error,
                            
-                        ).message,
-                    );
+                        ).message, "error");
                 }
 
                 return false;
@@ -274,16 +276,14 @@ export const PenaltyRuleProvider = ({
                     await penaltyRuleService.getApplicable();
 
                 setApplicableRules(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(
-                    getApiError(
+                setMessage(getApiError(
                         error,
                       
-                    ).message,
-                );
+                    ).message, "error");
 
                 return null;
             } finally {
@@ -309,16 +309,14 @@ export const PenaltyRuleProvider = ({
                     await penaltyRuleService.getById(penaltyRuleId);
 
                 setSelectedPenaltyRule(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(
-                    getApiError(
+                setMessage(getApiError(
                         error,
                        
-                    ).message,
-                );
+                    ).message, "error");
 
                 return null;
             } finally {
@@ -341,16 +339,14 @@ export const PenaltyRuleProvider = ({
                 const response = await penaltyRuleService.getByCode(code);
 
                 setSelectedPenaltyRule(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 return response.data;
             } catch (error) {
-                setMessage(
-                    getApiError(
+                setMessage(getApiError(
                         error,
                        
-                    ).message,
-                );
+                    ).message, "error");
 
                 return null;
             } finally {
@@ -381,18 +377,16 @@ export const PenaltyRuleProvider = ({
                     await penaltyRuleService.create(payload);
 
                 setSelectedPenaltyRule(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 await refreshLastList();
 
                 return response.data;
             } catch (error) {
-                setMessage(
-                    getApiError(
+                setMessage(getApiError(
                         error,
                       
-                    ).message,
-                );
+                    ).message, "error");
 
                 return null;
             } finally {
@@ -421,18 +415,16 @@ export const PenaltyRuleProvider = ({
                         : await penaltyRuleService.deactivate(penaltyRuleId);
 
                 updateRuleInState(response.data);
-                setMessage(response.message);
+                setMessage(response.message, response.success === true ? "success" : "error");
 
                 await refreshLastList();
 
                 return true;
             } catch (error) {
-                setMessage(
-                    getApiError(
+                setMessage(getApiError(
                         error,
                        
-                    ).message,
-                );
+                    ).message, "error");
 
                 return false;
             } finally {
@@ -496,7 +488,7 @@ export const PenaltyRuleProvider = ({
 
                 loading,
                 message,
-
+                messageType,
                 setMessage,
                 clearMessage,
 
