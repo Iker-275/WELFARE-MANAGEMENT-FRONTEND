@@ -1,6 +1,8 @@
 import TableFeedback from "../../common/TableFeedback";
 import type { FeedbackType } from "../../customComponents/AlertMessage";
-
+import {
+  formatMemberJoiningDate,
+} from "../../../utils/memberHistoryUtils";
 import {
   Table,
   TableBody,
@@ -784,7 +786,7 @@ const MembersTable = ({
                   Member
                 </TableCell>
 
-                <TableCell
+                {/* <TableCell
                   isHeader
                   className="
                     px-5
@@ -793,6 +795,20 @@ const MembersTable = ({
                   "
                 >
                   Membership No.
+                </TableCell> */}
+
+                <TableCell
+                  isHeader
+                  className="px-5 py-3 text-start"
+                >
+                  Membership No.
+                </TableCell>
+
+                <TableCell
+                  isHeader
+                  className="px-5 py-3 text-start"
+                >
+                  Former Membership No.
                 </TableCell>
 
                 <TableCell
@@ -929,13 +945,35 @@ const MembersTable = ({
 
                           {/* Membership Number */}
 
-                          <TableCell
+                          {/* <TableCell
                             className="
                               px-5
                               py-4
                             "
                           >
                             {member.membershipNumber}
+                          </TableCell> */}
+
+                          {/* System Membership Number */}
+
+                          <TableCell className="px-5 py-4">
+                            <span className="whitespace-nowrap font-medium text-gray-800 dark:text-gray-200">
+                              {member.membershipNumber}
+                            </span>
+                          </TableCell>
+
+                          {/* Former Membership Number */}
+
+                          <TableCell className="px-5 py-4">
+                            <span
+                              className={
+                                member.formerMembershipNumber
+                                  ? "whitespace-nowrap text-gray-700 dark:text-gray-300"
+                                  : "text-gray-400 dark:text-gray-500"
+                              }
+                            >
+                              {member.formerMembershipNumber?.trim() || "—"}
+                            </span>
                           </TableCell>
 
                           {/* Status */}
@@ -966,15 +1004,18 @@ const MembersTable = ({
 
                           {/* Joined */}
 
-                          <TableCell
-                            className="
-                              px-5
-                              py-4
-                            "
-                          >
-                            {new Date(
-                              member.joinedAt
-                            ).toLocaleDateString()}
+                          {/* Date Joined */}
+
+                          <TableCell className="px-5 py-4">
+                            <span
+                              className={
+                                member.joinedAt
+                                  ? "whitespace-nowrap text-gray-700 dark:text-gray-300"
+                                  : "text-gray-400 dark:text-gray-500"
+                              }
+                            >
+                              {formatMemberJoiningDate(member.joinedAt)}
+                            </span>
                           </TableCell>
 
                           {/* View */}
@@ -2090,10 +2131,24 @@ const RegionMembersTable = ({
                           </span>
                         </TableCell>
 
-                        <TableCell className="px-5 py-4">
+                        {/* <TableCell className="px-5 py-4">
                           {new Date(
                             member.joinedAt
                           ).toLocaleDateString()}
+                        </TableCell> */}
+
+                        {/* Date Joined */}
+
+                        <TableCell className="px-5 py-4">
+                          <span
+                            className={
+                              member.joinedAt
+                                ? "whitespace-nowrap text-gray-700 dark:text-gray-300"
+                                : "text-gray-400 dark:text-gray-500"
+                            }
+                          >
+                            {formatMemberJoiningDate(member.joinedAt)}
+                          </span>
                         </TableCell>
 
                         <TableCell
@@ -2206,7 +2261,7 @@ const RegionMembersTable = ({
               {pagination.totalPages}
 
               <span className="mx-2">
-                Ã¢â‚¬Â¢
+                •
               </span>
 
               {pagination.total}{" "}
@@ -2726,14 +2781,7 @@ const UsersTable = ({
                         </TableCell>
 
 
-                        {/* <TableCell className="px-5 py-4">
-                          {user.role?.name || "-"}
-                        </TableCell>
 
-
-                        <TableCell className="px-5 py-4">
-                          {user.region?.name || "-"}
-                        </TableCell> */}
 
                         <TableCell className="px-5 py-4">
                           {user.role?.name || "-"}
@@ -3130,12 +3178,12 @@ interface ContributionPlansTableProps {
 }
 
 const formatDate = (date: string | null | undefined): string => {
-  if (!date) return "Ã¢â‚¬â€";
+  if (!date) return "—";
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "Ã¢â‚¬â€";
+    return "—";
   }
 
   return parsedDate.toLocaleDateString("en-GB", {
@@ -3165,7 +3213,7 @@ const getStatusClassesP = (status: ContributionPlanStatus): string => {
 };
 
 const getCreatorName = (plan: ContributionPlan): string => {
-  if (!plan.createdBy) return "Ã¢â‚¬â€";
+  if (!plan.createdBy) return "—";
 
   const fullName = [
     plan.createdBy.firstName,
@@ -3526,7 +3574,7 @@ const formatDeadline = (
       return "Last weekday";
 
     case "NTH_WEEKDAY":
-      return `Week ${rule.deadlineWeek ?? "Ã¢â‚¬â€"}, weekday ${rule.deadlineWeekday ?? "Ã¢â‚¬â€"
+      return `Week ${rule.deadlineWeek ?? "—"}, weekday ${rule.deadlineWeekday ?? "—"
         }`;
 
     case "DAYS_AFTER_PERIOD_START":
@@ -3545,16 +3593,16 @@ const getScopeName = (
 ): string => {
   switch (rule.scopeType) {
     case "REGION":
-      return rule.region?.name || "Ã¢â‚¬â€";
+      return rule.region?.name || "—";
 
     case "BRANCH":
-      return rule.branch?.name || "Ã¢â‚¬â€";
+      return rule.branch?.name || "—";
 
     case "CHAPTER":
-      return rule.chapter?.name || "Ã¢â‚¬â€";
+      return rule.chapter?.name || "—";
 
     case "GROUP":
-      return rule.group?.name || "Ã¢â‚¬â€";
+      return rule.group?.name || "—";
 
     case "MEMBER":
       return (
@@ -3565,7 +3613,7 @@ const getScopeName = (
         ]
           .filter(Boolean)
           .join(" ") ||
-        "Ã¢â‚¬â€"
+        "—"
       );
 
     default:
@@ -3841,17 +3889,18 @@ const ContributionRuleTable = ({
                     </TableCell>
 
                     {/* Plan */}
-                    <TableCell className="px-5 py-4">
-                      <div className="flex flex-col">
-                        <span className="text-sm text-gray-700 dark:text-gray-300">
-                          {rule.plan?.name || "Ã¢â‚¬â€"}
-                        </span>
+                    {/* Contribution Plan */}
+<TableCell className="px-5 py-4">
+    <div className="flex min-w-[160px] flex-col gap-1">
+        <span className="text-sm font-medium text-gray-800 dark:text-white/90">
+            {rule.plan?.name || "Plan unavailable"}
+        </span>
 
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {rule.plan?.code || "Ã¢â‚¬â€"}
-                        </span>
-                      </div>
-                    </TableCell>
+        <span className="text-xs text-gray-500 dark:text-gray-400">
+            {rule.plan?.code || "Not available"}
+        </span>
+    </div>
+</TableCell>
 
                     {/* Scope */}
                     <TableCell className="px-5 py-4">
@@ -3875,11 +3924,12 @@ const ContributionRuleTable = ({
                     </TableCell>
 
                     {/* Frequency */}
-                    <TableCell className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
-                      {rule.frequencyOverride ||
-                        rule.plan?.frequency ||
-                        "Ã¢â‚¬â€"}
-                    </TableCell>
+                   {/* Frequency */}
+<TableCell className="whitespace-nowrap px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
+    {rule.frequencyOverride ||
+        rule.plan?.frequency ||
+        "Not specified"}
+</TableCell>
 
                     {/* Deadline */}
                     <TableCell className="px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
@@ -4164,7 +4214,7 @@ const ContributionPeriodTable = ({
 
                       <td className="px-4 py-4">
                         <div className="font-medium text-gray-800 dark:text-white/90">
-                          {period.plan?.name ?? "Ã¢â‚¬â€"}
+                          {period.plan?.name ?? "—"}
                         </div>
                         {period.plan?.code && (
                           <div className="mt-1 text-xs text-gray-500">
@@ -4303,11 +4353,11 @@ const formatAmountC = (
 };
 
 const formatDateC = (date?: string | null): string => {
-  if (!date) return "Ã¢â‚¬â€";
+  if (!date) return "—";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "Ã¢â‚¬â€";
+  if (Number.isNaN(parsedDate.getTime())) return "—";
 
   return parsedDate.toLocaleDateString();
 };
@@ -4427,7 +4477,7 @@ const MemberContributionTable = ({
                     {showMember && (
                       // <td className="px-4 py-4">
                       //   <div className="font-medium text-gray-800 dark:text-white/90">
-                      //     {contribution.member?.membershipNumber ?? "Ã¢â‚¬â€"}
+                      //     {contribution.member?.membershipNumber ?? "—"}
                       //   </div>
 
                       //   <div className="mt-1 text-xs text-gray-500">
@@ -4446,7 +4496,7 @@ const MemberContributionTable = ({
 
                     <td className="px-4 py-4">
                       <div className="font-medium text-gray-800 dark:text-white/90">
-                        {contribution.plan?.name ?? "Ã¢â‚¬â€"}
+                        {contribution.plan?.name ?? "—"}
                       </div>
 
                       {contribution.plan?.code && (
@@ -4458,7 +4508,7 @@ const MemberContributionTable = ({
 
                     <td className="px-4 py-4">
                       <div className="font-medium text-gray-800 dark:text-white/90">
-                        {contribution.period?.name ?? "Ã¢â‚¬â€"}
+                        {contribution.period?.name ?? "—"}
                       </div>
 
                       {/* <div className="mt-1 text-xs text-gray-500">
@@ -4667,16 +4717,16 @@ const PaymentProviderTable = ({
 
                     <td className="max-w-xs px-4 py-4 text-gray-600 dark:text-gray-300">
                       <span className="line-clamp-2">
-                        {provider.description || "Ã¢â‚¬â€"}
+                        {provider.description || "—"}
                       </span>
                     </td>
 
                     <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
-                      {provider._count?.payments ?? "Ã¢â‚¬â€"}
+                      {provider._count?.payments ?? "—"}
                     </td>
 
                     <td className="px-4 py-4 text-gray-600 dark:text-gray-300">
-                      {provider._count?.transactions ?? "Ã¢â‚¬â€"}
+                      {provider._count?.transactions ?? "—"}
                     </td>
 
                     <td className="whitespace-nowrap px-4 py-4">
@@ -4919,7 +4969,7 @@ const PaymentTable = ({
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  {payment.provider?.name ?? "Ã¢â‚¬â€"}
+                  {payment.provider?.name ?? "—"}
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-gray-300">
@@ -4995,7 +5045,7 @@ interface PenaltyRuleTableProps {
 }
 
 const formatLabel = (value?: string | null): string => {
-  if (!value) return "Ã¢â‚¬â€";
+  if (!value) return "—";
 
   return value
     .replace(/_/g, " ")
@@ -5007,7 +5057,7 @@ const formatAmountP = (
   value: string | number | null | undefined
 ): string => {
   if (value === null || value === undefined || value === "") {
-    return "Ã¢â‚¬â€";
+    return "—";
   }
 
   const amount = Number(value);
@@ -5028,13 +5078,13 @@ const getPenaltyValue = (penaltyRule: PenaltyRule): string => {
       return penaltyRule.percentage !== null &&
         penaltyRule.percentage !== undefined
         ? `${formatAmountP(penaltyRule.percentage)}%`
-        : "Ã¢â‚¬â€";
+        : "—";
 
     case "TIERED":
       return `${penaltyRule.tiers?.length ?? 0} tier(s)`;
 
     default:
-      return "Ã¢â‚¬â€";
+      return "—";
   }
 };
 
@@ -5177,7 +5227,7 @@ const PenaltyRuleTable = ({
                   <td className="whitespace-nowrap px-5 py-4">
                     <div>
                       <p className="text-sm text-gray-800 dark:text-white">
-                        {penaltyRule.contributionPlan?.name || "Ã¢â‚¬â€"}
+                        {penaltyRule.contributionPlan?.name || "—"}
                       </p>
 
                       {penaltyRule.contributionPlan?.code && (
@@ -5316,7 +5366,7 @@ interface PenaltyTableProps {
 }
 
 const formatLabelPT = (value?: string | null) => {
-  if (!value) return "Ã¢â‚¬â€";
+  if (!value) return "—";
 
   return value
     .replace(/_/g, " ")
@@ -5460,7 +5510,7 @@ const PenaltyTable = ({
               {showMember && (
                 // <td className="px-4 py-4">
                 //     <div className="text-sm font-medium text-gray-800 dark:text-white">
-                //         {penalty.member?.membershipNumber || "Ã¢â‚¬â€"}
+                //         {penalty.member?.membershipNumber || "—"}
                 //     </div>
                 //     <div className="text-xs text-gray-500">
                 //         {penalty.memberId}
@@ -5475,7 +5525,7 @@ const PenaltyTable = ({
               )}
 
               <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                {penalty.penaltyRule?.name || "Ã¢â‚¬â€"}
+                {penalty.penaltyRule?.name || "—"}
               </td>
 
               <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
@@ -5613,7 +5663,7 @@ const formatAmountAd = (
 const getUserName = (
   user?: PenaltyAdjustment["createdBy"],
 ) => {
-  if (!user) return "Ã¢â‚¬â€";
+  if (!user) return "—";
 
   return `${user.firstName} ${user.lastName}`.trim();
 };
@@ -5790,7 +5840,7 @@ const PenaltyAdjustmentTable = ({
                   </p>
 
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    {adjustment.createdBy?.email || "Ã¢â‚¬â€"}
+                    {adjustment.createdBy?.email || "—"}
                   </p>
                 </td>
 
@@ -5876,7 +5926,7 @@ const formatDateR = (date: string) => {
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "Ã¢â‚¬â€";
+    return "—";
   }
 
   return parsedDate.toLocaleDateString();
@@ -5958,7 +6008,7 @@ const ReceiptTable = ({
             const member = receipt.payment?.member;
             const memberName = member?.user
               ? `${member.user.firstName} ${member.user.lastName}`
-              : "Ã¢â‚¬â€";
+              : "—";
 
             return (
               <tr
@@ -5970,8 +6020,8 @@ const ReceiptTable = ({
                 </td>
 
                 <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                  <div>{member?.membershipNumber || "Ã¢â‚¬â€"}</div>
-                  {memberName !== "Ã¢â‚¬â€" && (
+                  <div>{member?.membershipNumber || "—"}</div>
+                  {memberName !== "—" && (
                     <div className="text-xs text-gray-400">
                       {memberName}
                     </div>

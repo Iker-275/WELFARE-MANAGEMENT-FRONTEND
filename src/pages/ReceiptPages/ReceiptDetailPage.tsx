@@ -32,13 +32,13 @@ const formatAmount = (amount: string | number, currency: string) => {
 
 const formatDate = (date?: string | null) => {
   if (!date) {
-    return "â€”";
+    return "—";
   }
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "â€”";
+    return "—";
   }
 
   return parsedDate.toLocaleString();
@@ -54,7 +54,7 @@ const DetailItem = ({
   <div>
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
-      {value ?? "â€”"}
+      {value ?? "—"}
     </p>
   </div>
 );
@@ -238,7 +238,7 @@ const ReceiptDetailPage = () => {
   // const member = receipt.payment?.member;
   // const memberName = member?.user
   //   ? `${member.user.firstName} ${member.user.lastName}`
-  //   : "â€”";
+  //   : "—";
   const member = receipt.payment?.member;
 
 const memberName = getMemberFullName(member);
@@ -350,7 +350,7 @@ const memberPhone = getFirstDisplayValue([
               value={
                 receipt.generatedBy
                   ? `${receipt.generatedBy.firstName} ${receipt.generatedBy.lastName}`
-                  : "â€”"
+                  : "—"
               }
             />
           </div>
@@ -470,7 +470,7 @@ const memberPhone = getFirstDisplayValue([
                 value={
                   receipt.voidedBy
                     ? `${receipt.voidedBy.firstName} ${receipt.voidedBy.lastName}`
-                    : "â€”"
+                    : "—"
                 }
               />
             </div>

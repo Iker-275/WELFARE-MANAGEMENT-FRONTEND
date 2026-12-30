@@ -268,7 +268,7 @@ export default function ElectionDetailsPage() {
         },
         {
             label: "Registered Members",
-            value: election._count?.voters ?? "â€”",
+            value: election._count?.voters ?? "—",
         },
         {
             label: "Created At",
@@ -709,7 +709,7 @@ export default function ElectionDetailsPage() {
                                                                 ) : (
 
                                                                     <span className="text-gray-400">
-                                                                        â€”
+                                                                        —
                                                                     </span>
 
                                                                 )}
@@ -727,7 +727,7 @@ export default function ElectionDetailsPage() {
                                                             </td>
 
                                                             <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                                                {record.reason || "â€”"}
+                                                                {record.reason || "—"}
                                                             </td>
 
                                                         </tr>

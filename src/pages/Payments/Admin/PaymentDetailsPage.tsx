@@ -50,11 +50,11 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null): string => {
-  if (!date) return "â€”";
+  if (!date) return "—";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "â€”";
+  if (Number.isNaN(parsedDate.getTime())) return "—";
 
   return parsedDate.toLocaleString("en-KE", {
     dateStyle: "medium",
@@ -74,7 +74,7 @@ const DetailItem = ({
 
     <p className="mt-1 break-words font-medium text-gray-800 dark:text-white">
       {value === null || value === undefined || value === ""
-        ? "â€”"
+        ? "—"
         : value}
     </p>
   </div>
@@ -386,7 +386,7 @@ const AdminPaymentDetailsPage = () => {
               value={
                 payment.member?.status
                   ? formatStatus(payment.member.status)
-                  : "â€”"
+                  : "—"
               }
             />
           </div>
@@ -409,7 +409,7 @@ const AdminPaymentDetailsPage = () => {
               value={
                 payment.provider?.type
                   ? formatStatus(payment.provider.type)
-                  : "â€”"
+                  : "—"
               }
             />
           </div>
@@ -550,7 +550,7 @@ const AdminPaymentDetailsPage = () => {
                       </td>
 
                       <td className="px-4 py-3 text-red-500">
-                        {transaction.errorMessage ?? "â€”"}
+                        {transaction.errorMessage ?? "—"}
                       </td>
 
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
@@ -609,7 +609,7 @@ const AdminPaymentDetailsPage = () => {
                               allocation.currency ??
                               payment.currency,
                             )
-                            : "â€”"}
+                            : "—"}
                         </td>
 
                         <td className="px-4 py-3 text-gray-600 dark:text-gray-400">

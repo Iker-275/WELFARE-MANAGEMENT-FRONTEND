@@ -43,12 +43,12 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null): string => {
-  if (!date) return "â€”";
+  if (!date) return "—";
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return "â€”";
+    return "—";
   }
 
   return parsedDate.toLocaleString("en-KE", {
@@ -68,7 +68,7 @@ const DetailItem = ({
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
 
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white">
-      {value ?? "â€”"}
+      {value ?? "—"}
     </p>
   </div>
 );
@@ -405,7 +405,7 @@ const MemberPaymentDetailsPage = () => {
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                         {transaction.externalReference ??
                           transaction.externalTransactionId ??
-                          "â€”"}
+                          "—"}
                       </td>
 
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
@@ -456,7 +456,7 @@ const MemberPaymentDetailsPage = () => {
                               allocation.amount,
                               allocation.currency ?? currentPayment.currency,
                             )
-                          : "â€”"}
+                          : "—"}
                       </td>
 
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
@@ -466,7 +466,7 @@ const MemberPaymentDetailsPage = () => {
                       {/* <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                         {allocation.memberContributionId ??
                           allocation.contributionId ??
-                          "â€”"}
+                          "—"}
                       </td> */}
                     </tr>
                   ))}

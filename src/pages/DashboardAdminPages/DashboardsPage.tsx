@@ -510,7 +510,7 @@ export default function DashboardsPage() {
                     ">
                         <p className="text-sm text-gray-500">
                             {result?.total ?? 0} dashboards
-                            {" Â· "}
+                            {" · "}
                             Page {result?.page ?? page}
                         </p>
 

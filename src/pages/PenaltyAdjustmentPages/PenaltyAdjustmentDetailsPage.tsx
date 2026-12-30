@@ -37,11 +37,11 @@ const formatAmount = (
 };
 
 const formatDate = (date?: string | null) => {
-  if (!date) return "â€”";
+  if (!date) return "—";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "â€”";
+  if (Number.isNaN(parsedDate.getTime())) return "—";
 
   return parsedDate.toLocaleString();
 };
@@ -49,7 +49,7 @@ const formatDate = (date?: string | null) => {
 const getUserName = (
   user?: PenaltyAdjustment["createdBy"],
 ) => {
-  if (!user) return "â€”";
+  if (!user) return "—";
 
   return `${user.firstName} ${user.lastName}`.trim();
 };
@@ -80,7 +80,7 @@ const DetailItem = ({
     </p>
 
     <p className="mt-1 break-words text-sm font-medium text-gray-800 dark:text-white/90">
-      {value || "â€”"}
+      {value || "—"}
     </p>
   </div>
 );
@@ -279,7 +279,7 @@ const PenaltyAdjustmentDetailsPage = () => {
 
             <DetailItem
               label="Requester Email"
-              value={adjustment.createdBy?.email || "â€”"}
+              value={adjustment.createdBy?.email || "—"}
             />
           </div>
 
@@ -310,12 +310,12 @@ const PenaltyAdjustmentDetailsPage = () => {
 
               <DetailItem
                 label="Contribution ID"
-                value={penalty.memberContributionId || "â€”"}
+                value={penalty.memberContributionId || "—"}
               />
 
               <DetailItem
                 label="Penalty Rule ID"
-                value={penalty.penaltyRuleId || "â€”"}
+                value={penalty.penaltyRuleId || "—"}
               /> */}
 
               <DetailItem
@@ -374,7 +374,7 @@ const PenaltyAdjustmentDetailsPage = () => {
                 value={
                   penalty.percentage !== null
                     ? `${penalty.percentage}%`
-                    : "â€”"
+                    : "—"
                 }
               />
 
@@ -385,7 +385,7 @@ const PenaltyAdjustmentDetailsPage = () => {
 
               <DetailItem
                 label="Penalty Reason"
-                value={penalty.reason || "â€”"}
+                value={penalty.reason || "—"}
               />
             </div>
           ) : (
@@ -410,12 +410,12 @@ const PenaltyAdjustmentDetailsPage = () => {
 
             <DetailItem
               label="Approver Email"
-              value={adjustment.approvedBy?.email || "â€”"}
+              value={adjustment.approvedBy?.email || "—"}
             />
 
             <DetailItem
               label="Approver ID"
-              value={adjustment.approvedById || "â€”"}
+              value={adjustment.approvedById || "—"}
             />
           </div>
         </ComponentCard>

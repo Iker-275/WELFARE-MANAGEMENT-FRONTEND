@@ -112,7 +112,7 @@ const PaymentProvidersPage = () => {
             <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-800 sm:flex-row">
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Page {pagination.page} of {pagination.totalPages}
-                {" Â· "}
+                {" · "}
                 {pagination.total} records
               </p>
 

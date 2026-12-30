@@ -1,517 +1,417 @@
 import {
-  useEffect,
-  useState,
+    useEffect,
+    useState,
 } from "react";
-
-import {
-  useNavigate,
-} from "react-router-dom";
+import MemberContactChangeCard from "../../components/customComponents/member/MemberContactChangeCard";
+import { useNavigate } from "react-router-dom";
 
 import MemberOverview from "../../components/customComponents/member/MemberOverview";
+
 import MemberPersonalInfo from "../../components/customComponents/member/MemberPersonalInfo";
+
 import MemberEmploymentCard from "../../components/customComponents/member/MemberEmploymentCard";
+
 import MemberNextOfKinCard from "../../components/customComponents/member/MemberNextOfKinCard";
+
 import MemberDependantsCard from "../../components/customComponents/member/MemberDependantsCard";
 
-import {
-  useAuth,
-} from "../../hooks/useAuth";
+import MemberContactVerificationCard from "../../components/customComponents/member/MemberContactVerificationCard";
 
-import {
-  useMember,
-} from "../../hooks/useMember";
+import { useAuth } from "../../hooks/useAuth";
 
-import {
-  useEmployment,
-} from "../../hooks/useEmployment";
+import { useMember } from "../../hooks/useMember";
 
-import {
-  useNextOfKin,
-} from "../../hooks/useNextOfKin";
+import { useEmployment } from "../../hooks/useEmployment";
 
-import {
-  useDependants,
-} from "../../hooks/useDependants";
+import { useNextOfKin } from "../../hooks/useNextOfKin";
 
-import {
-  Dependant,
-} from "../../types/DependantType";
+import { useDependants } from "../../hooks/useDependants";
 
+import type { Dependant } from "../../types/DependantType";
 
 const MyProfile = () => {
 
-  const navigate =
-    useNavigate();
+    const navigate = useNavigate();
 
+    const { user } = useAuth();
 
-  const {
-    user,
-  } = useAuth();
+    const {
+        selectedMember,
+        loading: memberLoading,
+        message: memberMessage,
+        fetchMemberByUserId,
+    } = useMember();
 
+    const {
+        myEmployment,
+        loading: employmentLoading,
+        message: employmentMessage,
+        getMyEmployment,
+        deleteMyEmployment,
+    } = useEmployment();
 
-  const {
-    selectedMember,
-    loading: memberLoading,
-    message: memberMessage,
-    fetchMemberByUserId,
-  } = useMember();
+    const {
+        myNextOfKin,
+        loading: nextOfKinLoading,
+        message: nextOfKinMessage,
+        getMyNextOfKin,
+        deleteMyNextOfKin,
+    } = useNextOfKin();
 
+    const {
+        myDependants,
+        loading: dependantLoading,
+        message: dependantMessage,
+        getMyDependants,
+        deleteMyDependant,
+    } = useDependants();
 
-  const {
-    myEmployment,
-    loading: employmentLoading,
-    message: employmentMessage,
-    getMyEmployment,
-    deleteMyEmployment,
-  } = useEmployment();
+    const [pageLoading, setPageLoading] =
+        useState(true);
 
+    const [error, setError] =
+        useState("");
 
-  const {
-    myNextOfKin,
-    loading: nextOfKinLoading,
-    message: nextOfKinMessage,
-    getMyNextOfKin,
-    deleteMyNextOfKin,
-  } = useNextOfKin();
+    // ======================================================
+    // LOAD PROFILE
+    // ======================================================
 
+    useEffect(() => {
 
-  const {
-    myDependants,
-    loading: dependantLoading,
-    message: dependantMessage,
-    getMyDependants,
-    deleteMyDependant,
-  } = useDependants();
-
-
-  const [
-    pageLoading,
-    setPageLoading,
-  ] = useState(true);
-
-
-  const [
-    error,
-    setError,
-  ] = useState("");
-
-
-  // ============================================================
-  // LOAD PROFILE
-  // ============================================================
-
-  useEffect(() => {
-
-    if (!user?.id) {
-
-      setError(
-        "Authenticated user could not be identified."
-      );
-
-      setPageLoading(false);
-
-      return;
-    }
-
-
-    const loadProfile =
-      async () => {
-
-        setPageLoading(true);
-        setError("");
-
-
-        try {
-
-          const member =
-            await fetchMemberByUserId(
-              user.id
-            );
-
-
-          if (!member) {
+        if (!user?.id) {
 
             setError(
-              "Your member profile could not be found."
+                "Authenticated user could not be identified.",
             );
 
+            setPageLoading(false);
+
             return;
-          }
-
-
-          await Promise.all([
-            getMyEmployment(),
-            getMyNextOfKin(),
-            getMyDependants(),
-          ]);
-
-        } catch {
-
-          setError(
-            "Failed to load your profile."
-          );
-
-        } finally {
-
-          setPageLoading(false);
         }
-      };
 
+        const loadProfile = async () => {
 
-    void loadProfile();
+            setPageLoading(true);
 
-  }, [
-    user?.id,
-    fetchMemberByUserId,
-    getMyEmployment,
-    getMyNextOfKin,
-    getMyDependants,
-  ]);
+            setError("");
 
+            try {
 
-  // ============================================================
-  // PROFILE
-  // ============================================================
+                const member =
+                    await fetchMemberByUserId(
+                        user.id,
+                    );
 
-  const handleEditProfile = () => {
+                if (!member) {
 
-    navigate(
-      "/profile/edit"
-    );
-  };
+                    setError(
+                        "Your member profile could not be found.",
+                    );
 
+                    return;
+                }
 
-  // ============================================================
-  // EMPLOYMENT
-  // ============================================================
+                await Promise.all([
+                    getMyEmployment(),
+                    getMyNextOfKin(),
+                    getMyDependants(),
+                ]);
 
-  const handleAddEmployment = () => {
+            } catch {
 
-    navigate(
-      "/profile/employment/create"
-    );
-  };
+                setError(
+                    "Failed to load your profile.",
+                );
 
+            } finally {
 
-  const handleEditEmployment = () => {
+                setPageLoading(false);
+            }
+        };
 
-    if (!myEmployment) {
-      return;
-    }
+        void loadProfile();
 
-    navigate(
-      "/profile/employment/edit"
-    );
-  };
+    }, [
+        user?.id,
+        fetchMemberByUserId,
+        getMyEmployment,
+        getMyNextOfKin,
+        getMyDependants,
+    ]);
 
+    // ======================================================
+    // PROFILE
+    // ======================================================
 
-  const handleDeleteEmployment =
-    async () => {
+    const handleEditProfile = () => {
 
-      if (!myEmployment) {
-        return;
-      }
-
-
-      const confirmed =
-        window.confirm(
-          "Are you sure you want to remove your employment information?"
-        );
-
-
-      if (!confirmed) {
-        return;
-      }
-
-
-      await deleteMyEmployment();
+        navigate("/profile/edit");
     };
 
+    // ======================================================
+    // EMPLOYMENT
+    // ======================================================
 
-  // ============================================================
-  // NEXT OF KIN
-  // ============================================================
+    const handleAddEmployment = () => {
 
-  const handleAddNextOfKin = () => {
-
-    navigate(
-      "/profile/next-of-kin/create"
-    );
-  };
-
-
-  const handleEditNextOfKin = () => {
-
-    if (!myNextOfKin) {
-      return;
-    }
-
-    navigate(
-      "/profile/next-of-kin/edit"
-    );
-  };
-
-
-  const handleDeleteNextOfKin =
-    async () => {
-
-      if (!myNextOfKin) {
-        return;
-      }
-
-
-      const confirmed =
-        window.confirm(
-          "Are you sure you want to remove your next of kin?"
+        navigate(
+            "/profile/employment/create",
         );
-
-
-      if (!confirmed) {
-        return;
-      }
-
-
-      await deleteMyNextOfKin(
-        myNextOfKin.id
-      );
     };
 
+    const handleEditEmployment = () => {
 
-  // ============================================================
-  // DEPENDANTS
-  // ============================================================
+        if (!myEmployment) {
+            return;
+        }
 
-  const handleAddDependant = () => {
+        navigate(
+            "/profile/employment/edit",
+        );
+    };
 
-    navigate(
-      "/profile/dependants/create"
-    );
-  };
+    const handleDeleteEmployment = async () => {
 
+        if (!myEmployment) {
+            return;
+        }
 
-  const handleEditDependant = (
-    dependant: Dependant
-  ) => {
+        const confirmed =
+            window.confirm(
+                "Are you sure you want to remove your employment information?",
+            );
 
-    navigate(
-      `/profile/dependants/edit/${dependant.id}`
-    );
-  };
+        if (!confirmed) {
+            return;
+        }
 
+        await deleteMyEmployment();
+    };
 
-  const handleDeleteDependant =
-    async (
-      dependant: Dependant
+    // ======================================================
+    // NEXT OF KIN
+    // ======================================================
+
+    const handleAddNextOfKin = () => {
+
+        navigate(
+            "/profile/next-of-kin/create",
+        );
+    };
+
+    const handleEditNextOfKin = () => {
+
+        if (!myNextOfKin) {
+            return;
+        }
+
+        navigate(
+            "/profile/next-of-kin/edit",
+        );
+    };
+
+    const handleDeleteNextOfKin = async () => {
+
+        if (!myNextOfKin) {
+            return;
+        }
+
+        const confirmed =
+            window.confirm(
+                "Are you sure you want to remove your next of kin?",
+            );
+
+        if (!confirmed) {
+            return;
+        }
+
+        await deleteMyNextOfKin(
+            myNextOfKin.id,
+        );
+    };
+
+    // ======================================================
+    // DEPENDANTS
+    // ======================================================
+
+    const handleAddDependant = () => {
+
+        navigate(
+            "/profile/dependants/create",
+        );
+    };
+
+    const handleEditDependant = (
+        dependant: Dependant,
     ) => {
 
-      const confirmed =
-        window.confirm(
-          `Are you sure you want to delete ${dependant.fullName}?`
+        navigate(
+            `/profile/dependants/edit/${dependant.id}`,
         );
-
-
-      if (!confirmed) {
-        return;
-      }
-
-
-      await deleteMyDependant(
-        dependant.id
-      );
     };
 
+    const handleDeleteDependant = async (
+        dependant: Dependant,
+    ) => {
 
-  // ============================================================
-  // LOADING
-  // ============================================================
+        const confirmed =
+            window.confirm(
+                `Are you sure you want to delete ${dependant.fullName}?`,
+            );
 
-  const loading =
-    pageLoading ||
-    memberLoading ||
-    employmentLoading ||
-    nextOfKinLoading ||
-    dependantLoading;
+        if (!confirmed) {
+            return;
+        }
 
+        await deleteMyDependant(
+            dependant.id,
+        );
+    };
 
-  const displayMessage =
-    error ||
-    memberMessage ||
-    employmentMessage ||
-    nextOfKinMessage ||
-    dependantMessage;
+    // ======================================================
+    // LOADING
+    // ======================================================
 
+    const loading =
+        pageLoading ||
+        memberLoading ||
+        employmentLoading ||
+        nextOfKinLoading ||
+        dependantLoading;
 
-  if (loading) {
+    const displayMessage =
+        error ||
+        memberMessage ||
+        employmentMessage ||
+        nextOfKinMessage ||
+        dependantMessage;
+
+    if (loading) {
+
+        return (
+            <div className="flex min-h-[400px] items-center justify-center">
+
+                <div className="text-sm text-gray-500 dark:text-gray-400">
+
+                    Loading your profile...
+
+                </div>
+
+            </div>
+        );
+    }
+
+    // ======================================================
+    // NOT FOUND
+    // ======================================================
+
+    if (!selectedMember) {
+
+        return (
+            <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-white/[0.03]">
+
+                <div className="text-center">
+
+                    <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+
+                        Profile Not Found
+
+                    </h2>
+
+                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+
+                        {displayMessage ||
+                            "Your member profile could not be found."}
+
+                    </p>
+
+                </div>
+
+            </div>
+        );
+    }
+
+    // ======================================================
+    // PAGE
+    // ======================================================
 
     return (
-      <div
-        className="
-          flex
-          min-h-[400px]
-          items-center
-          justify-center
-        "
-      >
+        <div className="space-y-6">
 
-        <div
-          className="
-            text-sm
-            text-gray-500
-            dark:text-gray-400
-          "
-        >
-          Loading your profile...
+            <div>
+
+                <h1 className="text-2xl font-semibold text-gray-800 dark:text-white">
+
+                    My Profile
+
+                </h1>
+
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+
+                    View and manage your membership
+                    information.
+
+                </p>
+
+            </div>
+
+            {/* MEMBER OVERVIEW */}
+
+            <MemberOverview
+                member={selectedMember}
+                onEdit={handleEditProfile}
+            />
+
+            {/* CONTACT VERIFICATION */}
+
+            <MemberContactVerificationCard />
+
+            <MemberContactChangeCard />
+
+            {/* PERSONAL INFORMATION */}
+
+            <MemberPersonalInfo
+                profile={selectedMember.profile}
+                onEdit={handleEditProfile}
+            />
+
+            {/* EMPLOYMENT */}
+
+            <MemberEmploymentCard
+                employment={myEmployment}
+                onAdd={handleAddEmployment}
+                onEdit={handleEditEmployment}
+                onDelete={
+                    myEmployment
+                        ? handleDeleteEmployment
+                        : undefined
+                }
+            />
+
+            {/* NEXT OF KIN */}
+
+            <MemberNextOfKinCard
+                nextOfKin={myNextOfKin}
+                onAdd={handleAddNextOfKin}
+                onEdit={handleEditNextOfKin}
+                onDelete={
+                    myNextOfKin
+                        ? handleDeleteNextOfKin
+                        : undefined
+                }
+            />
+
+            {/* DEPENDANTS */}
+
+            <MemberDependantsCard
+                dependants={myDependants}
+                onAdd={handleAddDependant}
+                onEdit={handleEditDependant}
+                onDelete={handleDeleteDependant}
+            />
+
         </div>
-
-      </div>
     );
-  }
-
-
-  // ============================================================
-  // NOT FOUND
-  // ============================================================
-
-  if (!selectedMember) {
-
-    return (
-      <div
-        className="
-          rounded-2xl
-          border
-          border-gray-200
-          bg-white
-          p-8
-          dark:border-gray-800
-          dark:bg-white/[0.03]
-        "
-      >
-
-        <div className="text-center">
-
-          <h2
-            className="
-              text-lg
-              font-semibold
-              text-gray-800
-              dark:text-white
-            "
-          >
-            Profile Not Found
-          </h2>
-
-
-          <p
-            className="
-              mt-2
-              text-sm
-              text-gray-500
-              dark:text-gray-400
-            "
-          >
-            {displayMessage ||
-              "Your member profile could not be found."}
-          </p>
-
-        </div>
-
-      </div>
-    );
-  }
-
-
-  // ============================================================
-  // PAGE
-  // ============================================================
-
-  return (
-    <div className="space-y-6">
-
-      {/* PAGE HEADER */}
-
-      <div>
-
-        <h1
-          className="
-            text-2xl
-            font-semibold
-            text-gray-800
-            dark:text-white
-          "
-        >
-          My Profile
-        </h1>
-
-        <p
-          className="
-            mt-1
-            text-sm
-            text-gray-500
-            dark:text-gray-400
-          "
-        >
-          View and manage your membership information.
-        </p>
-
-      </div>
-
-
-      {/* MEMBER OVERVIEW */}
-
-      <MemberOverview
-        member={selectedMember}
-        onEdit={handleEditProfile}
-      />
-
-
-      {/* PERSONAL INFORMATION */}
-
-      <MemberPersonalInfo
-        profile={selectedMember.profile}
-        onEdit={handleEditProfile}
-      />
-
-
-      {/* EMPLOYMENT */}
-
-      <MemberEmploymentCard
-        employment={myEmployment}
-        onAdd={handleAddEmployment}
-        onEdit={handleEditEmployment}
-        onDelete={
-          myEmployment
-            ? handleDeleteEmployment
-            : undefined
-        }
-      />
-
-
-      {/* NEXT OF KIN */}
-
-      <MemberNextOfKinCard
-        nextOfKin={myNextOfKin}
-        onAdd={handleAddNextOfKin}
-        onEdit={handleEditNextOfKin}
-        onDelete={
-          myNextOfKin
-            ? handleDeleteNextOfKin
-            : undefined
-        }
-      />
-
-
-      {/* DEPENDANTS */}
-
-      <MemberDependantsCard
-        dependants={myDependants}
-        onAdd={handleAddDependant}
-        onEdit={handleEditDependant}
-        onDelete={handleDeleteDependant}
-      />
-
-    </div>
-  );
 };
-
 
 export default MyProfile;

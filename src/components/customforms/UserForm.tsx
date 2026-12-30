@@ -811,7 +811,7 @@ export default function UserForm({
                                 hover:underline
                             "
                         >
-                            Manage membership information â†’
+                            Manage membership information →
                         </Link>
                     </div>
                 )}

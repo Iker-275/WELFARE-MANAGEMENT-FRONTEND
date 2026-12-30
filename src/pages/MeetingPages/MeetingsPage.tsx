@@ -139,7 +139,7 @@ export default function MeetingsPage() {
                                         pagination.page - 1
                                     ) *
                                     pagination.limit + 1
-                                }â€“${Math.min(
+                                }–${Math.min(
                                     pagination.page *
                                     pagination.limit,
                                     pagination.total,

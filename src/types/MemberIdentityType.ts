@@ -4,7 +4,9 @@ import type {
 
 export interface MemberIdentityRegion {
     id: string;
+
     name: string;
+
     code?: string | null;
 }
 
@@ -12,6 +14,10 @@ export interface MemberIdentity {
     id: string;
 
     membershipNumber: string;
+
+    formerMembershipNumber?: string | null;
+
+    joinedAt?: string | null;
 
     firstName: string | null;
 
@@ -42,6 +48,10 @@ export interface MemberLookup extends MemberIdentity {
 
 export interface MemberLookupFilters {
     search?: string;
+
+    membershipNumber?: string;
+
+    formerMembershipNumber?: string;
 
     status?: MembershipStatus;
 

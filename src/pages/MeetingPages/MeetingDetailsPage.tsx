@@ -59,7 +59,7 @@ function Detail({
                 font-medium text-gray-800
                 dark:text-white/90
             ">
-                {value ?? "â€”"}
+                {value ?? "—"}
             </p>
         </div>
     );
@@ -156,7 +156,7 @@ export default function MeetingDetailsPage() {
                         text-brand-500
                     "
                 >
-                    â† Back to Meetings
+                    ← Back to Meetings
                 </Link>
 
                 <AlertMessage
@@ -277,7 +277,7 @@ export default function MeetingDetailsPage() {
                                     ]
                                         .filter(Boolean)
                                         .join(" ")
-                                    : "â€”"
+                                    : "—"
                             }
                         />
                     </div>
@@ -449,7 +449,7 @@ export default function MeetingDetailsPage() {
                                         {item.previousStatus
                                             ? `${getMeetingStatusLabel(
                                                 item.previousStatus,
-                                            )} â†’ `
+                                            )} → `
                                             : ""}
 
                                         {getMeetingStatusLabel(

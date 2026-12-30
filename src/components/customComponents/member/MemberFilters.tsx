@@ -183,7 +183,8 @@ const MemberFilters = ({
 
         <input
           type="text"
-          placeholder="Search members..."
+          // placeholder="Search members..."
+          placeholder="Search name, membership no., former no., email or phone..."
           value={search}
           onChange={(event) =>
             setSearch(

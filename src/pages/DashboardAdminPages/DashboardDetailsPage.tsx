@@ -1257,11 +1257,11 @@ export default function DashboardDetailsPage() {
                         ">
                             {dashboard.code}
 
-                            {" Â· "}
+                            {" · "}
 
                             {dashboard.status}
 
-                            {" Â· "}
+                            {" · "}
 
                             {dashboard.isSystem
                                 ? "System dashboard"
@@ -1637,7 +1637,7 @@ export default function DashboardDetailsPage() {
                                                 Version{" "}
                                                 {item.versionNumber}
 
-                                                {" â€” "}
+                                                {" — "}
 
                                                 {item.status}
                                             </option>
@@ -1849,11 +1849,11 @@ export default function DashboardDetailsPage() {
                                             ">
                                                 {widget.providerCode}
 
-                                                {" Â· "}
+                                                {" · "}
 
                                                 {widget.widgetType}
 
-                                                {" Â· "}
+                                                {" · "}
 
                                                 {widget.dataScope}
                                             </p>

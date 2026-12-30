@@ -1,6 +1,4 @@
-import type {
-    Gender,
-} from "../types/GenderType";
+import type { Gender } from "../types/GenderType";
 
 import type {
     ManagedMember,
@@ -8,6 +6,16 @@ import type {
     UpdateMemberManagementDto,
 } from "../types/MemberManagementType";
 
+import {
+    MAX_FORMER_MEMBERSHIP_NUMBER_LENGTH,
+    normalizeFormerMembershipNumber,
+    toMemberDateInput,
+    isValidMemberJoiningDate,
+} from "./memberHistoryUtils";
+
+// ======================================================
+// FORM TYPES
+// ======================================================
 
 export interface MemberManagementFormValues {
     firstName: string;
@@ -24,6 +32,8 @@ export interface MemberManagementFormValues {
 
     regionId: string;
 
+    formerMembershipNumber: string;
+
     joinedAt: string;
 
     dateOfBirth: string;
@@ -39,7 +49,6 @@ export interface MemberManagementFormValues {
     jobTitle: string;
 }
 
-
 export type MemberManagementFormErrors =
     Partial<
         Record<
@@ -48,28 +57,15 @@ export type MemberManagementFormErrors =
         >
     >;
 
-
 // ======================================================
-// DATE NORMALIZATION
+// HELPERS
 // ======================================================
-
-function toDateInput(
-    value?: string | null,
-): string {
-    if (!value) {
-        return "";
-    }
-
-    return value.slice(0, 10);
-}
-
 
 function nullableText(
     value: string,
 ): string | null {
     return value.trim() || null;
 }
-
 
 // ======================================================
 // INITIAL FORM VALUES
@@ -116,11 +112,17 @@ export function getMemberManagementFormValues(
             member?.region?.id ??
             "",
 
+        formerMembershipNumber:
+            member?.formerMembershipNumber ??
+            "",
+
         joinedAt:
-            toDateInput(member?.joinedAt),
+            toMemberDateInput(
+                member?.joinedAt,
+            ),
 
         dateOfBirth:
-            toDateInput(
+            toMemberDateInput(
                 member?.profile?.dateOfBirth,
             ),
 
@@ -145,7 +147,6 @@ export function getMemberManagementFormValues(
             "",
     };
 }
-
 
 // ======================================================
 // VALIDATE FORM
@@ -217,6 +218,31 @@ export function validateMemberManagementForm(
             "Select a membership region.";
     }
 
+    // ==================================================
+    // MEMBERSHIP HISTORY
+    // ==================================================
+
+    if (
+        values.formerMembershipNumber.trim().length >
+        MAX_FORMER_MEMBERSHIP_NUMBER_LENGTH
+    ) {
+        errors.formerMembershipNumber =
+            "Former membership number cannot exceed 100 characters.";
+    }
+
+    if (
+        !isValidMemberJoiningDate(
+            values.joinedAt,
+        )
+    ) {
+        errors.joinedAt =
+            "Enter a valid joining date that is not in the future.";
+    }
+
+    // ==================================================
+    // EMPLOYMENT
+    // ==================================================
+
     const employmentProvided =
         Boolean(
             values.employeeNumber.trim() ||
@@ -232,22 +258,22 @@ export function validateMemberManagementForm(
             "Employee number is required when employment details are provided.";
     }
 
-    if (values.dateOfBirth) {
-        const birthDate =
-            new Date(values.dateOfBirth);
+    // ==================================================
+    // PERSONAL INFORMATION
+    // ==================================================
 
-        if (
-            Number.isNaN(birthDate.getTime()) ||
-            birthDate > new Date()
-        ) {
-            errors.dateOfBirth =
-                "Enter a valid date of birth.";
-        }
+    if (
+        values.dateOfBirth &&
+        !isValidMemberJoiningDate(
+            values.dateOfBirth,
+        )
+    ) {
+        errors.dateOfBirth =
+            "Enter a valid date of birth.";
     }
 
     return errors;
 }
-
 
 // ======================================================
 // BUILD CREATE PAYLOAD
@@ -268,6 +294,14 @@ export function buildCreateMemberAccountPayload(
 
         regionId:
             values.regionId,
+
+        formerMembershipNumber:
+            normalizeFormerMembershipNumber(
+                values.formerMembershipNumber,
+            ),
+
+        joinedAt:
+            values.joinedAt || null,
     };
 
     if (values.otherNames.trim()) {
@@ -285,10 +319,9 @@ export function buildCreateMemberAccountPayload(
             values.gender;
     }
 
-    if (values.joinedAt) {
-        payload.joinedAt =
-            values.joinedAt;
-    }
+    // ==================================================
+    // PROFILE
+    // ==================================================
 
     const profile = {
         ...(values.dateOfBirth
@@ -317,6 +350,10 @@ export function buildCreateMemberAccountPayload(
         payload.profile = profile;
     }
 
+    // ==================================================
+    // EMPLOYMENT
+    // ==================================================
+
     if (values.employeeNumber.trim()) {
         payload.employment = {
             employeeNumber:
@@ -341,7 +378,6 @@ export function buildCreateMemberAccountPayload(
     return payload;
 }
 
-
 // ======================================================
 // BUILD UPDATE PAYLOAD
 // ======================================================
@@ -362,7 +398,6 @@ export function buildUpdateMemberManagementPayload(
     ) =>
         values[field].trim() !==
         initialValues[field].trim();
-
 
     // ==================================================
     // ACCOUNT IDENTITY
@@ -401,7 +436,6 @@ export function buildUpdateMemberManagementPayload(
             values.gender || null;
     }
 
-
     // ==================================================
     // MEMBERSHIP
     // ==================================================
@@ -411,14 +445,17 @@ export function buildUpdateMemberManagementPayload(
             values.regionId || null;
     }
 
-    if (
-        changed("joinedAt") &&
-        values.joinedAt
-    ) {
-        payload.joinedAt =
-            values.joinedAt;
+    if (changed("formerMembershipNumber")) {
+        payload.formerMembershipNumber =
+            normalizeFormerMembershipNumber(
+                values.formerMembershipNumber,
+            );
     }
 
+    if (changed("joinedAt")) {
+        payload.joinedAt =
+            values.joinedAt || null;
+    }
 
     // ==================================================
     // PROFILE
@@ -447,7 +484,6 @@ export function buildUpdateMemberManagementPayload(
     if (Object.keys(profile).length > 0) {
         payload.profile = profile;
     }
-
 
     // ==================================================
     // EMPLOYMENT

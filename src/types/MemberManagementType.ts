@@ -1,15 +1,6 @@
-import type {
-    Gender,
-} from "./GenderType";
-
-import type {
-    MemberDetails,
-} from "./MemberType";
-
-import type {
-    MemberIdentity,
-} from "./MemberIdentityType";
-
+import type { Gender } from "./GenderType";
+import type { MemberDetails } from "./MemberType";
+import type { MemberIdentity } from "./MemberIdentityType";
 
 export interface MemberManagementProfile {
     dateOfBirth?: string | null;
@@ -20,7 +11,6 @@ export interface MemberManagementProfile {
 
     profilePhotoId?: string | null;
 }
-
 
 export interface MemberManagementEmployment {
     employeeNumber?: string;
@@ -34,7 +24,6 @@ export interface MemberManagementEmployment {
     employmentEndAt?: string | null;
 }
 
-
 export interface MemberOrganizationFields {
     regionId?: string | null;
 
@@ -46,7 +35,6 @@ export interface MemberOrganizationFields {
 
     groupId?: string | null;
 }
-
 
 export interface UpdateMemberManagementDto
     extends MemberOrganizationFields {
@@ -62,13 +50,14 @@ export interface UpdateMemberManagementDto
 
     gender?: Gender | null;
 
-    joinedAt?: string;
+    formerMembershipNumber?: string | null;
+
+    joinedAt?: string | null;
 
     profile?: MemberManagementProfile;
 
     employment?: MemberManagementEmployment;
 }
-
 
 export interface CreateMemberAccountDto
     extends UpdateMemberManagementDto {
@@ -80,7 +69,6 @@ export interface CreateMemberAccountDto
 
     regionId: string;
 }
-
 
 export interface ManagedMember
     extends MemberDetails {
@@ -121,7 +109,6 @@ export interface ManagedMember
     } | null;
 }
 
-
 export interface MemberManagementResponse {
     success: boolean;
 
@@ -129,7 +116,6 @@ export interface MemberManagementResponse {
 
     data: ManagedMember;
 }
-
 
 export interface CreateMemberAccountResponse {
     success: boolean;

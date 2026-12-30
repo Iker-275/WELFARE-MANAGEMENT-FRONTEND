@@ -1,3 +1,5 @@
+import AccountSetupComplete from "../pages/AuthPages/AccountSetupComplete";
+import AccountSetupRequest from "../pages/AuthPages/AccountSetupRequest";
 import { Routes, Route, BrowserRouter as Router } from "react-router-dom";
 import AppLayout from "../layout/AppLayout"
 import Home from "../pages/Dashboard/Home";
@@ -830,6 +832,16 @@ const AppRoutes = () => {
                 <Route
                     path="/reset-password"
                     element={<ResetPassword />}
+                />
+
+                                <Route
+                    path="/account-setup"
+                    element={<AccountSetupRequest />}
+                />
+
+                <Route
+                    path="/account-setup/complete"
+                    element={<AccountSetupComplete />}
                 />
 
                 <Route path="*" element={<NotFound />} />

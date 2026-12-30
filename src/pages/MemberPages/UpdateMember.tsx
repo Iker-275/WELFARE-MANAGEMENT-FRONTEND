@@ -237,7 +237,7 @@ import AlertMessage from "../../components/customComponents/AlertMessage";
 //             dark:hover:text-gray-200
 //           "
 //         >
-//           â† Back to Profile
+//           ← Back to Profile
 //         </button>
 
 //         <h1
@@ -640,7 +640,7 @@ export default function UpdateMember() {
                             text-gray-500
                         "
                     >
-                        â† Back to Profile
+                        ← Back to Profile
                     </button>
 
                     <h1 className="
@@ -654,7 +654,7 @@ export default function UpdateMember() {
                         mt-1 text-sm text-gray-500
                     ">
                         {getMemberFullName(member)}
-                        {" Â· "}
+                        {" · "}
                         {member.membershipNumber}
                     </p>
 

@@ -1,41 +1,47 @@
 import type { Gender } from "./GenderType";
+import type { Employment } from "./EmploymentType";
+import type { NextOfKin } from "./NextOfKinType";
+import type { Dependant } from "./DependantType";
 
 /* =====================================================
  * ENUM TYPES
  * ===================================================== */
 
 export type MembershipStatus =
-  | "PENDING"
-  | "ACTIVE"
-  | "SUSPENDED"
-  | "RETIRED"
-  | "RESIGNED";
+    | "PENDING"
+    | "ACTIVE"
+    | "SUSPENDED"
+    | "RETIRED"
+    | "RESIGNED";
 
 /* =====================================================
  * MEMBER PROFILE
  * ===================================================== */
 
 export interface MemberProfile {
-  id: string;
+    id: string;
 
-  memberId: string;
+    memberId: string;
 
-  firstName: string;
-  lastName: string;
-  otherNames: string | null;
+    firstName: string;
 
-  gender: Gender | null;
+    lastName: string;
 
-  dateOfBirth: string | null;
+    otherNames: string | null;
 
-  nationalId: string | null;
+    gender: Gender | null;
 
-  address: string | null;
+    dateOfBirth: string | null;
 
-  profilePhotoId: string | null;
+    nationalId: string | null;
 
-  createdAt: string;
-  updatedAt: string;
+    address: string | null;
+
+    profilePhotoId: string | null;
+
+    createdAt: string;
+
+    updatedAt: string;
 }
 
 /* =====================================================
@@ -43,31 +49,41 @@ export interface MemberProfile {
  * ===================================================== */
 
 export interface Member {
-  id: string;
+    id: string;
 
-  userId: string;
+    userId: string;
 
-  membershipNumber: string;
+    membershipNumber: string;
 
-  status: MembershipStatus;
+    formerMembershipNumber?: string | null;
 
-  regionId: string | null;
-  branchId: string | null;
-  chapterId: string | null;
-  countyId: string | null;
-  groupId: string | null;
+    status: MembershipStatus;
 
-  joinedAt: string;
+    regionId: string | null;
 
-  activatedAt: string | null;
-  suspendedAt: string | null;
-  retiredAt: string | null;
-  resignedAt: string | null;
+    branchId: string | null;
 
-  createdAt: string;
-  updatedAt: string;
+    chapterId: string | null;
 
-  profile: MemberProfile;
+    countyId: string | null;
+
+    groupId: string | null;
+
+    joinedAt: string | null;
+
+    activatedAt: string | null;
+
+    suspendedAt: string | null;
+
+    retiredAt: string | null;
+
+    resignedAt: string | null;
+
+    createdAt: string;
+
+    updatedAt: string;
+
+    profile: MemberProfile;
 }
 
 /* =====================================================
@@ -75,42 +91,39 @@ export interface Member {
  * ===================================================== */
 
 export interface MemberLocation {
-  id: string;
+    id: string;
 
-  name: string;
+    name: string;
 
-  code: string | null;
+    code: string | null;
 
-  description: string | null;
+    description: string | null;
 
-  createdAt: string;
-  updatedAt: string;
+    createdAt: string;
+
+    updatedAt: string;
 }
 
 /* =====================================================
  * MEMBER DETAILS
  * ===================================================== */
 
-import type { Employment } from "./EmploymentType";
-import type { NextOfKin } from "./NextOfKinType";
-import type { Dependant } from "./DependantType";
-
 export interface MemberDetails extends Member {
-  employment: Employment | null;
+    employment: Employment | null;
 
-  nextOfKin: NextOfKin | null;
+    nextOfKin: NextOfKin | null;
 
-  dependants: Dependant[];
+    dependants: Dependant[];
 
-  region: MemberLocation | null;
+    region: MemberLocation | null;
 
-  branch: MemberLocation | null;
+    branch: MemberLocation | null;
 
-  chapter: MemberLocation | null;
+    chapter: MemberLocation | null;
 
-  county: MemberLocation | null;
+    county: MemberLocation | null;
 
-  group: MemberLocation | null;
+    group: MemberLocation | null;
 }
 
 /* =====================================================
@@ -118,20 +131,21 @@ export interface MemberDetails extends Member {
  * ===================================================== */
 
 export interface CreateMemberProfileDto {
-  firstName: string;
-  lastName: string;
+    firstName: string;
 
-  otherNames?: string | null;
+    lastName: string;
 
-  gender: Gender | null;
+    otherNames?: string | null;
 
-  dateOfBirth: string;
+    gender: Gender | null;
 
-  nationalId?: string | null;
+    dateOfBirth: string;
 
-  address?: string | null;
+    nationalId?: string | null;
 
-  profilePhotoId?: string | null;
+    address?: string | null;
+
+    profilePhotoId?: string | null;
 }
 
 /* =====================================================
@@ -139,41 +153,32 @@ export interface CreateMemberProfileDto {
  * ===================================================== */
 
 export interface CreateMemberDto {
-  userId: string;
+    userId: string;
 
-  profile: CreateMemberProfileDto;
+    profile: CreateMemberProfileDto;
 
-  regionId: string;
+    regionId: string;
+
+    formerMembershipNumber?: string | null;
+
+    joinedAt?: string | null;
 }
 
 /* =====================================================
  * UPDATE MEMBER PROFILE
  * ===================================================== */
 
-export interface UpdateMemberProfileDto {
-  firstName?: string;
-  lastName?: string;
 
-  otherNames?: string | null;
-
-  gender?: Gender | null;
-
-  dateOfBirth?: string | null;
-
-  nationalId?: string | null;
-
-  address?: string | null;
-
-  profilePhotoId?: string | null;
-  regionId: string | null;
-}
+export type UpdateMemberProfileDto =
+    import("./MemberSelfProfileType")
+        .UpdateMemberSelfProfileDto;
 
 /* =====================================================
  * MEMBER ACTIONS
  * ===================================================== */
 
 export interface MemberActionReasonDto {
-  reason: string;
+    reason: string;
 }
 
 /* =====================================================
@@ -181,22 +186,21 @@ export interface MemberActionReasonDto {
  * ===================================================== */
 
 export interface MemberFilters {
-  page?: number;
-  limit?: number;
+    page?: number;
 
-  search?: string;
+    limit?: number;
 
-  status?: MembershipStatus;
+    search?: string;
 
-  regionId?: string;
+    membershipNumber?: string;
 
-  // branchId?: string;
+    formerMembershipNumber?: string;
 
-  // chapterId?: string;
+    status?: MembershipStatus;
 
-  // countyId?: string;
+    regionId?: string;
 
-  groupId?: string;
+    groupId?: string;
 }
 
 /* =====================================================
@@ -204,14 +208,17 @@ export interface MemberFilters {
  * ===================================================== */
 
 export interface MemberPagination {
-  page: number;
-  limit: number;
+    page: number;
 
-  total: number;
-  totalPages: number;
+    limit: number;
 
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
+    total: number;
+
+    totalPages: number;
+
+    hasNextPage: boolean;
+
+    hasPreviousPage: boolean;
 }
 
 /* =====================================================
@@ -219,56 +226,63 @@ export interface MemberPagination {
  * ===================================================== */
 
 export interface MembersResponse {
-  success: boolean;
+    success: boolean;
 
-  message: string;
+    message: string;
 
-  data: Member[];
+    data: Member[];
 
-  pagination: MemberPagination;
+    pagination: MemberPagination;
 
-  filters?: Record<string, unknown>;
+    filters?: Record<string, unknown>;
 }
 
 export interface MemberResponse {
-  success: boolean;
+    success: boolean;
 
-  message: string;
+    message: string;
 
-  data: Member | MemberDetails;
+    data: Member | MemberDetails;
 }
 
 export interface MemberProfileResponse {
-  success: boolean;
+    success: boolean;
 
-  message: string;
+    message: string;
 
-  data: MemberProfile;
+    data: MemberProfile;
 }
 
 export interface MemberActionResponse {
-  success: boolean;
+    success: boolean;
 
-  message: string;
+    message: string;
 
-  data: Member | MemberDetails;
+    data: Member | MemberDetails;
 }
 
 export interface MemberDetailsResponse {
-  success: boolean;
+    success: boolean;
 
-  message: string;
+    message: string;
 
-  data: MemberDetails;
+    data: MemberDetails;
 }
 
 export interface MemberProfileFormData {
-  firstName: string;
-  lastName: string;
-  otherNames: string | null;
-  gender: Gender | null;
-  dateOfBirth: string | null;
-  nationalId: string | null;
-  address: string | null;
-  profilePhotoId: string | null;
+    firstName: string;
+
+    lastName: string;
+
+    otherNames: string | null;
+
+    gender: Gender | null;
+
+    dateOfBirth: string | null;
+
+    nationalId: string | null;
+
+    address: string | null;
+
+    profilePhotoId: string | null;
 }

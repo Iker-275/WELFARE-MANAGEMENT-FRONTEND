@@ -1,3 +1,4 @@
+import { isPublicAuthRequest } from "../config/publicAuthEndpoints";
 
 
 // import axios, {
@@ -363,26 +364,7 @@ let refreshInProgress: Promise<string> | null = null;
 // PUBLIC AUTHENTICATION ENDPOINTS
 // ======================================================
 
-const PUBLIC_AUTH_ENDPOINTS = new Set([
-    "/auth/register",
-    "/auth/verify-email",
-    "/auth/login",
-    "/auth/verify-login",
-    "/auth/forgot-password",
-    "/auth/reset-password",
-]);
 
-function isPublicAuthRequest(
-    url?: string,
-): boolean {
-
-    const path =
-        (url ?? "")
-            .split("?")[0]
-            .replace(/\/+$/, "");
-
-    return PUBLIC_AUTH_ENDPOINTS.has(path);
-}
 
 // ======================================================
 // SESSION INVALIDATION

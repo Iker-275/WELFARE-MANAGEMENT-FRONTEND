@@ -207,7 +207,7 @@ const UpdateMyDependant = () => {
             dark:hover:text-gray-200
           "
         >
-          â† Back to Profile
+          ← Back to Profile
         </button>
 
 
