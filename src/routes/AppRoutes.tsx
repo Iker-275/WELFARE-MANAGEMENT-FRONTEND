@@ -81,143 +81,154 @@ import ReceiptDetailPage from "../pages/ReceiptPages/ReceiptDetailPage";
 import AdminMemberStatementPage from "../pages/MemberStatementPages/AdminMemberStatementPage";
 import MyMemberStatementPage from "../pages/MemberStatementPages/MyMemberStatementPage";
 import OrganizationPositionsPage
-  from "../pages/OrganizationPositionPages/OrganizationPositionsPage";
+    from "../pages/OrganizationPositionPages/OrganizationPositionsPage";
 import CreateOrganizationPosition
-  from "../pages/OrganizationPositionPages/CreateOrganizationPosition";
+    from "../pages/OrganizationPositionPages/CreateOrganizationPosition";
 import UpdateOrganizationPosition
-  from "../pages/OrganizationPositionPages/UpdateOrganizationPosition";
+    from "../pages/OrganizationPositionPages/UpdateOrganizationPosition";
 import OrganizationPositionDetails
-  from "../pages/OrganizationPositionPages/OrganizationPositionDetails";
+    from "../pages/OrganizationPositionPages/OrganizationPositionDetails";
 import OrganizationAssignmentsPage
-  from "../pages/OrganizationAssignmentPages/OrganizationAssignmentsPage";
+    from "../pages/OrganizationAssignmentPages/OrganizationAssignmentsPage";
 import CreateOrganizationAssignment
-  from "../pages/OrganizationAssignmentPages/CreateOrganizationAssignment";
+    from "../pages/OrganizationAssignmentPages/CreateOrganizationAssignment";
 import UpdateOrganizationAssignment
-  from "../pages/OrganizationAssignmentPages/UpdateOrganizationAssignment";
+    from "../pages/OrganizationAssignmentPages/UpdateOrganizationAssignment";
 import OrganizationAssignmentDetails
-  from "../pages/OrganizationAssignmentPages/OrganizationAssignmentDetails";
+    from "../pages/OrganizationAssignmentPages/OrganizationAssignmentDetails";
 import OrganizationApproverResolutionPage
-  from "../pages/OrganizationAssignmentPages/OrganizationApproverResolutionPage";
+    from "../pages/OrganizationAssignmentPages/OrganizationApproverResolutionPage";
 import WelfareWorkflowsPage from "../pages/WelfareWorkflowPages/WelfareWorkflowsPage";
 import CreateWelfareWorkflow from "../pages/WelfareWorkflowPages/CreateWelfareWorkflow";
 import UpdateWelfareWorkflow from "../pages/WelfareWorkflowPages/UpdateWelfareWorkflow";
 import WelfareWorkflowDetails from "../pages/WelfareWorkflowPages/WelfareWorkflowDetails";
 import WelfareWorkflowBuilderPage from "../pages/WelfareWorkflowPages/WelfareWorkflowBuilderPage";
 import MyClaimsPage from
-  "../pages/WelfareClaimPages/MyClaimsPage";
+    "../pages/WelfareClaimPages/MyClaimsPage";
 import CreateWelfareClaim from
-  "../pages/WelfareClaimPages/CreateWelfareClaim";
+    "../pages/WelfareClaimPages/CreateWelfareClaim";
 import UpdateWelfareClaim from
-  "../pages/WelfareClaimPages/UpdateWelfareClaim";
+    "../pages/WelfareClaimPages/UpdateWelfareClaim";
 import MyClaimDetailsPage from
-  "../pages/WelfareClaimPages/MyClaimDetailsPage";
+    "../pages/WelfareClaimPages/MyClaimDetailsPage";
 import AdminClaimsPage from
-  "../pages/WelfareClaimPages/AdminClaimsPage";
+    "../pages/WelfareClaimPages/AdminClaimsPage";
 import AdminClaimDetailsPage from
-  "../pages/WelfareClaimPages/AdminClaimDetailsPage";
+    "../pages/WelfareClaimPages/AdminClaimDetailsPage";
 import MyPendingClaimApprovalsPage from
-  "../pages/WelfareClaimApprovalPages/MyPendingClaimApprovalsPage";
+    "../pages/WelfareClaimApprovalPages/MyPendingClaimApprovalsPage";
 import ReviewClaimApprovalPage from
-  "../pages/WelfareClaimApprovalPages/ReviewClaimApprovalPage";
+    "../pages/WelfareClaimApprovalPages/ReviewClaimApprovalPage";
 import ClaimApprovalHistoryPage from
-  "../pages/WelfareClaimApprovalPages/ClaimApprovalHistoryPage";
+    "../pages/WelfareClaimApprovalPages/ClaimApprovalHistoryPage";
 import PendingWelfareDisbursementsPage from
-  "../pages/WelfareClaimDisbursementPages/PendingWelfareDisbursementsPage";
+    "../pages/WelfareClaimDisbursementPages/PendingWelfareDisbursementsPage";
 import WelfareDisbursementDetailsPage from
-  "../pages/WelfareClaimDisbursementPages/WelfareDisbursementDetailsPage";
+    "../pages/WelfareClaimDisbursementPages/WelfareDisbursementDetailsPage";
 import MyClaimDisbursementsPage from
-  "../pages/WelfareClaimDisbursementPages/MyClaimDisbursementsPage";
+    "../pages/WelfareClaimDisbursementPages/MyClaimDisbursementsPage";
 import MyNotificationsPage from
-  "../pages/NotificationPages/MyNotificationsPage";
+    "../pages/NotificationPages/MyNotificationsPage";
 import MyNotificationDetailsPage from
-  "../pages/NotificationPages/MyNotificationDetailsPage";
+    "../pages/NotificationPages/MyNotificationDetailsPage";
 import NotificationsPage from
-  "../pages/NotificationPages/NotificationsPage";
+    "../pages/NotificationPages/NotificationsPage";
 import CreateNotification from
-  "../pages/NotificationPages/CreateNotification";
+    "../pages/NotificationPages/CreateNotification";
 import AdminNotificationDetailsPage from
-  "../pages/NotificationPages/AdminNotificationDetailsPage";
+    "../pages/NotificationPages/AdminNotificationDetailsPage";
 import NotificationTemplatesPage from
-  "../pages/NotificationTemplatePages/NotificationTemplatesPage";
+    "../pages/NotificationTemplatePages/NotificationTemplatesPage";
 import CreateNotificationTemplate from
-  "../pages/NotificationTemplatePages/CreateNotificationTemplate";
+    "../pages/NotificationTemplatePages/CreateNotificationTemplate";
 import UpdateNotificationTemplate from
-  "../pages/NotificationTemplatePages/UpdateNotificationTemplate";
+    "../pages/NotificationTemplatePages/UpdateNotificationTemplate";
 import NotificationTemplateDetailsPage from
-  "../pages/NotificationTemplatePages/NotificationTemplateDetailsPage";
+    "../pages/NotificationTemplatePages/NotificationTemplateDetailsPage";
 import NotificationTemplateBuilderPage from
-  "../pages/NotificationTemplatePages/NotificationTemplateBuilderPage";
+    "../pages/NotificationTemplatePages/NotificationTemplateBuilderPage";
 import NotificationEventDefinitionsPage from
-  "../pages/NotificationEventDefinitionPages/NotificationEventDefinitionsPage";
+    "../pages/NotificationEventDefinitionPages/NotificationEventDefinitionsPage";
 import NotificationTriggersPage from
-  "../pages/NotificationTriggerPages/NotificationTriggersPage";
+    "../pages/NotificationTriggerPages/NotificationTriggersPage";
 import NotificationTriggerDetailsPage from
-  "../pages/NotificationTriggerPages/NotificationTriggerDetailsPage";
+    "../pages/NotificationTriggerPages/NotificationTriggerDetailsPage";
 import NotificationTriggerBuilderPage from
-  "../pages/NotificationTriggerPages/NotificationTriggerBuilderPage";
+    "../pages/NotificationTriggerPages/NotificationTriggerBuilderPage";
 import NotificationSchedulesPage from
-  "../pages/NotificationSchedulePages/NotificationSchedulesPage";
+    "../pages/NotificationSchedulePages/NotificationSchedulesPage";
 import CreateNotificationSchedulePage from
-  "../pages/NotificationSchedulePages/CreateNotificationSchedulePage";
+    "../pages/NotificationSchedulePages/CreateNotificationSchedulePage";
 import NotificationScheduleDetailsPage from
-  "../pages/NotificationSchedulePages/NotificationScheduleDetailsPage";
+    "../pages/NotificationSchedulePages/NotificationScheduleDetailsPage";
 import NotificationScheduleBuilderPage from
-  "../pages/NotificationSchedulePages/NotificationScheduleBuilderPage";
+    "../pages/NotificationSchedulePages/NotificationScheduleBuilderPage";
 import NotificationScheduleExecutionDetailsPage from
-  "../pages/NotificationSchedulePages/NotificationScheduleExecutionDetailsPage";
+    "../pages/NotificationSchedulePages/NotificationScheduleExecutionDetailsPage";
 import NotificationOperationsDashboardPage from
-  "../pages/NotificationMonitoringPages/NotificationOperationsDashboardPage";
+    "../pages/NotificationMonitoringPages/NotificationOperationsDashboardPage";
 import NotificationEventsPage from
-  "../pages/NotificationMonitoringPages/NotificationEventsPage";
+    "../pages/NotificationMonitoringPages/NotificationEventsPage";
 import NotificationEventDetailsPage from
-  "../pages/NotificationMonitoringPages/NotificationEventDetailsPage";
+    "../pages/NotificationMonitoringPages/NotificationEventDetailsPage";
 import NotificationTriggerExecutionsPage from
-  "../pages/NotificationMonitoringPages/NotificationTriggerExecutionsPage";
+    "../pages/NotificationMonitoringPages/NotificationTriggerExecutionsPage";
 import NotificationTriggerExecutionDetailsPage from
-  "../pages/NotificationMonitoringPages/NotificationTriggerExecutionDetailsPage";
+    "../pages/NotificationMonitoringPages/NotificationTriggerExecutionDetailsPage";
 import {
-  Outlet,
+    Outlet,
 } from "react-router-dom";
 import {
-  MeetingProvider,
+    MeetingProvider,
 } from "../context/MeetingContext";
 import MeetingsPage
-  from "../pages/MeetingPages/MeetingsPage";
+    from "../pages/MeetingPages/MeetingsPage";
 import CreateMeetingPage
-  from "../pages/MeetingPages/CreateMeetingPage";
+    from "../pages/MeetingPages/CreateMeetingPage";
 import UpdateMeetingPage
-  from "../pages/MeetingPages/UpdateMeetingPage";
+    from "../pages/MeetingPages/UpdateMeetingPage";
 import MeetingDetailsPage
-  from "../pages/MeetingPages/MeetingDetailsPage";
+    from "../pages/MeetingPages/MeetingDetailsPage";
 import MyMeetingsPage
-  from "../pages/MemberMeetingPages/MyMeetingsPage";
+    from "../pages/MemberMeetingPages/MyMeetingsPage";
 import MyMeetingDetailsPage
-  from "../pages/MemberMeetingPages/MyMeetingDetailsPage";
+    from "../pages/MemberMeetingPages/MyMeetingDetailsPage";
 import MemberMinutesPage
-  from "../pages/MemberMeetingPages/MemberMinutesPage";
+    from "../pages/MemberMeetingPages/MemberMinutesPage";
 import MemberMinutesDetailsPage
-  from "../pages/MemberMeetingPages/MemberMinutesDetailsPage";
+    from "../pages/MemberMeetingPages/MemberMinutesDetailsPage";
 import ElectionsPage
-  from "../pages/ElectionPages/ElectionsPage";
+    from "../pages/ElectionPages/ElectionsPage";
 import CreateElectionPage
-  from "../pages/ElectionPages/CreateElectionPage";
+    from "../pages/ElectionPages/CreateElectionPage";
 import UpdateElectionPage
-  from "../pages/ElectionPages/UpdateElectionPage";
+    from "../pages/ElectionPages/UpdateElectionPage";
 import ElectionDetailsPage
-  from "../pages/ElectionPages/ElectionDetailsPage";
+    from "../pages/ElectionPages/ElectionDetailsPage";
 import MyElectionsPage
-  from "../pages/MemberElectionPages/MyElectionsPage";
+    from "../pages/MemberElectionPages/MyElectionsPage";
 import MyElectionDetailsPage
-  from "../pages/MemberElectionPages/MyElectionDetailsPage";
+    from "../pages/MemberElectionPages/MyElectionDetailsPage";
 import MemberElectionBallotPage
-  from "../pages/MemberElectionPages/MemberElectionBallotPage";
+    from "../pages/MemberElectionPages/MemberElectionBallotPage";
 import MemberElectionResultsPage
-  from "../pages/MemberElectionPages/MemberElectionResultsPage";
+    from "../pages/MemberElectionPages/MemberElectionResultsPage";
 import DashboardsPage
-  from "../pages/DashboardAdminPages/DashboardsPage";
+    from "../pages/DashboardAdminPages/DashboardsPage";
 import DashboardDetailsPage
-  from "../pages/DashboardAdminPages/DashboardDetailsPage";
+    from "../pages/DashboardAdminPages/DashboardDetailsPage";
 
+import BranchesPage
+    from "../pages/RegionPages/BranchesPage";
+
+import ChaptersPage
+    from "../pages/RegionPages/ChaptersPage";
+
+import CountiesPage
+    from "../pages/RegionPages/CountiesPage";
+
+import GroupsPage
+    from "../pages/RegionPages/GroupsPage";
 import RouteAccessGuard from "../components/auth/RouteAccessGuard";
 
 // ======================================================
@@ -265,7 +276,8 @@ const AppRoutes = () => {
                                 path="/permissions/edit/:id"
                                 element={<UpdatePermission />}
                             />
-                            <Route
+
+                            {/* <Route
                                 path="/regions"
                                 element={<RegionsPage />}
                             />
@@ -276,6 +288,50 @@ const AppRoutes = () => {
                             <Route
                                 path="/regions/edit/:id"
                                 element={<UpdateRegion />}
+                            /> */}
+
+                            {/* ================================================== */}
+                            {/* REGION AND ORGANIZATION MANAGEMENT */}
+                            {/* ================================================== */}
+
+                            <Route
+                                path="/regions"
+                                element={<RegionsPage />}
+                            />
+
+                            <Route
+                                path="/regions/create"
+                                element={<CreateRegion />}
+                            />
+
+                            <Route
+                                path="/regions/edit/:id"
+                                element={<UpdateRegion />}
+                            />
+
+                            <Route
+                                path="/regions/:regionId/members"
+                                element={<RegionMembers />}
+                            />
+
+                            <Route
+                                path="/regions/branches"
+                                element={<BranchesPage />}
+                            />
+
+                            <Route
+                                path="/regions/chapters"
+                                element={<ChaptersPage />}
+                            />
+
+                            <Route
+                                path="/regions/counties"
+                                element={<CountiesPage />}
+                            />
+
+                            <Route
+                                path="/regions/groups"
+                                element={<GroupsPage />}
                             />
                             <Route
                                 path="/regions/:regionId/members"
@@ -834,7 +890,7 @@ const AppRoutes = () => {
                     element={<ResetPassword />}
                 />
 
-                                <Route
+                <Route
                     path="/account-setup"
                     element={<AccountSetupRequest />}
                 />
