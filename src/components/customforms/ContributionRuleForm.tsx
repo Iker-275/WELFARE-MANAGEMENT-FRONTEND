@@ -25,6 +25,9 @@ import type {
   ContributionRuleDeadlineType,
   CreateContributionRuleDto,
 } from "../../types/ContributionRuleType";
+import OrganizationUnitDropdown
+    from "../customDropdowns/OrganizationUnitDropdown";
+
 
 interface ContributionRuleFormData {
   planId: string;
@@ -578,8 +581,46 @@ export default function ContributionRuleForm({
                   )}
                 </div>
               )}
+{(
+    [
+        {
+            scope: "BRANCH",
+            field: "branchId",
+        },
+        {
+            scope: "CHAPTER",
+            field: "chapterId",
+        },
+        {
+            scope: "GROUP",
+            field: "groupId",
+        },
+    ] as const
+).map(({ scope, field }) =>
+    formData.scopeType === scope ? (
+        <div key={field}>
+            <OrganizationUnitDropdown
+                type={scope}
+                value={formData[field]}
+                onChange={(value) =>
+                    updateField(field, value)
+                }
+                required
+            />
 
-              {formData.scopeType === "BRANCH" && (
+            {errors[field] && (
+                <p className="
+                    mt-1 text-sm text-red-500
+                ">
+                    {errors[field]}
+                </p>
+            )}
+        </div>
+    ) : null,
+)}
+
+
+              {/* {formData.scopeType === "BRANCH" && (
                 <div>
                   <Label>Branch ID</Label>
 
@@ -637,7 +678,7 @@ export default function ContributionRuleForm({
                     </p>
                   )}
                 </div>
-              )}
+              )} */}
 
              {formData.scopeType === "MEMBER" && (
     <MemberLookupDropdown

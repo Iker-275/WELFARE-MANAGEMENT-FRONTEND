@@ -51,17 +51,17 @@ type Editor =
     | { type: "VERSION" }
     | { type: "CREATE_STAGE" }
     | {
-          type: "UPDATE_STAGE";
-          stage: WelfareWorkflowStage;
-      }
+        type: "UPDATE_STAGE";
+        stage: WelfareWorkflowStage;
+    }
     | {
-          type: "CREATE_APPROVER";
-          stageId: string;
-      }
+        type: "CREATE_APPROVER";
+        stageId: string;
+    }
     | {
-          type: "UPDATE_APPROVER";
-          approver: WelfareStageApprover;
-      };
+        type: "UPDATE_APPROVER";
+        approver: WelfareStageApprover;
+    };
 
 interface Confirmation {
     title: string;
@@ -160,7 +160,11 @@ export default function WelfareWorkflowBuilderPage() {
                     description="Configure welfare approval workflows"
                 />
 
-                <PageBreadcrumb pageTitle="Workflow Builder" />
+                <PageBreadcrumb
+                    pageTitle="Workflow Builder"
+                    backTo="/welfare-workflows"
+                    backLabel="Back to Workflows"
+                />
 
                 <WelfareFeedback error={error} />
 
@@ -202,8 +206,11 @@ export default function WelfareWorkflowBuilderPage() {
                 description="Manage welfare approval stages and approvers"
             />
 
-            <PageBreadcrumb pageTitle="Workflow Builder" />
-
+            <PageBreadcrumb
+                pageTitle="Workflow Builder"
+                backTo={`/welfare-workflows/${version.workflowId}`}
+                backLabel="Back to Workflow Versions"
+            />
             <div className="space-y-6">
                 <WelfareFeedback
                     message={message}
@@ -326,23 +333,23 @@ export default function WelfareWorkflowBuilderPage() {
 
                             {version.status ===
                                 "PUBLISHED" && (
-                                <button
-                                    className={
-                                        dangerClass
-                                    }
-                                    disabled={busy}
-                                    onClick={() =>
-                                        confirm(
-                                            "Retire workflow version",
-                                            "Retire this published version? The backend will enforce applicable lifecycle restrictions.",
-                                            "Retire version",
-                                            builder.retireVersion,
-                                        )
-                                    }
-                                >
-                                    Retire version
-                                </button>
-                            )}
+                                    <button
+                                        className={
+                                            dangerClass
+                                        }
+                                        disabled={busy}
+                                        onClick={() =>
+                                            confirm(
+                                                "Retire workflow version",
+                                                "Retire this published version? The backend will enforce applicable lifecycle restrictions.",
+                                                "Retire version",
+                                                builder.retireVersion,
+                                            )
+                                        }
+                                    >
+                                        Retire version
+                                    </button>
+                                )}
                         </div>
                     </div>
                 </ComponentCard>
@@ -405,14 +412,14 @@ export default function WelfareWorkflowBuilderPage() {
                                 ? "Update draft version"
                                 : editor.type ===
                                     "CREATE_STAGE"
-                                  ? "Create approval stage"
-                                  : editor.type ===
-                                      "UPDATE_STAGE"
-                                    ? "Update approval stage"
+                                    ? "Create approval stage"
                                     : editor.type ===
-                                        "CREATE_APPROVER"
-                                      ? "Add stage approver"
-                                      : "Update stage approver"
+                                        "UPDATE_STAGE"
+                                        ? "Update approval stage"
+                                        : editor.type ===
+                                            "CREATE_APPROVER"
+                                            ? "Add stage approver"
+                                            : "Update stage approver"
                         }
                         submitting={submitting}
                         onClose={() => setEditor(null)}
@@ -443,81 +450,81 @@ export default function WelfareWorkflowBuilderPage() {
 
                         {editor.type ===
                             "CREATE_STAGE" && (
-                            <WelfareWorkflowStageForm
-                                stageCount={stages.length}
-                                submitting={submitting}
-                                onCancel={() =>
-                                    setEditor(null)
-                                }
-                                onSubmit={(payload) =>
-                                    saveAndClose(() =>
-                                        builder.createStage(
-                                            payload,
-                                        ),
-                                    )
-                                }
-                            />
-                        )}
+                                <WelfareWorkflowStageForm
+                                    stageCount={stages.length}
+                                    submitting={submitting}
+                                    onCancel={() =>
+                                        setEditor(null)
+                                    }
+                                    onSubmit={(payload) =>
+                                        saveAndClose(() =>
+                                            builder.createStage(
+                                                payload,
+                                            ),
+                                        )
+                                    }
+                                />
+                            )}
 
                         {editor.type ===
                             "UPDATE_STAGE" && (
-                            <WelfareWorkflowStageForm
-                                initialData={editor.stage}
-                                stageCount={stages.length}
-                                submitting={submitting}
-                                onCancel={() =>
-                                    setEditor(null)
-                                }
-                                onSubmit={(payload) =>
-                                    saveAndClose(() =>
-                                        builder.updateStage(
-                                            editor.stage.id,
-                                            payload,
-                                        ),
-                                    )
-                                }
-                            />
-                        )}
+                                <WelfareWorkflowStageForm
+                                    initialData={editor.stage}
+                                    stageCount={stages.length}
+                                    submitting={submitting}
+                                    onCancel={() =>
+                                        setEditor(null)
+                                    }
+                                    onSubmit={(payload) =>
+                                        saveAndClose(() =>
+                                            builder.updateStage(
+                                                editor.stage.id,
+                                                payload,
+                                            ),
+                                        )
+                                    }
+                                />
+                            )}
 
                         {editor.type ===
                             "CREATE_APPROVER" && (
-                            <WelfareStageApproverForm
-                                submitting={submitting}
-                                onCancel={() =>
-                                    setEditor(null)
-                                }
-                                onSubmit={(payload) =>
-                                    saveAndClose(() =>
-                                        builder.createApprover(
-                                            editor.stageId,
-                                            payload,
-                                        ),
-                                    )
-                                }
-                            />
-                        )}
+                                <WelfareStageApproverForm
+                                    submitting={submitting}
+                                    onCancel={() =>
+                                        setEditor(null)
+                                    }
+                                    onSubmit={(payload) =>
+                                        saveAndClose(() =>
+                                            builder.createApprover(
+                                                editor.stageId,
+                                                payload,
+                                            ),
+                                        )
+                                    }
+                                />
+                            )}
 
                         {editor.type ===
                             "UPDATE_APPROVER" && (
-                            <WelfareStageApproverForm
-                                initialData={
-                                    editor.approver
-                                }
-                                submitting={submitting}
-                                onCancel={() =>
-                                    setEditor(null)
-                                }
-                                onSubmit={(payload) =>
-                                    saveAndClose(() =>
-                                        builder.updateApprover(
-                                            editor.approver
-                                                .id,
-                                            payload,
-                                        ),
-                                    )
-                                }
-                            />
-                        )}
+                                <WelfareStageApproverForm
+                                    initialData={
+                                        editor.approver
+                                    }
+                                    submitting={submitting}
+                                    onCancel={() =>
+                                        setEditor(null)
+                                    }
+                                    onSubmit={(payload) =>
+                                        saveAndClose(() =>
+                                            builder.updateApprover(
+                                                editor.approver
+                                                    .id,
+                                                payload,
+                                            ),
+                                        )
+                                    }
+                                />
+                            )}
                     </WelfareFormPanel>
                 )}
 
@@ -569,7 +576,7 @@ export default function WelfareWorkflowBuilderPage() {
                                             <p className="mt-1 text-xs text-gray-500">
                                                 {
                                                     APPROVAL_POLICY_LABELS[
-                                                        stage.approvalPolicy
+                                                    stage.approvalPolicy
                                                     ]
                                                 }
 
@@ -581,7 +588,7 @@ export default function WelfareWorkflowBuilderPage() {
 
                                                 {
                                                     REJECTION_POLICY_LABELS[
-                                                        stage.rejectionPolicy
+                                                    stage.rejectionPolicy
                                                     ]
                                                 }
                                             </p>
@@ -611,7 +618,7 @@ export default function WelfareWorkflowBuilderPage() {
                                                         stage.id,
                                                         stages[
                                                             index -
-                                                                1
+                                                            1
                                                         ]
                                                             .stageOrder,
                                                     )
@@ -627,15 +634,15 @@ export default function WelfareWorkflowBuilderPage() {
                                                 disabled={
                                                     controlsDisabled ||
                                                     index ===
-                                                        stages.length -
-                                                            1
+                                                    stages.length -
+                                                    1
                                                 }
                                                 onClick={() =>
                                                     void builder.moveStage(
                                                         stage.id,
                                                         stages[
                                                             index +
-                                                                1
+                                                            1
                                                         ]
                                                             .stageOrder,
                                                     )
@@ -680,11 +687,11 @@ export default function WelfareWorkflowBuilderPage() {
                                                         () =>
                                                             stage.isActive
                                                                 ? builder.deactivateStage(
-                                                                      stage.id,
-                                                                  )
+                                                                    stage.id,
+                                                                )
                                                                 : builder.activateStage(
-                                                                      stage.id,
-                                                                  ),
+                                                                    stage.id,
+                                                                ),
                                                     )
                                                 }
                                             >
@@ -763,11 +770,11 @@ export default function WelfareWorkflowBuilderPage() {
                                             stage.approvers ??
                                             []
                                         ).length === 0 && (
-                                            <p className="text-sm text-gray-500">
-                                                No approvers
-                                                configured.
-                                            </p>
-                                        )}
+                                                <p className="text-sm text-gray-500">
+                                                    No approvers
+                                                    configured.
+                                                </p>
+                                            )}
 
                                         {(
                                             stage.approvers ??
@@ -840,11 +847,11 @@ export default function WelfareWorkflowBuilderPage() {
                                                                         () =>
                                                                             approver.isActive
                                                                                 ? builder.deactivateApprover(
-                                                                                      approver.id,
-                                                                                  )
+                                                                                    approver.id,
+                                                                                )
                                                                                 : builder.activateApprover(
-                                                                                      approver.id,
-                                                                                  ),
+                                                                                    approver.id,
+                                                                                ),
                                                                     )
                                                                 }
                                                             >

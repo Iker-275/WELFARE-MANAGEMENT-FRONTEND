@@ -8,10 +8,11 @@ import type {
   PenaltyScopeType,
 } from "../../types/PenaltyRuleType";
 import MemberLookupDropdown from
-    "../customDropdowns/MemberLookupDropdown";
+  "../customDropdowns/MemberLookupDropdown";
 import ContributionPlanDropdown from "../customDropdowns/ContributionPlanDropdown";
 import PenaltyRuleScopeDropdown from "../customDropdowns/PenaltyRuleScopeDropdown";
 import RegionDropdown from "../customDropdowns/RegionDropdown";
+import OrganizationUnitDropdown from "../customDropdowns/OrganizationUnitDropdown";
 
 interface PenaltyRuleFormProps {
   onSubmit: (data: CreatePenaltyRuleDto) => void | Promise<void>;
@@ -59,23 +60,23 @@ const getInitialFormState = (
   memberId: initialData?.memberId ?? "",
   fixedAmount:
     initialData?.fixedAmount !== null &&
-    initialData?.fixedAmount !== undefined
+      initialData?.fixedAmount !== undefined
       ? String(initialData.fixedAmount)
       : "",
   percentage:
     initialData?.percentage !== null &&
-    initialData?.percentage !== undefined
+      initialData?.percentage !== undefined
       ? String(initialData.percentage)
       : "",
   gracePeriodDays: String(initialData?.gracePeriodDays ?? 0),
   capAmount:
     initialData?.capAmount !== null &&
-    initialData?.capAmount !== undefined
+      initialData?.capAmount !== undefined
       ? String(initialData.capAmount)
       : "",
   capPercentage:
     initialData?.capPercentage !== null &&
-    initialData?.capPercentage !== undefined
+      initialData?.capPercentage !== undefined
       ? String(initialData.capPercentage)
       : "",
   effectiveFrom: initialData?.effectiveFrom
@@ -166,21 +167,21 @@ const PenaltyRuleForm = ({
       formData.scopeType === "BRANCH" &&
       !formData.branchId.trim()
     ) {
-      newErrors.branchId = "Branch ID is required.";
+      newErrors.branchId = "Select a branch.";
     }
 
     if (
       formData.scopeType === "CHAPTER" &&
       !formData.chapterId.trim()
     ) {
-      newErrors.chapterId = "Chapter ID is required.";
+      newErrors.chapterId = "Select a chapter.";
     }
 
     if (
       formData.scopeType === "GROUP" &&
       !formData.groupId.trim()
     ) {
-      newErrors.groupId = "Group ID is required.";
+      newErrors.groupId = "Select a group.";
     }
 
     if (
@@ -621,7 +622,7 @@ const PenaltyRuleForm = ({
             </div>
           )}
 
-          {(
+          {/* {(
             [
               {
                 scope: "BRANCH",
@@ -669,22 +670,62 @@ const PenaltyRuleForm = ({
                 )}
               </div>
             ) : null
+          )} */}
+          {(
+            [
+              {
+                scope: "BRANCH",
+                field: "branchId",
+              },
+              {
+                scope: "CHAPTER",
+                field: "chapterId",
+              },
+              {
+                scope: "GROUP",
+                field: "groupId",
+              },
+            ] as const
+          ).map(({ scope, field }) =>
+            formData.scopeType === scope ? (
+              <div key={field}>
+                <OrganizationUnitDropdown
+                  type={scope}
+                  value={formData[field]}
+                  onChange={(value) =>
+                    updateField(field, value)
+                  }
+                  disabled={loading}
+                  required
+                />
+
+                {errors[field] && (
+                  <p className="
+                    mt-1 text-xs text-red-500
+                ">
+                    {errors[field]}
+                  </p>
+                )}
+              </div>
+            ) : null,
           )}
+
+
           {formData.scopeType === "MEMBER" && (
-    <MemberLookupDropdown
-        value={formData.memberId}
-        onChange={(value) =>
-            updateField("memberId", value)
-        }
-        label="Member"
-        placeholder="Search and select member"
-        required
-        disabled={loading}
-        error={errors.memberId}
-        includeContact
-        includeEmployment
-    />
-)}
+            <MemberLookupDropdown
+              value={formData.memberId}
+              onChange={(value) =>
+                updateField("memberId", value)
+              }
+              label="Member"
+              placeholder="Search and select member"
+              required
+              disabled={loading}
+              error={errors.memberId}
+              includeContact
+              includeEmployment
+            />
+          )}
         </div>
       </section>
 
