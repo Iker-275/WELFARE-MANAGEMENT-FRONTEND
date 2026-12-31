@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import PageMeta from "../../../components/common/PageMeta";
 import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import ComponentCard from "../../../components/common/ComponentCard";
-
+import ReportQuickActions from "../../ReportPages/ReportQuickActions";
 import { PenaltyTable } from "../../../components/tables/BasicTables/BasicTableOne";
 import PenaltyFilters from "../../../components/customComponents/PenaltyFilters";
 
@@ -157,6 +157,7 @@ const AdminPenaltiesPage = () => {
 
       <div className="space-y-6">
         {/* Page heading */}
+
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -164,13 +165,32 @@ const AdminPenaltiesPage = () => {
             </p>
           </div>
 
-          <Link
-            to="/penalties/create"
-            className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
-          >
-            Create Penalty
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <ReportQuickActions
+              code="PENALTIES"
+              filters={{
+                memberId: filters.memberId ?? "",
+                penaltyRuleId: filters.penaltyRuleId ?? "",
+                status: filters.status ?? "",
+                source: filters.source ?? "",
+                type: filters.type ?? "",
+              }}
+              disabled={
+                !ruleId ||
+                Boolean(filters.memberContributionId)
+              }
+            />
+
+            <Link
+              to="/penalties/create"
+              className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+            >
+              Create Penalty
+            </Link>
+          </div>
         </div>
+
+
 
         {/* Filters */}
         <ComponentCard title="Penalty Filters">

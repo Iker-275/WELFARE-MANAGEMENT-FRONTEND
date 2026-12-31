@@ -10,7 +10,7 @@ import {
 } from "react-router";
 
 import MemberFilters from "../../components/customComponents/member/MemberFilters";
-
+import ReportQuickActions from "../ReportPages/ReportQuickActions";
 import {
   MembersTable,
 } from "../../components/tables/BasicTables/BasicTableOne";
@@ -168,9 +168,51 @@ const Members = () => {
 
         </div>
 
-        <Link
-          to="/members/create"
-          className="
+        <div className="flex flex-wrap items-center gap-3">
+          <ReportQuickActions
+            code="MEMBERSHIP"
+            filters={Object.fromEntries(
+              Object.entries(filters)
+                .filter(([key, value]) =>
+                  [
+                    "regionId",
+                    "branchId",
+                    "chapterId",
+                    "countyId",
+                    "groupId",
+                    "status",
+                  ].includes(key) &&
+                  typeof value === "string" &&
+                  value.trim() !== ""
+                )
+                .map(([key, value]) => [
+                  key,
+                  String(value),
+                ])
+            )}
+            disabled={Object.entries(filters).some(
+              ([key, value]) =>
+                ![
+                  "page",
+                  "limit",
+                  "sortBy",
+                  "sortOrder",
+                  "regionId",
+                  "branchId",
+                  "chapterId",
+                  "countyId",
+                  "groupId",
+                  "status",
+                ].includes(key) &&
+                value !== undefined &&
+                value !== null &&
+                value !== ""
+            )}
+          />
+
+          <Link
+            to="/members/create"
+            className="
             inline-flex
             items-center
             justify-center
@@ -183,10 +225,11 @@ const Members = () => {
             text-white
             transition
             hover:bg-brand-600
-          "
-        >
-          + Add Member
-        </Link>
+        "
+          >
+            + Add Member
+          </Link>
+        </div>
 
       </div>
 

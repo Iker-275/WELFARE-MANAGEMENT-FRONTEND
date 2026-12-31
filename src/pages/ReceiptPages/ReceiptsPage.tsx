@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadCrumb from "../../components/common/PageBreadCrumb";
 import ComponentCard from "../../components/common/ComponentCard";
-
+import ReportQuickActions from "../ReportPages/ReportQuickActions";
 import ReceiptFilters from "../../components/customComponents/ReceiptFilters";
 import { ReceiptTable } from "../../components/tables/BasicTables/BasicTableOne";
 import PdfPreviewModal from "../../components/customComponents/PDFPreview";
@@ -179,12 +179,37 @@ const ReceiptsPage = () => {
 
       <div className="space-y-6">
         <ComponentCard title="Receipt Management">
+          {/* Report actions */}
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Review, manage and export issued payment receipts.
+              </p>
+            </div>
+
+            <ReportQuickActions
+              code="RECEIPTS"
+              filters={{
+                memberId: filters.memberId ?? "",
+                status: filters.status ?? "",
+                dateFrom: filters.issuedFrom ?? "",
+                dateTo: filters.issuedTo ?? "",
+              }}
+              disabled={
+                Boolean(filters.paymentId) ||
+                Boolean(filters.receiptNumber) ||
+                Boolean(filters.currency)
+              }
+            />
+          </div>
+
           <AlertMessage
-    message={message}
-    type={messageType}
-    onDismiss={clearMessage}
-    className="mb-4"
-/>
+            message={message}
+            type={messageType}
+            onDismiss={clearMessage}
+            className="mb-4"
+          />
 
           <ReceiptFilters
             filters={filters}

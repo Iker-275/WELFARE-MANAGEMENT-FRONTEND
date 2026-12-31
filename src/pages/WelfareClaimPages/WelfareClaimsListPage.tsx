@@ -31,6 +31,7 @@ import {
 import type {
     WelfareClaimFilters as Filters,
 } from "../../types/WelfareClaimApiType";
+import ReportQuickActions from "../ReportPages/ReportQuickActions";
 
 const DEFAULT_FILTERS: Filters = {
     page: 1,
@@ -128,7 +129,27 @@ export default function WelfareClaimsListPage({
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                            {admin && (
+                                <ReportQuickActions
+                                    code="CLAIMS"
+                                    filters={{
+                                        memberId: filters.memberId ?? "",
+                                        status: filters.status ?? "",
+                                        claimType: filters.claimType ?? "",
+                                    }}
+                                    disabled={
+                                        list.loading ||
+                                        Boolean(filters.workflowVersionId) ||
+                                        Boolean(filters.search?.trim()) ||
+                                        Boolean(filters.regionId) ||
+                                        Boolean(filters.branchId) ||
+                                        Boolean(filters.chapterId) ||
+                                        Boolean(filters.groupId)
+                                    }
+                                />
+                            )}
+
                             <button
                                 type="button"
                                 disabled={list.loading}

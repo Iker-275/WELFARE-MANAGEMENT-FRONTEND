@@ -13,7 +13,7 @@ import { useMemberContributions } from "../../hooks/useMemberContributions";
 import {
   MemberContributionFilters as MemberContributionFiltersType,
 } from "../../types/MemberContributionType";
-
+import ReportQuickActions from "../ReportPages/ReportQuickActions";
 const MemberContributionsPage = () => {
   const {
     pagination,
@@ -106,29 +106,50 @@ const MemberContributionsPage = () => {
       <PageBreadcrumb pageTitle="Member Contributions" />
 
       <div className="space-y-6">
-        <ComponentCard title="Member Contributions">
-          {/* Header */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              View, filter, and manage member contributions.
-            </p>
+       <ComponentCard title="Member Contributions">
+    {/* Header */}
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+            View, filter, and manage member contributions.
+        </p>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
+        <div className="flex flex-wrap items-center gap-3">
+            <ReportQuickActions
+                code="CONTRIBUTIONS"
+                filters={{
+                    memberId: filters.memberId ?? "",
+                    planId: filters.planId ?? "",
+                    periodId: filters.periodId ?? "",
+                    status: filters.status ?? "",
+                    dateFrom: filters.dueDateFrom ?? "",
+                    dateTo: filters.dueDateTo ?? "",
+                }}
+                disabled={
+                    filters.minAmountDue != null ||
+                    filters.maxAmountDue != null ||
+                    filters.minAmountPaid != null ||
+                    filters.maxAmountPaid != null ||
+                    Boolean(filters.settledDateFrom) ||
+                    Boolean(filters.settledDateTo)
+                }
+            />
+
+            <Link
                 to="/member-contributions/generate"
                 className="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
-              >
+            >
                 Generate Single
-              </Link>
+            </Link>
 
-              <Link
+            <Link
                 to="/member-contributions/generate-bulk"
                 className="inline-flex items-center justify-center rounded-lg bg-success-500 px-4 py-2 text-sm font-medium text-white hover:bg-success-600"
-              >
+            >
                 Generate Bulk
-              </Link>
-            </div>
-          </div>
+            </Link>
+        </div>
+    </div>
+
 
           {/* Filters */}
           <div className="mb-5">

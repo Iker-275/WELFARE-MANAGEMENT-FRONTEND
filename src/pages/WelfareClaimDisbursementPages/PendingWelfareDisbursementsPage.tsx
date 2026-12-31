@@ -33,6 +33,7 @@ import {
 import type {
     PendingDisbursementFilters,
 } from "../../types/WelfareClaimDisbursementType";
+import ReportQuickActions from "../ReportPages/ReportQuickActions";
 
 const DEFAULT_FILTERS: PendingDisbursementFilters = {
     page: 1,
@@ -123,18 +124,37 @@ export default function PendingWelfareDisbursementsPage() {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            disabled={pendingLoading}
-                            className={organizationSecondaryButtonClass}
-                            onClick={() =>
-                                void fetchPendingDisbursements(
-                                    normalizeFilters(filters),
-                                )
-                            }
-                        >
-                            Refresh
-                        </button>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <ReportQuickActions
+                                code="PENDING_DISBURSEMENTS"
+                                filters={{
+                                    memberId: filters.memberId ?? "",
+                                    claimType: filters.claimType ?? "",
+                                    status: filters.status ?? "",
+                                }}
+                                disabled={
+                                    pendingLoading ||
+                                    Boolean(filters.search?.trim()) ||
+                                    Boolean(filters.regionId) ||
+                                    Boolean(filters.branchId) ||
+                                    Boolean(filters.chapterId) ||
+                                    Boolean(filters.groupId)
+                                }
+                            />
+
+                            <button
+                                type="button"
+                                disabled={pendingLoading}
+                                className={organizationSecondaryButtonClass}
+                                onClick={() =>
+                                    void fetchPendingDisbursements(
+                                        normalizeFilters(filters),
+                                    )
+                                }
+                            >
+                                Refresh
+                            </button>
+                        </div>
                     </div>
 
                     <div className="mt-6 border-t border-gray-100 pt-6 dark:border-gray-800">

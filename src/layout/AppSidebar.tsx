@@ -463,6 +463,12 @@ const navItems: NavItem[] = [
             },
         ],
     },
+
+ {
+    icon: <ModuleIcon name="reports" />,
+    name: "Reports",
+    path: "/reports",
+},
 ];
 
 // ======================================================

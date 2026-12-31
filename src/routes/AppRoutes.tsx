@@ -230,6 +230,11 @@ import CountiesPage
 import GroupsPage
     from "../pages/RegionPages/GroupsPage";
 import RouteAccessGuard from "../components/auth/RouteAccessGuard";
+import ReportCentrePage
+    from "../pages/ReportPages/ReportCentrePage";
+
+import ReportDetailsPage
+    from "../pages/ReportPages/ReportDetailsPage";
 
 // ======================================================
 // APPLICATION ROUTES
@@ -864,6 +869,18 @@ const AppRoutes = () => {
                                 />
                             </Route>
 
+
+                            {/* REPORTS */}
+
+                            <Route
+                                path="/reports"
+                                element={<ReportCentrePage />}
+                            />
+
+                            <Route
+                                path="/reports/:code"
+                                element={<ReportDetailsPage />}
+                            />
                         </Route>
                     </Route>
                 </Route>

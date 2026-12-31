@@ -1,6 +1,4 @@
-
-
-
+import ReportQuickActions from "../../ReportPages/ReportQuickActions";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -119,6 +117,7 @@ const AdminPaymentsPage = () => {
 
         {/* PAGE HEADER */}
 
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
@@ -130,14 +129,39 @@ const AdminPaymentsPage = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => navigate("/payments/create")}
-            className="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600"
-          >
-            Create Payment
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <ReportQuickActions
+              code="PAYMENTS"
+              filters={{
+                memberId: filters.memberId ?? "",
+                providerId: filters.providerId ?? "",
+                method: filters.method ?? "",
+                status: filters.status ?? "",
+                dateFrom: filters.initiatedFrom ?? "",
+                dateTo: filters.initiatedTo ?? "",
+              }}
+              disabled={
+                Boolean(filters.currency) ||
+                Boolean(filters.internalReference) ||
+                Boolean(filters.externalReference) ||
+                filters.minAmount != null ||
+                filters.maxAmount != null ||
+                Boolean(filters.completedFrom) ||
+                Boolean(filters.completedTo)
+              }
+            />
+
+            <button
+              type="button"
+              onClick={() => navigate("/payments/create")}
+              className="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600"
+            >
+              Create Payment
+            </button>
+          </div>
         </div>
+
+
 
         {/* FILTERS */}
 
@@ -156,9 +180,9 @@ const AdminPaymentsPage = () => {
             payments={payments}
             loading={loading}
             message={message}
-            
-messageType={messageType}
-onDismissMessage={clearMessage}
+
+            messageType={messageType}
+            onDismissMessage={clearMessage}
             showMember
             onView={(payment) =>
               navigate(`/payments/${payment.id}`)

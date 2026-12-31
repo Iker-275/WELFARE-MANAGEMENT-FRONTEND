@@ -290,6 +290,13 @@ export const ROUTE_ACCESS_POLICIES:
 
         "view-dashboards",
     ),
+    // REPORTS
+
+access(
+    "/reports",
+    A.REPORTS,
+    
+),
 ];
 
 // ======================================================

@@ -1,3 +1,11 @@
+import {
+    REPORT_PERMISSION_ITEMS,
+    REPORT_OPERATION_PERMISSIONS,
+} from "./reportPermissions";
+
+import type {
+    ReportOperationPermission,
+} from "./reportPermissions";
 // ======================================================
 // ADMINISTRATIVE MODULES
 // ======================================================
@@ -42,6 +50,7 @@ export const ADMIN_MODULES = {
     ELECTIONS: "module.elections.access",
 
     DASHBOARDS: "module.dashboards.access",
+    REPORTS: "module.reports.access",
 } as const;
 
 // ======================================================
@@ -138,7 +147,8 @@ export type SubmodulePermission =
 export type ModulePermission =
     | AdminModulePermission
     | PersonalModulePermission
-    | SubmodulePermission;
+    | SubmodulePermission
+     | ReportOperationPermission;
 
 export interface ModulePermissionNode {
     permission: ModulePermission;
@@ -374,6 +384,17 @@ export const ADMIN_MODULE_TREE: readonly ModulePermissionNode[] = [
         permission: A.DASHBOARDS,
         label: "Dashboard Management",
     },
+    // ======================================================
+// REPORT MANAGEMENT
+// ======================================================
+
+{
+    permission: A.REPORTS,
+
+    label: "Report Management",
+
+    children: REPORT_PERMISSION_ITEMS,
+},
 ];
 
 // ======================================================
@@ -578,10 +599,13 @@ export const PERSONAL_MODULE_PERMISSIONS = Object.values(
     PERSONAL_MODULES,
 );
 
-export const ALL_MODULE_PERMISSIONS: readonly ModulePermission[] = [
-    ...Object.values(ADMIN_MODULES),
+export const ALL_MODULE_PERMISSIONS:
+    readonly ModulePermission[] = [
+        ...Object.values(ADMIN_MODULES),
 
-    ...Object.values(PERSONAL_MODULES),
+        ...Object.values(PERSONAL_MODULES),
 
-    ...Object.values(SUBMODULE_PERMISSIONS),
-];
+        ...Object.values(SUBMODULE_PERMISSIONS),
+
+        ...REPORT_OPERATION_PERMISSIONS,
+    ];

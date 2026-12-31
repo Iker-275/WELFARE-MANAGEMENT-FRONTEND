@@ -47,6 +47,8 @@ import {
     Clock,
     ChartNoAxesCombined,
     UserRoundCog,
+    Download,
+FileSpreadsheet,
     type LucideIcon,
 } from "lucide-react";
 
@@ -153,6 +155,16 @@ export const ModuleIcons = {
     dashboardBuilder: Settings2,
     dashboardWidgets: LayoutDashboard,
     dashboardAnalytics: ChartNoAxesCombined,
+
+    // REPORT MANAGEMENT
+
+reports: FileChartColumn,
+reportDetails: FileText,
+reportAnalytics: ChartNoAxesCombined,
+reportExport: Download,
+reportExcel: FileSpreadsheet,
+reportPdf: FileText,
+reportCsv: FileSpreadsheet,
 
     // SHARED
 
