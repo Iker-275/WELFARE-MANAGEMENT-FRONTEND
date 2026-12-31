@@ -4,6 +4,9 @@ import OrganizationUnitDropdown
 import ReportMemberLookup
     from "./ReportMemberLookup";
 
+import ReportEntityDropdown
+    from "./ReportEntityDropdown";
+
 import type {
     OrganizationUnitType,
 } from "../../types/OrganizationUnitType";
@@ -29,10 +32,29 @@ import {
 const ORGANIZATION_TYPES:
     Record<string, OrganizationUnitType> = {
         regionId: "REGION",
+
         branchId: "BRANCH",
+
         chapterId: "CHAPTER",
+
         countyId: "COUNTY",
+
         groupId: "GROUP",
+    };
+
+// ======================================================
+// SUPPORTED ENTITY FILTERS
+// ======================================================
+
+const ENTITY_FILTER_LABELS:
+    Record<string, string> = {
+        planId: "Contribution Plan",
+
+        periodId: "Contribution Period",
+
+        providerId: "Payment Provider",
+
+        penaltyRuleId: "Penalty Rule",
     };
 
 // ======================================================
@@ -41,18 +63,39 @@ const ORGANIZATION_TYPES:
 
 const FILTER_ORDER = [
     "dateFrom",
+
     "dateTo",
+
     "status",
+
     "method",
+
     "type",
+
     "source",
+
     "claimType",
+
+    "planId",
+
+    "periodId",
+
+    "providerId",
+
+    "penaltyRuleId",
+
     "regionId",
+
     "branchId",
+
     "chapterId",
+
     "countyId",
+
     "groupId",
+
     "memberId",
+
     "search",
 ];
 
@@ -97,29 +140,42 @@ export default function ReportFilterForm({
 
     function update(
         key: string,
+
         value: string,
     ) {
         const next = {
             ...filters,
+
             [key]: value,
         };
 
+        if (key === "planId") {
+            delete next.periodId;
+        }
+
         if (key === "regionId") {
             delete next.branchId;
+
             delete next.chapterId;
+
             delete next.groupId;
+
             delete next.countyId;
+
             delete next.memberId;
         }
 
         if (key === "branchId") {
             delete next.chapterId;
+
             delete next.groupId;
+
             delete next.memberId;
         }
 
         if (key === "chapterId") {
             delete next.groupId;
+
             delete next.memberId;
         }
 
@@ -145,6 +201,7 @@ export default function ReportFilterForm({
         ...FILTER_ORDER.filter((key) =>
             Object.prototype.hasOwnProperty.call(
                 definition.filters,
+
                 key,
             ),
         ),
@@ -162,10 +219,14 @@ export default function ReportFilterForm({
     return (
         <form
             className={styles.panel}
+
             onSubmit={(event) => {
                 event.preventDefault();
 
-                if (disabled || !canGenerate) {
+                if (
+                    disabled ||
+                    !canGenerate
+                ) {
                     return;
                 }
 
@@ -221,6 +282,7 @@ export default function ReportFilterForm({
                         definition.filters[key];
 
                     const label =
+                        ENTITY_FILTER_LABELS[key] ??
                         getReportFilterLabel(key);
 
                     const value =
@@ -229,9 +291,9 @@ export default function ReportFilterForm({
                     const organizationType =
                         ORGANIZATION_TYPES[key];
 
-                    // ==================================
+                    // ==============================
                     // ORGANIZATION DROPDOWNS
-                    // ==================================
+                    // ==============================
 
                     if (organizationType) {
                         return (
@@ -273,9 +335,9 @@ export default function ReportFilterForm({
                         );
                     }
 
-                    // ==================================
+                    // ==============================
                     // MEMBER LOOKUP
-                    // ==================================
+                    // ==============================
 
                     if (key === "memberId") {
                         return (
@@ -295,21 +357,54 @@ export default function ReportFilterForm({
                         );
                     }
 
-                    // ==================================
-                    // ENTITY FILTERS
-                    // ==================================
+                    // ==============================
+                    // REPORT ENTITY DROPDOWNS
+                    // ==============================
+
+                    if (
+                        config.type === "UUID" &&
+                        Object.prototype.hasOwnProperty.call(
+                            ENTITY_FILTER_LABELS,
+
+                            key,
+                        )
+                    ) {
+                        return (
+                            <ReportEntityDropdown
+                                key={`${definition.code}-${key}`}
+
+                                code={definition.code}
+
+                                field={key}
+
+                                label={label}
+
+                                value={value}
+
+                                planId={
+                                    key === "periodId"
+                                        ? filters.planId
+                                        : undefined
+                                }
+
+                                disabled={disabled}
+
+                                onChange={(next) =>
+                                    update(key, next)
+                                }
+                            />
+                        );
+                    }
+
+                    // Never render raw UUID inputs.
 
                     if (config.type === "UUID") {
-                        // Additional entity selectors
-                        // are connected separately.
-                        // Never render raw UUID inputs.
-
                         return null;
                     }
 
-                    // ==================================
+                    // ==============================
                     // STANDARD FILTERS
-                    // ==================================
+                    // ==============================
 
                     return (
                         <div key={key}>
@@ -334,6 +429,7 @@ export default function ReportFilterForm({
                                     onChange={(event) =>
                                         update(
                                             key,
+
                                             event.target.value,
                                         )
                                     }
@@ -380,6 +476,7 @@ export default function ReportFilterForm({
                                     onChange={(event) =>
                                         update(
                                             key,
+
                                             event.target.value,
                                         )
                                     }
@@ -390,9 +487,9 @@ export default function ReportFilterForm({
                 })}
             </div>
 
-            {/* =========================================
+            {/* =====================================
                 FORM ACTIONS
-            ========================================= */}
+            ===================================== */}
 
             <div className="
                 mt-6 flex flex-wrap
